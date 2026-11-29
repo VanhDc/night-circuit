@@ -1,0 +1,42 @@
+/* The sections' stage (r13c, src/sections/stage.js): one fixed canvas between the ground (z 0) and the page's sections; it
+   draws only inside the boxes of the sections on screen and is clear everywhere else */
+.stage3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; visibility: hidden; }
+
+/* The paint shop (r13c, src/sections/paint.js): the racer live on the turntable behind the words. Three screens long,
+   pinned: the scroll takes the camera round the racer. The words at the upper left, the livery's name huge at the frame's
+   foot (the floor's edge, under the racer, never on it), the six on a rail at the right */
+.paint { position: relative; z-index: 3; height: 200vh; background: transparent; }   /* (r13h audit #9: about two screens) */
+.paint__pin { position: sticky; top: 0; height: 100vh; min-height: 600px; overflow: hidden; }
+/* the words' ground: the floor at the frame's foot and the air at its upper left held a little darker (as the journey's
+   pictures are under their words) */
+.paint__pin::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 8, 9, .62), rgba(8, 8, 9, .2) 22%, rgba(8, 8, 9, 0) 34%), radial-gradient(70% 55% at 0% 0%, rgba(8, 8, 9, .5), rgba(8, 8, 9, 0) 70%); }
+.paint__copy { position: absolute; left: var(--m); top: calc(var(--nav) + 16px); width: min(36rem, 38vw); }
+.paint__copy .line { margin-top: calc(var(--s) * 2); color: rgba(235, 230, 220, .8); }
+
+/* the name: each letter rises out of the floor line at its foot and sinks back into it when the livery changes */
+.paint__name { position: absolute; left: calc(var(--m) - .03em); bottom: clamp(20px, 3.4vh, 48px); margin: 0; display: grid; pointer-events: none;
+  font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: 7.2vw; line-height: .84; letter-spacing: -.014em; white-space: nowrap; }
+.paint__word { grid-area: 1 / 1; display: block; padding: .1em .06em .02em; margin: -.1em -.06em -.02em; clip-path: inset(-.3em -.2em 0 -.2em); }
+.paint__word > span { display: inline-block;
+  color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(to bottom, #f6f1e8 0%, #e2dbcf 55%, #9d9385 100%); }
+
+/* the rail: the small racers (src/sections/paint.js draws them once the stage is up; a swatch of the paint until then);
+   the chosen one at full light, the others dimmed; the name of the one under the pointer beside it */
+.paint__pick { position: absolute; right: calc(var(--m) - 16px); top: 50%; translate: 0 -44%; display: flex; flex-direction: column; gap: 2px; }
+.paint__chip { position: relative; display: grid; place-items: center; width: 240px; height: 92px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .58;
+  transition: opacity .35s linear, translate .45s var(--e-out); }
+/* the chosen one stands in a pool of light of its own (no mark, no rule): a warm glow on the floor under it */
+.paint__chip::before { content: ''; position: absolute; inset: 18% -10% -6%; pointer-events: none; opacity: 0; transition: opacity .45s linear;
+  background: radial-gradient(48% 34% at 50% 74%, rgba(255, 200, 140, .34), rgba(255, 190, 120, .1) 55%, rgba(255, 190, 120, 0) 75%); }
+.paint__chip:hover, .paint__chip:focus-visible { opacity: .85; }
+.paint__chip[aria-checked='true'] { opacity: 1; translate: -18px 0; }
+.paint__chip[aria-checked='true']::before { opacity: 1; }
+.paint__swatch { width: 132px; height: 22px; border-radius: 40% 60% 30% 30% / 70% 70% 30% 30%;
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%), var(--c); box-shadow: 0 10px 14px -10px rgba(0, 0, 0, .9); }
+.paint__chip canvas { position: relative; width: 240px; height: 92px; }
+.paint__chip:has(canvas) .paint__swatch { display: none; }
+.paint__label { position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%; font-size: var(--t-xs); white-space: nowrap; color: rgba(235, 230, 220, .85); opacity: 0; transition: opacity .25s linear; pointer-events: none; }
+.paint__chip:hover .paint__label, .paint__chip:focus-visible .paint__label { opacity: 1; }
+.paint__note { position: absolute; right: var(--m); bottom: clamp(28px, 4.6vh, 60px); margin: 0; font-size: var(--t-xs); color: rgba(235, 230, 220, .8); opacity: 0; transition: opacity .4s linear; }
+.paint__note.on { opacity: 1; }

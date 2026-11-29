@@ -1,0 +1,12 @@
+/* The footer, the name on the wet floor (r13c, src/sections/floor.js): the name stands on the floor line about two
+   thirds down the screen, the floor under it holds its reflection (the stage draws both; the page's text stays, clear),
+   and the row runs along the floor's edge: what this is, the sign-up kept on this device, the legal links. */
+.foot.floor { min-height: 100vh; justify-content: flex-end; padding-bottom: clamp(28px, 4.4vh, 56px); }
+.floor .foot__row { margin-top: 27vh; align-items: center; gap: 24px; }
+.floor.live .foot__name, .floor.live .foot__name .foot__lit { color: transparent !important; text-shadow: none; }
+.floor.live .foot__lit { visibility: hidden; }
+.foot__sign { display: flex; align-items: baseline; gap: 4px 20px; flex-wrap: wrap; justify-content: center; margin: 0; }
+.foot__sign input { width: 17em; min-width: 0; padding: 6px 0; border: 0; background: none; outline: none; font-size: var(--t-m); color: var(--bone); caret-color: var(--sodium); }
+.foot__sign input::placeholder { color: rgba(235, 230, 220, .45); }
+.foot__sign input:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+.foot__signnote { flex-basis: 100%; margin: 0; text-align: center; font-size: var(--t-xs); color: rgba(235, 230, 220, .62); }

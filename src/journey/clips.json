@@ -1,0 +1,118 @@
+{
+ "set": "tubes",
+ "fps": 30,
+ "clips": [
+  {
+   "id": "J1",
+   "section": "nose",
+   "frames": 120,
+   "keys": [
+    0,
+    60,
+    119
+   ],
+   "lens": 40,
+   "lens0": 28,
+   "av1": 4165008,
+   "h264": 4644049,
+   "rest": 3840,
+   "w": 1920
+  },
+  {
+   "id": "J2",
+   "section": "cockpit",
+   "frames": 120,
+   "keys": [
+    0,
+    60,
+    119
+   ],
+   "lens": 40,
+   "av1": 3643882,
+   "h264": 4400661,
+   "rest": 3840,
+   "w": 1920
+  },
+  {
+   "id": "J3",
+   "section": "thrusters",
+   "frames": 150,
+   "keys": [
+    0,
+    75,
+    149
+   ],
+   "lens": 30,
+   "av1": 3909202,
+   "h264": 4884191,
+   "tail": {
+    "frames": 36,
+    "knee": 0.78,
+    "white": 239
+   },
+   "rest": 3840,
+   "w": 1920
+  },
+  {
+   "id": "J4",
+   "section": "pads",
+   "frames": 150,
+   "keys": [
+    0,
+    75,
+    149
+   ],
+   "lens": 26.7,
+   "av1": 6019171,
+   "h264": 6706945,
+   "ramp": {
+    "from": "J3",
+    "frames": 12,
+    "gain": [
+     1.0269,
+     1.0203,
+     0.9993
+    ]
+   },
+   "rest": 3840,
+   "w": 1920
+  },
+  {
+   "id": "J5a",
+   "section": "circuit",
+   "frames": 180,
+   "keys": [
+    0,
+    90,
+    179
+   ],
+   "lens": 26.7,
+   "av1": 3653122,
+   "h264": 3904341,
+   "tailMatch": {
+    "to": "J5b",
+    "set": "final",
+    "frames": 10
+   },
+   "w": 1920
+  },
+  {
+   "id": "J5b",
+   "section": "circuit",
+   "frames": 210,
+   "keys": [
+    0,
+    105,
+    209
+   ],
+   "lens": 26.7,
+   "h264": 4779135,
+   "set": "final",
+   "w": 1920,
+   "codecs": [
+    "h264"
+   ]
+  }
+ ],
+ "gop": 3
+}

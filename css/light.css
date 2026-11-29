@@ -1,0 +1,52 @@
+/* Stage 3: the pointer light, in the hero only. The lamp's canvas lives in the stack (src/light/light.js); the banks of
+   the hero's bank entrance (enter=banks) are the lit render of the hangar, one masked layer per bank. */
+.stack__light { opacity: 0; }
+.stack__banks { position: absolute; inset: 0; }
+.stack__bank { position: absolute; inset: 0; background: center / cover no-repeat; mix-blend-mode: plus-lighter; opacity: 0; will-change: opacity;
+  /* the banks light the room, the floor under the title much less (the title keeps its contrast through the lit beat) */
+  --floor: linear-gradient(to bottom, #000 0 56%, rgba(0, 0, 0, .35) 78%, rgba(0, 0, 0, .15) 100%); }
+.stack__bank[data-bank='0'] { -webkit-mask: radial-gradient(ellipse 30% 42% at 24% 14%, #000 25%, transparent 100%), var(--floor); -webkit-mask-composite: source-in; mask: radial-gradient(ellipse 30% 42% at 24% 14%, #000 25%, transparent 100%) intersect, var(--floor); }
+.stack__bank[data-bank='1'] { -webkit-mask: radial-gradient(ellipse 30% 44% at 80% 16%, #000 25%, transparent 100%), var(--floor); -webkit-mask-composite: source-in; mask: radial-gradient(ellipse 30% 44% at 80% 16%, #000 25%, transparent 100%) intersect, var(--floor); }
+.stack__bank[data-bank='2'] { -webkit-mask: radial-gradient(ellipse 46% 13% at 47% 62%, #000 40%, transparent 100%); mask: radial-gradient(ellipse 46% 13% at 47% 62%, #000 40%, transparent 100%); }
+.stack__bank[data-bank='all'] { -webkit-mask: var(--floor); mask: var(--floor); }
+html.reduced .stack__banks { display: none; }
+
+/* the hero's words follow the entrance's own clock (src/light/light.js), not a transition */
+html.light .hero .sec__copy > * { transition: none !important; }
+
+/* hover and focus: a warm light gathers under the link, the arrow leans toward where it goes */
+.nav__wish, .go, .foot__links a { position: relative; transition: color .4s var(--e-out); }
+.nav__wish::before, .go::before, .foot__links a::before { content: ''; position: absolute; inset: -10px -16px; border-radius: 999px; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(233, 162, 59, .28), rgba(233, 162, 59, 0)); transition: opacity .4s var(--e-out); }
+.nav__wish:hover::before, .go:hover::before, .foot__links a:hover::before, .nav__wish:focus-visible::before, .go:focus-visible::before, .foot__links a:focus-visible::before { opacity: 1; }
+.nav__wish:hover, .foot__links a:hover { color: var(--bone); }
+.go::after { display: inline-block; transition: transform .5s var(--e-out); }
+.go:hover::after, .go:focus-visible::after { transform: translateX(4px); }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; border-radius: 2px; }
+.stack__light { z-index: 1; }
+.stack__banks { z-index: 2; }
+/* E33's own light over its landing frame (src/light/light.js) */
+.stack__glow { opacity: 0; z-index: 1; pointer-events: none; }
+/* the banks' picture loads only for the bank entrance */
+html.enter-banks .stack__bank { background-image: url('../landings/W/lit.webp'); }
+/* the footer's name: dimmer until its light comes up where it is as it comes into view (r13f: no strip crossing it),
+   then lit whole; the light is a masked copy of the name, never a box that cuts letters */
+html.foot-lamp .foot__name { position: relative; color: rgba(235, 230, 220, .5); }
+.foot__lit { position: absolute; inset: 0; padding: inherit; color: #fff4e2; pointer-events: none; white-space: nowrap;
+  text-shadow: 0 0 24px rgba(255, 196, 120, .35);
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, var(--fa, 0)), rgba(0, 0, 0, var(--fa, 0)));
+  mask-image: linear-gradient(rgba(0, 0, 0, var(--fa, 0)), rgba(0, 0, 0, var(--fa, 0))); }
+/* r09t: the thrusters' blast at landing T (src/light/blast.js): its canvas over the landing's picture and the stack's
+   lens falloff (the canvas draws that falloff, the section's scrim and the words itself); the DOM words stay in the
+   page, transparent while the canvas draws them */
+.stack__blast { z-index: 6; opacity: 0; }
+.stack__plume { opacity: 0; width: 2px !important; height: 2px !important; }
+html.journey .sec.gltype .sec__pic { visibility: hidden; }
+/* r12c: the thrusters' words and their scrim come and go with the hall's dimming (src/light/blast.js --wa) */
+html.journey #thrusters .sec__copy { opacity: calc((1 - var(--out, 0)) * var(--wa, 1)); }
+html.journey #thrusters .sec__pic { opacity: calc(var(--pic, 0) * var(--wa, 1)); }
+html.journey .sec.gltype .hd, html.journey .sec.gltype .line { color: transparent; }
+/* r13c: the name as 3D type in the hall (src/light/title3d.js) over the relit plate; the page's name stays the heading
+   (read by assistive technology, invisible) */
+.stack__title { z-index: 3; pointer-events: none; }
+html.title3d [data-layout='poster'] .hero__behind { opacity: 0 !important; }

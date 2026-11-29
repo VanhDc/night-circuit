@@ -1,0 +1,90 @@
+/* The harbour circuit (r12e, src/lap.js): the whole lap as one line on the ink, its three places each with a card
+   beside its stretch, the lap's metres under the words. Without scripts (and at stages 0 and 1) the plan is complete:
+   the line drawn, the cards up, 2,349 m. From 1280 x 720 the stage is a 16:9 box (the plan's own view box), at least
+   1124 px wide: the words at its lower left and the cards stand in the plan's coordinates, so they keep their place
+   beside their stretch, and the headline and the metres are capped by the stage's width, not the screen's. Narrower or
+   shorter (r12e1: below that the fixed-size cards met the line and the words), the words, the plan and the cards follow
+   each other. Sodium is the line and nothing else. */
+.lap { position: relative; z-index: 3; background: var(--ink); padding: calc(var(--bar) + 56px) var(--m) 72px; }
+/* r13g1: the paint shop's frame holds its upper left darker (css/paint.css .paint__pin::before, from its top edge down):
+   the lap's foot carries the same shade from below, so where the two meet there is no line, only one soft shade that
+   fades up into the lap; the ellipse is the paint shop's mirrored (70 % of the width, its height 55 % of a screen) */
+html.light:not(.nogl) .lap::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 55vh; min-height: 330px; pointer-events: none;
+  background: radial-gradient(70% 100% at 0% 100%, rgba(8, 8, 9, .5), rgba(8, 8, 9, 0) 70%); }
+.lap__stage { position: relative; }
+.lap__plan { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; overflow: visible; }
+/* (below 1280 x 720 with the page's script the plan is the lap's own box, src/lap.js) */
+@media (max-width: 1279px), (max-height: 719px) { html.journey .lap__plan { aspect-ratio: var(--tight); margin-top: 32px; } }
+.lap__map { fill: none; stroke: var(--bone); stroke-opacity: .16; stroke-width: 2; }
+.lap__piers line { stroke: var(--bone); stroke-opacity: .3; stroke-width: 1; }
+.lap__glow { fill: none; stroke: var(--sodium); stroke-opacity: .2; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.lap__route { fill: none; stroke: var(--sodium); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lap__stretch { fill: none; stroke: var(--bone); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+.lap__start { stroke: var(--bone); stroke-width: 3; stroke-linecap: round; }
+.lap__head { fill: var(--bone); opacity: 0; }
+.lap__count { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 0; font-variant-numeric: tabular-nums; }
+.lap__m { font-family: var(--f-fig, var(--f-display)); font-weight: var(--w-fig, 400); letter-spacing: var(--tr-fig, 0); font-size: clamp(36px, 3vw, 56px); line-height: 1; padding-block: .06em .1em; margin-block: -.06em -.1em; }
+.lap__u { font-size: var(--t-m, 22px); }
+.lap__cards { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.lap__card { margin: 0; }
+.lap__name { margin: 0; font-family: var(--f-text); font-weight: 500; font-size: var(--t-s, 18px); line-height: 1.3; color: var(--bone); }
+.lap__fig { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+.lap__v { font-family: var(--f-fig, var(--f-display)); font-weight: var(--w-fig, 400); letter-spacing: var(--tr-fig, 0); font-size: 40px; line-height: 1; padding-block: .06em .1em; margin-block: -.06em -.1em; }
+.lap__fig .lap__u { font-size: var(--t-s, 18px); }
+.lap__line { margin: 8px 0 0; font-size: var(--t-xs, 16px); line-height: 1.45; color: rgba(235, 230, 220, .8); max-width: 15em; }
+
+/* the 16:9 stage: the plan's view box, the words and the cards placed in it */
+@media (min-width: 1280px) and (min-height: 720px) {
+  .lap__stage { width: min(100%, calc((100vh - var(--bar) - 48px) * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; container-type: inline-size; }
+  /* (the headline, its line and the metres as large as the stage allows, not the screen: on a wide, short screen the
+     screen's sizes pushed the words into the tunnel's card) */
+  .lap__copy .hd { font-size: min(var(--t-l), 4.74cqw); max-width: 6.4em; }   /* (two lines at every size: "Wet all the" / "way round", left of the tunnel's card) */
+  .lap__copy .line { font-size: min(var(--t-m), 1.82cqw); }   /* (16 px and up: the stage is 1124 px wide at the least) */
+  .lap__m { font-size: min(clamp(36px, 3vw, 56px), 3.3cqw); }
+  .lap__plan { position: absolute; inset: 0; height: 100%; }
+  /* (the words in the lower left, clear of the line: the plan keeps 48 to 800 by 560 to 880 of its 1600 x 900 free) */
+  .lap__copy { position: absolute; left: 3%; bottom: 2.4%; width: 47%; z-index: 1; }
+  .lap__cards { display: block; margin: 0; position: absolute; inset: 0; pointer-events: none; }
+  .lap__card { position: absolute; left: var(--x); top: var(--y); width: 16.25%; min-width: 200px; }
+}
+
+/* pinned (stage 2 on, src/lap.js): three screens tall, the stage stays put while the lap draws */
+@media (min-width: 1280px) and (min-height: 720px) {
+  html.journey .lap { height: 300vh; padding: 0 var(--m); }
+  html.journey .lap__pin { position: sticky; top: 0; height: 100vh; padding-top: var(--bar); display: grid; place-items: center; }
+  html.journey .lap__stage { width: min(100%, calc((100vh - var(--bar) - 24px) * 16 / 9)); }
+}
+/* the words and the cards arrive with the scroll (--la, --c set by src/lap.js; 1 without it) */
+html.journey .lap__copy > * { opacity: var(--la, 1); transform: translate3d(0, calc((1 - var(--la, 1)) * 24px), 0); }
+/* r13g: the words and the place cards go as the section's end comes up (--lo, src/lap.js), so the metres and the cards
+   never ride up past the logo over the next section */
+html.journey .lap__copy, html.journey .lap__cards, html.journey .lap__plan { opacity: calc(1 - var(--lo, 0)); }   /* (r13h audit #8: the line goes with them) */
+html.journey .lap--gone .lap__copy, html.journey .lap--gone .lap__cards { visibility: hidden; }
+html.journey .lap__card { opacity: var(--c, 1); transform: translate3d(0, calc((1 - var(--c, 1)) * 16px), 0); }
+
+/* wide and short screens (r12f1, the lead: at 1920 x 720 the words sat small on a centred stage with dead space on
+   both sides): the stage takes the whole width; the plan, with its cards, keeps its 16:9 box at the right, and the words
+   take the column left of it, at the page's own sizes */
+@media (min-width: 1280px) and (min-height: 720px) and (min-aspect-ratio: 5 / 2) {
+  .lap__stage, html.journey .lap__stage { --pw: calc((100vh - var(--bar) - 48px) * 16 / 9); width: 100%; aspect-ratio: auto; height: calc(100vh - var(--bar) - 48px); }
+  html.journey .lap__stage { --pw: calc((100vh - var(--bar) - 24px) * 16 / 9); height: calc(100vh - var(--bar) - 24px); }
+  .lap__plan, .lap__cards { left: auto; right: 0; width: var(--pw); }
+  .lap__copy { left: 0; bottom: 2.4%; width: calc(100% - var(--pw) - 48px); }
+  .lap__copy .hd { font-size: var(--t-l); }
+  .lap__copy .line { font-size: var(--t-m); }
+  .lap__m { font-size: clamp(36px, 3vw, 56px); }
+}
+/* r13h audit #4 (the cheaper way): the circuit itself under the line, from the track's own data: a dark wet road ribbon in
+   relief (its own layer, drawn once), its kerbs a shade lighter, and the stretch already driven lit warm by the line */
+.lap__relief { pointer-events: none; will-change: transform; }
+.lap__road { fill: none; stroke: #100e0c; stroke-width: 19; stroke-linecap: round; stroke-linejoin: round; }
+.lap__kerb { fill: none; stroke: #2a241e; stroke-width: 23; stroke-linecap: round; stroke-linejoin: round; }
+.lap__lit { fill: none; stroke: #e9a23b; stroke-opacity: .085; stroke-width: 19; stroke-linecap: round; stroke-linejoin: round; }
+.lap__map { stroke-opacity: .07; }
+@media (max-width: 1279px), (max-height: 719px) { .lap__relief { display: none; } }
+/* r13h audit #11: the lap's own ground: the page's floor lights are held down under it (a shade from the foot), so the
+   lap is the road and its line, not the ground every section shares */
+html.journey .lap__pin { position: sticky; }
+html.journey .lap__pin::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 8, 9, .94) 0%, rgba(8, 8, 9, .72) 30%, rgba(8, 8, 9, .2) 58%, rgba(8, 8, 9, 0) 72%); }
+html.journey .lap__stage { z-index: 1; }

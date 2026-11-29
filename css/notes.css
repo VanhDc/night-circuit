@@ -1,0 +1,56 @@
+/* Garage notes (r13c, src/sections/notes.js): three dated entries on the ground, the newest at the left twice as wide as
+   the two after it, the headline over those two. Each picture opens with a slanted wipe as it comes up the screen and
+   settles; a light passes over it as it crosses the screen (and again under the pointer): a lit copy of the picture shows
+   only inside the band of light, so its highlights bloom where the light is. Dates in the narrow figures. */
+.notes { position: relative; z-index: 3; background: transparent; height: 220vh; }   /* (r13h audit #3: about 1.5 screens) */
+/* (r13c1: held on screen for half a screen, under the bar, the light passing over the pictures one after another) */
+.notes__pin { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto auto auto;
+  align-content: start; column-gap: calc(var(--s) * 4); padding: calc(var(--nav) + 36px) var(--m) 48px; }
+.notes__head { grid-column: 2 / 4; grid-row: 1; align-self: end; margin: 0 0 calc(var(--s) * 5); }
+.note { display: contents; }
+.note__pic { position: relative; margin: 0; overflow: hidden; background: transparent; }
+.note--new .note__pic { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; height: 100%; min-height: 50vh; }
+.note--small:nth-of-type(2) .note__pic { grid-column: 2; grid-row: 2; aspect-ratio: 5 / 6; }
+.note--small:nth-of-type(3) .note__pic { grid-column: 3; grid-row: 2; aspect-ratio: 5 / 6; }
+.note__pic img { width: 100%; height: 100%; object-fit: cover; }
+.note--new .note__pic { min-height: 50vh; }
+.note--new .note__pic img { object-position: 60% 50%; }
+.note__date { margin: calc(var(--s) * 3) 0 0; display: flex; align-items: baseline; gap: 12px; }
+.note--new .note__date { grid-column: 1; grid-row: 3; }
+.note--small:nth-of-type(2) .note__date { grid-column: 2; grid-row: 3; }
+.note--small:nth-of-type(3) .note__date { grid-column: 3; grid-row: 3; }
+.note__line { margin: calc(var(--s) * 1.5) 0 0; font-size: var(--t-m); line-height: 1.45; color: rgba(235, 230, 220, .86); max-width: 22em; }
+.note--new .note__line { grid-column: 1; grid-row: 4; }
+.note--small:nth-of-type(2) .note__line { grid-column: 2; grid-row: 4; }
+.note--small:nth-of-type(3) .note__line { grid-column: 3; grid-row: 4; }
+.note__d { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-fig); font-size: var(--t-l); line-height: .82; padding-block: .06em .1em; margin-block: -.06em -.1em; }
+.note--new .note__d { font-size: calc(var(--t-l) * 1.6); }
+.note__m { font-size: var(--t-m); color: rgba(235, 230, 220, .8); }
+
+/* the light passing: a band (its soft slanted edges a fixed mask) slides across the picture and shows a lit copy of it
+   held still under it (the copy moves the other way), so its highlights bloom where the light is; only transforms move
+   (src/sections/notes.js), nothing is painted again while it passes */
+.note__win { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
+.note__win > img { position: absolute; inset: 0; will-change: transform; }
+.note__band { position: absolute; top: 0; bottom: 0; left: 0; width: 34%; overflow: hidden; pointer-events: none; will-change: transform;
+  -webkit-mask: linear-gradient(104deg, transparent 8%, #000 40%, #000 52%, transparent 86%); mask: linear-gradient(104deg, transparent 8%, #000 40%, #000 52%, transparent 86%); }
+.note__lit { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / .34); background: var(--img, none) center / cover no-repeat; filter: brightness(1.9) contrast(1.12) saturate(1.1); will-change: transform; }
+.note--new .note__lit { background-position: 60% 50%; }
+.note__band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(104deg, rgba(255, 214, 160, 0) 25%, rgba(255, 220, 170, .14) 46%, rgba(255, 214, 160, 0) 68%); mix-blend-mode: screen; }
+html.journey .note__date, html.journey .note__line { opacity: var(--nt, 1); translate: 0 calc((1 - var(--nt, 1)) * 18px); }
+html.journey .notes__head { opacity: var(--nh, 1); translate: 0 calc((1 - var(--nh, 1)) * 24px); }
+
+/* r13d, on the stage: the pictures are lit plates in the hall (src/sections/notes-scene.js); the page keeps only the
+   headline at the upper left and each date and line, which src/sections/notes.js stands beside its plate */
+.note__copy { display: contents; }
+.notes.live .notes__pin { display: block; }
+.notes.live .notes__head { position: absolute; left: auto; right: var(--m); top: calc(var(--nav) + 8px); margin: 0; text-align: right; }   /* (r13h audit #10: on the right) */
+.notes.live .note__pic { display: none; }
+.notes.live .note__copy { display: block; position: absolute; top: auto; bottom: 22vh; width: min(24rem, 26vw); opacity: 0; will-change: transform, opacity; }
+/* (r13e: a fixed third for the featured plate's date and line, opposite the plate) */
+/* (r13f: its left and width are set beside the plate by src/sections/notes.js, a fixed gutter from the plate's edge) */
+.notes.live .note__date { margin: 0; }
+.notes.live .note__d { font-size: calc(var(--t-l) * 1.5); }
+.notes.live .note__date, .notes.live .note__line { opacity: 1; translate: none; }
+/* (r13f: no band of light passes over the pictures, on the stage or without it) */
+.note__band { display: none; }

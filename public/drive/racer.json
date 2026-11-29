@@ -1,0 +1,209 @@
+{
+ "file": "racer.glb",
+ "bytes": 1609396,
+ "triangles": 111323,
+ "simplify_error_mm": 0.732,
+ "triangles_per_material": {
+  "paint_main": 12843,
+  "paint_accent": 13334,
+  "metal_bare": 5942,
+  "metal_dark": 43110,
+  "carbon": 21236,
+  "glass_canopy": 3586,
+  "rubber": 4959,
+  "cockpit_fabric": 519,
+  "cockpit_plastic": 788,
+  "screen": 118,
+  "glass_light": 486,
+  "emit_light_front": 114,
+  "emit_light_rear": 178,
+  "metal_heat": 3762,
+  "emit_thruster": 116,
+  "emit_pad": 232
+ },
+ "materials": [
+  "paint_main",
+  "paint_accent",
+  "metal_bare",
+  "metal_dark",
+  "carbon",
+  "glass_canopy",
+  "rubber",
+  "cockpit_fabric",
+  "cockpit_plastic",
+  "screen",
+  "glass_light",
+  "emit_light_front",
+  "emit_light_rear",
+  "metal_heat",
+  "emit_thruster",
+  "emit_pad"
+ ],
+ "bounds_glTF_yup": {
+  "min": [
+   -3.11,
+   0,
+   -1.3108
+  ],
+  "max": [
+   3.096,
+   1.261,
+   1.3108
+  ]
+ },
+ "bounds": {
+  "min": [
+   -3.11,
+   -1.3108,
+   0
+  ],
+  "max": [
+   3.096,
+   1.3108,
+   1.261
+  ],
+  "size": [
+   6.206,
+   2.6216,
+   1.261
+  ]
+ },
+ "hero_bounds": {
+  "min": [
+   -3.11,
+   -1.3111,
+   0
+  ],
+  "max": [
+   3.096,
+   1.3111,
+   1.2611
+  ],
+  "size": [
+   6.206,
+   2.6221,
+   1.2611
+  ]
+ },
+ "hero_triangles": 1472674,
+ "hero_materials": [
+  "paint_main",
+  "paint_accent",
+  "carbon",
+  "metal_bare",
+  "metal_dark",
+  "metal_heat",
+  "rubber",
+  "glass_canopy",
+  "glass_light",
+  "emit_thruster",
+  "emit_pad",
+  "emit_light_front",
+  "emit_light_rear",
+  "cockpit_fabric",
+  "cockpit_plastic",
+  "screen"
+ ],
+ "frame": "glTF is Y-up as Blender exports it: three.js (x, y, z) = hero (x, z, -y). Hero frame: Blender: X forward (nose), +Y = left, Z up; Unreal import: (x, -y, z) * 100 cm",
+ "points": {
+  "light_front_l": [
+   2.51,
+   0.23412958863255476,
+   0.4450737726689791
+  ],
+  "light_front_r": [
+   2.51,
+   -0.23412958863255476,
+   0.4450737726689791
+  ],
+  "light_rear_l": [
+   -3,
+   1.2205,
+   1.06
+  ],
+  "light_rear_r": [
+   -3,
+   -1.2205,
+   1.06
+  ],
+  "thruster_l": {
+   "position": [
+    -3.105,
+    1,
+    0.53
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "thruster_r": {
+   "position": [
+    -3.105,
+    -1,
+    0.53
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "pad_1": [
+   0.95,
+   1,
+   0.273
+  ],
+  "pad_2": [
+   0.95,
+   -1,
+   0.273
+  ],
+  "pad_3": [
+   -1.85,
+   1,
+   0.273
+  ],
+  "pad_4": [
+   -1.85,
+   -1,
+   0.273
+  ],
+  "cockpit_eye": [
+   -0.12,
+   0,
+   0.88
+  ]
+ },
+ "points_frame": "hero frame (Blender Z-up, metres): convert with (x, z, -y) for three.js",
+ "attributes": {
+  "POSITION": "float32",
+  "NORMAL": "octahedral snorm16 (exact analytic normals of the kept vertices)",
+  "TEXCOORD_0": "float32, hero panel UVs in metres",
+  "COLOR_0": "unorm8 RGBA: baked ambient occlusion (linear grey, alpha 1); GLTFLoader turns on vertexColors, so it multiplies the base colour"
+ },
+ "regeneration": {
+  "CHORD_ERR": 0.0012,
+  "HMAX": 0.085,
+  "HMIN": 0.012,
+  "segments": 0.3,
+  "corners": 0.5,
+  "airfoil": 0.4,
+  "dropped": [
+   "fasteners"
+  ]
+ },
+ "decode_check": {
+  "triangles": 111323,
+  "positionsExact": true,
+  "uv0Exact": true,
+  "trianglesExact": true,
+  "normalMaxErrorDeg": 0.057,
+  "uv1MaxError": 0
+ },
+ "extensionsRequired": [
+  "EXT_meshopt_compression",
+  "KHR_mesh_quantization"
+ ]
+}

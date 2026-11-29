@@ -1,0 +1,12 @@
+/* The pass, under the lamp (r13c, src/pass/pass.js): the card centred and larger, standing on the wet floor (its foot on
+   the ground's floor line) with its reflection under it (.pass__mirror, drawn from the card's canvas); the words at the
+   upper left; the callsign field and Download under the reflection, at the floor's edge. The lamp follows the pointer. */
+.pass { --pw: min(56vw, 92vh); --ph: calc(var(--pw) * .6739); --floor: 71vh; }
+.pass .pass__frame { display: block; position: relative; height: 100%; padding: 0; }
+.pass .pass__view { position: absolute; left: 50%; width: var(--pw); top: calc(var(--floor) - var(--ph)); translate: -50% 0; }
+.pass__mirror { position: absolute; left: 50%; width: var(--pw); top: calc(var(--floor) - var(--ph) * .16); height: calc(var(--ph) * .5); translate: -50% 0; pointer-events: none; }
+.pass .sec__copy.pass__copy { position: static; display: block; padding: 0; }
+.pass__copy .hd { position: absolute; left: var(--m); top: calc(var(--nav) + 8px); margin: 0; }
+.pass__copy .line { position: absolute; left: var(--m); top: calc(var(--nav) + 8px + var(--t-l) * 1.2); margin: 0; }
+.pass .pass__form { position: absolute; left: 50%; bottom: clamp(28px, 4.6vh, 60px); translate: -50% 0; margin: 0; z-index: 2; }
+.pass__form input { text-align: center; }

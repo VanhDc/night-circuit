@@ -1,0 +1,25 @@
+/* The modes (r12f, src/modes.js): what there is to play, two panels side by side, each a 16:9 picture with its name, its
+   line and (the drive's) the way to it under the picture, never on it. Without scripts: as they are. From stage 2 each
+   panel arrives with the scroll (the motion library's #109: the picture's window opens upward while the picture inside
+   rises a little and settles, so the window outruns its content; the words rise after it). The pictures settle at
+   their full frame (scale 1): the drive's still carries its lap time and speed at the corners. With a pointer, the
+   panel under it stays at full light and the other dims. */
+.modes { position: relative; z-index: 3; background: var(--ink); padding: calc(var(--bar) + 80px) var(--m) 112px; }
+.modes__title { margin: 0 0 48px; max-width: 14em; }
+.modes__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
+.mode { margin: 0; min-width: 0; transition: opacity .35s linear; }
+.mode__pic { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.mode__pic img { width: 100%; height: 100%; object-fit: cover; }
+.mode__name { margin: 24px 0 0; font-family: var(--f-text); font-weight: 500; font-size: var(--t-m, 22px); line-height: 1.3; }
+.mode__line { margin: 8px 0 0; font-size: var(--t-s, 18px); line-height: 1.5; color: rgba(235, 230, 220, .8); max-width: 30em; }
+.mode__call { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+.mode__note { font-size: var(--t-xs, 16px); color: rgba(235, 230, 220, .62); }
+@media (min-width: 900px) { .modes__list { grid-template-columns: 1fr 1fr; gap: 24px; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) { .modes__list:hover .mode:not(:hover) { opacity: .55; } }
+
+/* arriving with the scroll (--mw the window's opening 0..1, --mr the picture's rise in px, --ms its scale, --mt the
+   words; set by src/modes.js, 1 0 1 1 without it) */
+html.journey .mode__pic { clip-path: inset(calc((1 - var(--mw, 1)) * 100%) 0 0 0); }
+html.journey .mode__pic img { transform: translate3d(0, calc(var(--mr, 0) * 1px), 0) scale(var(--ms, 1)); will-change: transform; }
+html.journey .mode > :not(.mode__pic) { opacity: var(--mt, 1); transform: translate3d(0, calc((1 - var(--mt, 1)) * 16px), 0); }
+html.journey .modes__title { opacity: var(--mh, 1); transform: translate3d(0, calc((1 - var(--mh, 1)) * 24px), 0); }

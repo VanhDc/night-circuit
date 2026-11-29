@@ -1,0 +1,18 @@
+/* Stage 6: the drive behind its own click, at the circuit's landing. The button is the page's one sodium action. */
+.drive { margin-top: calc(var(--s, 8px) * 3); }
+.drive .go { color: var(--sodium); }
+.drive .go:hover { color: #f3b85a; }
+.note--solo { font-size: 18px; color: var(--bone-70); }
+.drive__mount { position: fixed; inset: 0; z-index: 30; display: none; background: #000; }
+html.driving .drive__mount { display: block; }
+html.driving .nav { visibility: hidden; }   /* the drive is full screen: its own exit replaces the page's bar */
+.drive__close { position: fixed; z-index: 31; left: 50%; transform: translateX(-50%); top: 22px; padding: .4em 0; border: 0; background: none; color: var(--bone); font-size: 16px; cursor: pointer; }
+/* the drive blends from the page's still to its live frame itself; the page fades its canvas in only when the still
+   could not load (.fade) */
+.drive__mount.fade .drive-canvas { opacity: 0; transition: opacity .35s var(--e-out); }
+.drive__mount.fade.live .drive-canvas { opacity: 1; }
+/* the drive's HUD in the page's type and colours (its behaviour is its own) */
+.drive__mount.drive-root, .drive__mount { --drv-accent: var(--sodium); --drv-good: #ebe6dc; --drv-bad: #c99a6a; --drv-ink: #ebe6dc; --drv-dim: rgba(235, 230, 220, .6); --drv-line: rgba(235, 230, 220, .22); }   /* type: the drive declares its own two faces from /fonts/ (b-anybody-name, b-epilogue) */
+.drive__mount .drv-k, .drive__mount .drv-unit, .drive__mount .drv-load, .drive__mount .drv-banner .k, .drive__mount .drv-touch .z { text-transform: none; letter-spacing: .01em; }
+.drive__mount .drv-lights i.lit { background: var(--sodium); border-color: var(--sodium); box-shadow: 0 0 18px rgba(233, 162, 59, .6); }
+.drive__mount .drv-sec.best { border-color: var(--bone); }

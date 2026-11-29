@@ -1,0 +1,61 @@
+/* Stage 1, type (r13b): one family, Archivo (OFL), in two voices and three scales. The name and the headlines in its wide
+   italic (the name at width 125 and weight 800, headlines at 112.5 and 600); the one word a headline leans on in the
+   name's cut (width 125, weight 800); figures in its narrow cut (width 62, weight 700, tabular); reading in its regular.
+   Two self-hosted subsets (public/fonts/ar-italic.woff2, ar-roman.woff2: tools/gamesite/build-fonts.py). */
+@font-face { font-family: 'NC Archivo'; src: url('/fonts/ar-italic.woff2') format('woff2'); font-style: italic; font-weight: 500 800; font-stretch: 100% 125%; font-display: swap; }
+@font-face { font-family: 'NC Archivo'; src: url('/fonts/ar-roman.woff2') format('woff2'); font-style: normal; font-weight: 400 700; font-stretch: 62% 100%; font-display: swap; }
+:root {
+  --f-name: 'NC Archivo', 'Arial Black', sans-serif;
+  --f-head: 'NC Archivo', Arial, sans-serif;
+  --f-fig: 'NC Archivo', 'Arial Narrow', Arial, sans-serif;
+  --f-text: 'NC Archivo', Arial, sans-serif;
+  --w-name: 800; --x-name: 125%;
+  --w-head: 600; --x-head: 112.5%; --tr-head: -.02em; --lh-head: 1;
+  --w-em: 800; --x-em: 125%;
+  --w-fig: 700; --x-fig: 62%; --tr-fig: -.01em;
+  --w-text: 400; --w-go: 600;
+}
+html { font-synthesis: none; }
+
+/* Five sizes, tight titles that never lose a letter, one spacing step (8 px).
+     XL  the name: the hero title and the footer, one line fitted to the width it spans (src/fit.js; about 9.3 vw)
+     L   section headlines and the figures (about 4.5 vw)
+     M   the one line under each headline (20 px)
+     S   reading text: legal pages, notes, the figures' labels (18 px)
+     XS  the nav and the footer row (16 px: nothing on the page is smaller) */
+:root {
+  --s: 8px;
+  --t-xl: 9.3vw;
+  --t-l: clamp(44px, 4.5vw, 96px);
+  --t-m: 20px;
+  --t-s: 18px;
+  --t-xs: 16px;
+}
+body { font-size: var(--t-s); font-weight: var(--w-text); }
+
+/* tight titles: the line box hugs the letters, the padding keeps every ascender and descender inside the box. The name
+   keeps a small padding (it has no accents, and the wave's mask is set in percentages of its box); headlines get room
+   for accents above the cap height */
+.title { font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: var(--t-xl); line-height: .84; letter-spacing: -.014em; white-space: nowrap; padding: .08em .02em .1em; margin: -.08em -.02em -.1em; }
+.hd { font-family: var(--f-head); font-style: italic; font-weight: var(--w-head); font-stretch: var(--x-head); font-size: var(--t-l); line-height: var(--lh-head); letter-spacing: var(--tr-head); padding-block: .2em .1em; margin-block: -.2em -.1em; }
+/* the one word a headline leans on: the name's cut, wider and heavier, the rest of the line as it is */
+.hd em { font-style: italic; font-weight: var(--w-em); font-stretch: var(--x-em); }
+.line { margin-top: calc(var(--s) * 3); font-size: var(--t-m); line-height: 1.5; max-width: 18.2em; }   /* 32 of Epilogue's ch, in em so the fallback wraps the same */
+.fig { gap: var(--s); margin-top: calc(var(--s) * 4); }
+.fig__v { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-fig); font-size: var(--t-l); line-height: .9; padding-block: .06em .1em; margin-block: -.06em -.1em; }
+.fig__u { font-size: var(--t-m); }
+.fig__k { font-size: var(--t-s); margin-left: var(--s); }
+.go { font-weight: var(--w-go); font-size: var(--t-m); padding-block: var(--s); }
+.note { font-size: var(--t-s); margin-top: calc(var(--s) * 1.5); }   /* clears the focus ring of the button above */
+
+.nav { padding: calc(var(--s) * 3) var(--m); }
+.nav__name, .nav__links a, .nav__wish, .nav__note { font-size: var(--t-xs); }
+.nav__name { font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); }
+
+.foot { padding: calc(var(--s) * 16) var(--m) calc(var(--s) * 5); }
+.foot__name { font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: var(--t-xl); line-height: .84; letter-spacing: -.014em; white-space: nowrap; padding: .08em .02em .1em; margin: -.08em -.02em -.1em; }
+.foot__row { margin-top: calc(var(--s) * 6); font-size: var(--t-xs); }
+.foot__links { gap: calc(var(--s) * 4); }
+
+/* the pass card's page text: the name and the callsign in the name's face, the kind in the reading face */
+.pass__name, .pass__call { font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); }

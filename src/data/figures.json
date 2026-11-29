@@ -1,0 +1,150 @@
+{
+ "racer": {
+  "length_m": 6.2,
+  "width_m": 2.6,
+  "height_m": 1.3,
+  "hover_m": 0.42,
+  "accel_ms2": 34,
+  "brake_ms2": 46,
+  "limit_kmh": 425,
+  "limit_ms": 118,
+  "triangles_web": 111979,
+  "model_hz": 120,
+  "points": {
+   "light_front_l": [
+    2.51,
+    0.23412958863255476,
+    0.4450737726689791
+   ],
+   "light_front_r": [
+    2.51,
+    -0.23412958863255476,
+    0.4450737726689791
+   ],
+   "light_rear_l": [
+    -3,
+    1.2205,
+    1.06
+   ],
+   "light_rear_r": [
+    -3,
+    -1.2205,
+    1.06
+   ],
+   "thruster_l": {
+    "position": [
+     -3.105,
+     1,
+     0.53
+    ],
+    "direction": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "thruster_r": {
+    "position": [
+     -3.105,
+     -1,
+     0.53
+    ],
+    "direction": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "pad_1": [
+    0.95,
+    1,
+    0.273
+   ],
+   "pad_2": [
+    0.95,
+    -1,
+    0.273
+   ],
+   "pad_3": [
+    -1.85,
+    1,
+    0.273
+   ],
+   "pad_4": [
+    -1.85,
+    -1,
+    0.273
+   ],
+   "cockpit_eye": [
+    -0.12,
+    0,
+    0.88
+   ]
+  }
+ },
+ "circuit": {
+  "length_m": 2349,
+  "width_m": 16,
+  "bank_max_deg": 20,
+  "climb_m": 18,
+  "min_radius_m": 55,
+  "samples": 1174,
+  "step_m": 2,
+  "covered_m": [
+   1298,
+   1432
+  ],
+  "bridge_m": [
+   1524.5,
+   1616.5
+  ],
+  "elevated_m": [
+   554.2,
+   1162.4
+  ]
+ },
+ "lap": {
+  "seconds": 33.12,
+  "hz": 60,
+  "frames": 1987,
+  "peak_kmh": 390,
+  "peak_at_s": 1.97,
+  "peak_station_m": 207,
+  "avg_kmh": 255,
+  "sectors_s": [
+   9.7,
+   12.75,
+   10.67
+  ],
+  "sector_rule": "equal thirds of the lap length",
+  "sector_starts_m": [
+   0,
+   783,
+   1566
+  ],
+  "full_throttle_share": 0.628,
+  "braking_share": 0.26,
+  "min_kmh": 148
+ },
+ "tune": {
+  "vMax": 118,
+  "accel": 34,
+  "brake": 46,
+  "drag": 0.22,
+  "airDrag": 0.0011,
+  "grip": 7.5,
+  "gripDrift": 1.9,
+  "yawMax": 1.55,
+  "yawFalloff": 0.0105,
+  "yawTau": 0.11,
+  "driftYaw": 1.45,
+  "hover": 0.42,
+  "hoverK": 240,
+  "hoverC": 24,
+  "halfWidth": 1.32,
+  "wallBounce": 0.25,
+  "wallAlign": 3.2,
+  "wallScrub": 0.72,
+  "g": 9.81
+ }
+}

@@ -1,0 +1,76 @@
+/* The sections' words as they come and their controls under the hand (r13h; src/sections/kinetic.js). Headline words
+   rise one by one out of the dark at their own foot (the page's way, css/layout.css), the other words come up a little
+   after them; buttons press, the rail's racers lift and turn, fields show where the typing goes. Everything eased, in
+   place: nothing travels across anything. */
+.kwd .kw { display: inline-block; padding: .1em .14em .4em; margin: -.1em -.14em -.4em;
+  -webkit-mask: linear-gradient(to top, transparent 0, #000 .34em) 0 0 / 100% 100% no-repeat; mask: linear-gradient(to top, transparent 0, #000 .34em) 0 0 / 100% 100% no-repeat; }
+.kwd .kw > span { display: inline-block; translate: 0 calc((1 - var(--r, 1)) * 1.15em); }
+.rv { opacity: var(--rv, 1); translate: 0 calc((1 - var(--rv, 1)) * 16px); }
+
+/* the calls: a quiet press, the arrow already leaning on hover (css/light.css) */
+:is(.paint, .doors, .eds, .pz, .foot) .go { transition: color .4s var(--e-out), transform .16s var(--e-out); }
+:is(.paint, .doors, .eds, .pz, .foot) .go:active { transform: scale(.97); }
+:is(.paint, .doors, .eds, .pz, .foot) .go:hover::after, :is(.paint, .doors, .eds, .pz, .foot) .go:focus-visible::after { transform: translateX(8px); }
+
+/* the paint shop's rail: each small racer lifts and turns a little under the hand, settles on a press */
+.paint__chip canvas { transition: transform .55s var(--e-out); transform-origin: 50% 70%; }
+.paint__chip:hover canvas, .paint__chip:focus-visible canvas { transform: translateY(-6px) rotate(-2.5deg) scale(1.04); }
+.paint__chip:active canvas { transform: translateY(-2px) rotate(-1deg) scale(.98); transition-duration: .14s; }
+
+/* the footer's field: its line visible at rest, brighter under the hand, sodium where the typing goes; one baseline */
+.foot .foot__sign { align-items: center; }
+.foot .foot__sign input { border-bottom: 1px solid rgba(235, 230, 220, .3); transition: border-color .25s var(--e-out), background-color .25s var(--e-out); }
+.foot .foot__sign input:hover { border-bottom-color: rgba(235, 230, 220, .55); }
+.foot .foot__sign input:focus-visible { border-bottom-color: var(--sodium); background: rgba(233, 162, 59, .06); }
+
+/* ---- r13h audit, controls and bar ---------------------------------------------------------------------------------
+   #7 the calls as a hierarchy: Wishlist and the race start's Drive solid sodium, the featured edition's Pre-order filled,
+   every other call an outlined pill; a lighter fill on hover with the arrow leaning 8 px, a darker one and a press on
+   :active. No pull toward the pointer. */
+.go { align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid rgba(233, 162, 59, .55); border-radius: 999px; background: transparent;
+  transition: color .3s var(--e-out), background-color .3s var(--e-out), border-color .3s var(--e-out), transform .16s var(--e-out); }
+.go::before { display: none; }
+.go:hover, .go:focus-visible { background: rgba(233, 162, 59, .13); border-color: var(--sodium); }
+.go:hover::after, .go:focus-visible::after { transform: translateX(8px); }
+.go:active { transform: scale(.97); background: rgba(233, 162, 59, .22); }
+.go:focus-visible { border-radius: 999px; }
+[data-drive-go].go, .ed[data-ed='owl'] .ed__go, .nav__wish { background: var(--sodium); border: 1px solid var(--sodium); color: #0d0b08; text-shadow: none; }
+[data-drive-go].go { min-height: 52px; padding: 0 28px; font-weight: 600; }
+[data-drive-go].go:hover, [data-drive-go].go:focus-visible, .ed[data-ed='owl'] .ed__go:hover, .ed[data-ed='owl'] .ed__go:focus-visible, .nav__wish:hover, .nav__wish:focus-visible { background: #f4bb62; border-color: #f4bb62; color: #0d0b08; }
+[data-drive-go].go:active, .ed[data-ed='owl'] .ed__go:active, .nav__wish:active { background: #c9861f; border-color: #c9861f; transform: scale(.97); }
+.nav__wish { min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; transition: background-color .3s var(--e-out), border-color .3s var(--e-out), color .3s var(--e-out), transform .16s var(--e-out); }
+html.journey .nav__wish { text-shadow: none; }
+.nav__wish[aria-pressed='true'] { background: transparent; border-color: rgba(235, 230, 220, .5); color: var(--bone); }
+.ed.chosen .ed__go, .ed[data-ed='owl'].chosen .ed__go { background: transparent; border-color: rgba(235, 230, 220, .5); color: var(--bone); }
+/* #5 the bar: the link under the hand and the section you are in, in bone; the current one a little heavier; the name too */
+html.journey .nav__links a:hover, html.journey .nav__links a:focus-visible, html.journey .nav__links a[aria-current='true'] { color: var(--bone); }
+html.journey .nav__links a[aria-current='true'] { font-weight: 600; }
+.nav__name { transition: color .3s var(--e-out); }
+.nav__name:hover, .nav__name:focus-visible { color: var(--sodium); }
+/* #6 from the harbour circuit on, the bar's shade is deeper and longer (no edge), so no words read under the links */
+html.journey .nav::before { transition: opacity .6s var(--e-out); }
+html.journey .nav::after { content: ''; position: absolute; inset: 0 0 -120px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s var(--e-out);
+  background: linear-gradient(to bottom, rgba(10, 10, 11, .9) 0%, rgba(10, 10, 11, .72) 40%, rgba(10, 10, 11, .3) 72%, rgba(10, 10, 11, 0) 100%); }
+html.journey.nav-ink .nav::after { opacity: 1; }
+/* #17 the footer row on one line: the note under the field takes no height of the row */
+.foot .foot__sign { position: relative; }
+.foot .foot__signnote { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; }
+/* #20 the editions' headline clear of the bar; #19 their words on the page's margin and grid */
+.eds__head { top: calc(var(--nav) + 52px); }
+.ed { padding-left: 0; }
+/* #21 the rail's racers readable at rest */
+.paint__chip { opacity: .8; }
+/* #16 the pre-order's note under the button pressed */
+.ed .eds__note { position: static; margin-top: 10px; font-size: var(--t-xs); color: var(--bone-70); }
+/* #15 the race start's Drive is reachable by Tab before its landing has come: present (transparent) while its words are
+   not on, and focusing it travels there (src/nav.js); its note keeps clear of the arrow */
+html.journey .sec:not(.is-on) .sec__copy [data-drive-go] { visibility: visible; opacity: 0; pointer-events: none; }
+html.journey .sec:not(.is-on) .sec__copy [data-drive-go]:focus-visible { opacity: 1; }
+.drive [data-drive-go] + .note { margin-top: 14px; }
+/* #12 the landings answer the pointer: the whole picture stack (still, film, relight, the 3D name) eases a few pixels
+   against the words, a still depth; nothing moves on its own */
+html.journey .stack > * { translate: calc((.5 - var(--mx, .5)) * 6px) calc((.5 - var(--my, .5)) * 4px); scale: 1.008; transition: translate .9s var(--e-out); }
+html.journey.reduce .stack > * { translate: none; }
+/* (?refshot=1, look-dev only: the stage alone) */
+html.refshot body > *:not(.stage3d) { visibility: hidden !important; }
+html.refshot .stage3d { visibility: visible !important; }

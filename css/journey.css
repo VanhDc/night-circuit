@@ -1,0 +1,52 @@
+/* Stage 2: the camera journey. One fixed picture behind the page (the stack: a still, the section's clip); the
+   sections become stretches of scroll; each section's words are fixed over the picture while the camera has landed,
+   inside the --nav inset like every other stage. */
+.stack { position: fixed; inset: 0; z-index: 0; background: #000; overflow: hidden; pointer-events: none;
+  /* the hangar's grade over the renders (--grade, src/journey/journey.js: full in the hangar, out by the circuit's
+     landing): a little more colour and a gentle lens falloff toward the corners (no contrast(): its pivot at mid-grey
+     only darkened these dark frames and lost shadow detail) */
+  filter: saturate(calc(1 + .06 * var(--grade, 0))); }
+.stack::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--grade, 0);
+  background: radial-gradient(ellipse 78% 74% at 50% 47%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .2) 100%); }
+.stack > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stack__clip { opacity: 0; }
+.stack__rests { z-index: 1; }   /* the landings' sharper resting pictures (src/journey/journey.js: opacity set by the scroll) */
+.stack__rests > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stack__clip.on { opacity: 1; }
+.stack__alt { opacity: 0; transition: opacity .2s linear; }   /* reduced motion: key stills swap with a short fade */
+.stack__alt.on { opacity: 1; }
+
+html.journey main > .sec:not(.pass) { height: calc(var(--len, 1) * 100vh); background: none; }
+html.journey .hero { --len: .5; }
+html.journey .part { --len: 2.25; }
+html.journey #circuit { --len: 3.25; }
+html.journey .sec:not(.pass) .sec__pin { position: static; height: auto; }
+/* the picture is the stack's; the section keeps its ground (the scrim) and its words, fixed while it has landed */
+html.journey .sec:not(.pass) .sec__still, html.js .sec:not(.pass) .sec__still { display: none; }   /* the stack shows the picture: the stills of stages 0 and 1 are not even loaded (html.js is set in the head, before the body: hidden from the first layout, the lazy stills never load) */
+/* r12a: the words and their scrim leave by the scroll (src/journey/journey.js words()): --out 0..1 fades them, --sink
+   lowers them, --pic is the scrim's opacity (its arrival, then 1 - out), --lift carries the last landing's words up with
+   its picture as the page scrolls on; no transition, so nothing lags the scroll */
+html.journey .sec:not(.pass) .sec__pic { position: fixed; inset: 0; height: 100vh; z-index: 1; opacity: var(--pic, 0); pointer-events: none;
+  transform: translate3d(0, calc(-1 * var(--lift, 0px)), 0); }
+html.journey .sec:not(.pass) .sec__copy { position: fixed; inset: 0; height: 100vh; margin-top: 0; z-index: 2; visibility: hidden;
+  opacity: calc(1 - var(--out, 0)); transform: translate3d(0, calc(var(--sink, 0px) - var(--lift, 0px)), 0); }
+html.journey .sec.is-on .sec__copy { visibility: visible; }
+/* the words arrive in reading order (headline, line, then figure or button) and leave together */
+html.journey .sec:not(.pass) .sec__copy > * { opacity: 0; transition: opacity .3s linear, transform 0s .3s; }
+html.journey .sec.is-in .sec__copy > * { opacity: 1; transform: none; transition: opacity .9s var(--e-out), transform .9s var(--e-out); }
+html.journey .sec:not(.is-in):not(.pass) .sec__copy > * { transform: translate3d(0, 24px, 0); }
+html.journey .sec.is-in .sec__copy > :nth-child(2) { transition-delay: .15s; }
+html.journey .sec.is-in .sec__copy > :nth-child(n + 3) { transition-delay: .3s; }
+html.reduced.journey .sec .sec__copy > * { transform: none !important; }
+html.freeze *, html.freeze *::before, html.freeze *::after { transition: none !important; }
+html.journey .pass, html.journey .foot { z-index: 3; }
+.stack__cover { visibility: hidden; z-index: 1; box-shadow: 0 -24px 48px rgba(0, 0, 0, .55); }   /* hand=cover: the next screen slides over the last */
+/* r13b: past the journey the landing's lower edge fades into the ground under it (src/journey/journey.js --fade) */
+html.light:not(.nogl) .stack.leaving { -webkit-mask: linear-gradient(to top, transparent 0, #000 var(--fade, 0px)); mask: linear-gradient(to top, transparent 0, #000 var(--fade, 0px)); }
+/* r13b1: the bar stands over the pictures, no strip of its own: transparent, a soft fall of shade from the top edge
+   (longer than the bar, so it has no lower edge), the links with a faint shadow so they read on any picture */
+html.journey .nav { background: none; }
+html.journey .nav::before { content: ''; position: absolute; inset: 0 0 -56px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(10, 10, 11, .62) 0%, rgba(10, 10, 11, .34) 42%, rgba(10, 10, 11, .1) 74%, rgba(10, 10, 11, 0) 100%); }
+html.journey .nav__name, html.journey .nav__links a, html.journey .nav__wish { text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
+html.journey .nav__links a { color: rgba(235, 230, 220, .74); }

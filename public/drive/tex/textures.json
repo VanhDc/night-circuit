@@ -1,0 +1,183 @@
+{
+ "tiling": "UV0 of track.glb: 1 unit = 4 m on every object (road: u across, 0..4 = d -8..8, v along the lap). Recommended texture.repeat = (1.5, 1.5) with RepeatWrapping (one tile = 2.67 m, 2.6 mm per texel), as the review renders; use the same for the concrete on barrier_concrete. Anisotropy 8 or more for the road at grazing angles.",
+ "wet": "The maps are the wet base. Put the water film on top as a clear coat: MeshPhysicalMaterial clearcoat 1, clearcoatRoughness 0.04-0.08 on road_asphalt (0.15 on barrier_concrete), and break it up at large scale (tens of metres) with a low-frequency noise in world space so reflections streak and pool instead of mirroring everywhere. The covered section (world.json track_info.covered, stations 1298-1432) is dry: fade the film out over 6 m inside each portal. The proof frames use exactly this (sharp reflection in puddles, blurred elsewhere, dry under the roof).",
+ "normal": "OpenGL convention (+Y up), tangent space; glTF meshes carry no tangents: three.js derives them (normalMap works without tangents via screen-space derivatives).",
+ "sets": {
+  "road": {
+   "source": "Poly Haven asphalt_pit_lane (CC0), 4k maps box-filtered to 1024",
+   "files": {
+    "albedo": {
+     "file": "tex/road_albedo.webp",
+     "bytes": 306924,
+     "colorSpace": "SRGBColorSpace"
+    },
+    "roughness": {
+     "file": "tex/road_roughness.webp",
+     "bytes": 430544,
+     "colorSpace": "NoColorSpace"
+    },
+    "normal": {
+     "file": "tex/road_normal.webp",
+     "bytes": 548436,
+     "colorSpace": "NoColorSpace"
+    }
+   },
+   "albedo_mean_linear": [
+    0.0189,
+    0.0178,
+    0.017
+   ],
+   "roughness_range": [
+    0.142,
+    0.452
+   ]
+  },
+  "concrete": {
+   "source": "Poly Haven concrete_wall_008 (CC0), 4k maps box-filtered to 1024",
+   "files": {
+    "albedo": {
+     "file": "tex/concrete_albedo.webp",
+     "bytes": 82388,
+     "colorSpace": "SRGBColorSpace"
+    },
+    "roughness": {
+     "file": "tex/concrete_roughness.webp",
+     "bytes": 360288,
+     "colorSpace": "NoColorSpace"
+    },
+    "normal": {
+     "file": "tex/concrete_normal.webp",
+     "bytes": 101744,
+     "colorSpace": "NoColorSpace"
+    }
+   },
+   "albedo_mean_linear": [
+    0.087,
+    0.085,
+    0.0795
+   ],
+   "roughness_range": [
+    0.398,
+    0.682
+   ]
+  },
+  "cladding": {
+   "source": "Poly Haven corrugated_iron_02 (CC0), 4k maps box-filtered to 512",
+   "files": {
+    "albedo": {
+     "file": "tex/cladding_albedo.webp",
+     "bytes": 6068,
+     "colorSpace": "SRGBColorSpace"
+    },
+    "roughness": {
+     "file": "tex/cladding_roughness.webp",
+     "bytes": 56328,
+     "colorSpace": "NoColorSpace"
+    },
+    "normal": {
+     "file": "tex/cladding_normal.webp",
+     "bytes": 13212,
+     "colorSpace": "NoColorSpace"
+    }
+   },
+   "albedo_mean_linear": [
+    0.0301,
+    0.03,
+    0.0295
+   ],
+   "roughness_range": [
+    0.358,
+    0.622
+   ]
+  },
+  "ground": {
+   "source": "Poly Haven concrete_floor_worn_001 (CC0), 4k maps box-filtered to 512",
+   "files": {
+    "albedo": {
+     "file": "tex/ground_albedo.webp",
+     "bytes": 11254,
+     "colorSpace": "SRGBColorSpace"
+    },
+    "roughness": {
+     "file": "tex/ground_roughness.webp",
+     "bytes": 109618,
+     "colorSpace": "NoColorSpace"
+    },
+    "normal": {
+     "file": "tex/ground_normal.webp",
+     "bytes": 13486,
+     "colorSpace": "NoColorSpace"
+    }
+   },
+   "albedo_mean_linear": [
+    0.0449,
+    0.0451,
+    0.0446
+   ],
+   "roughness_range": [
+    0.277,
+    0.703
+   ]
+  }
+ },
+ "slots": {
+  "road_asphalt": {
+   "set": "road",
+   "repeat": 1.5
+  },
+  "barrier_concrete": {
+   "set": "concrete",
+   "repeat": 1.5,
+   "normalScale": 0.8
+  },
+  "building_wall": {
+   "set": "concrete",
+   "repeat": 1.0,
+   "tint": [
+    0.62,
+    0.61,
+    0.6
+   ]
+  },
+  "building_metal": {
+   "set": "cladding",
+   "repeat": 1.0,
+   "tint": [
+    1.15,
+    1.15,
+    1.2
+   ]
+  },
+  "container_a": {
+   "set": "cladding",
+   "repeat": 1.0,
+   "tint": [
+    4.0,
+    1.2,
+    0.85
+   ]
+  },
+  "container_b": {
+   "set": "cladding",
+   "repeat": 1.0,
+   "tint": [
+    1.15,
+    1.3,
+    1.5
+   ]
+  },
+  "container_c": {
+   "set": "cladding",
+   "repeat": 1.0,
+   "tint": [
+    6.5,
+    6.2,
+    5.6
+   ]
+  },
+  "ground": {
+   "set": "ground",
+   "repeat": 1.0
+  }
+ }
+}

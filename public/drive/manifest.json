@@ -1,0 +1,182 @@
+{
+ "budget": {
+  "total_mb": 40,
+  "ours_target_mb": 25,
+  "file_soft_mb": 8,
+  "file_hard_mb": 50
+ },
+ "total_bytes": 15515127,
+ "total_mib": 14.796,
+ "within_target": true,
+ "largest": {
+  "path": "track.glb",
+  "bytes": 6770940,
+  "sha256": "f6fad79927f32fc6"
+ },
+ "over_soft_cap": [],
+ "over_hard_cap": [],
+ "by_group_mib": {
+  "probes": 0.443,
+  "racer": 1.536,
+  "tex": 1.95,
+  "track": 10.868
+ },
+ "files": [
+  {
+   "path": "probes.json",
+   "bytes": 8676,
+   "sha256": "5354fd17eeafac8e"
+  },
+  {
+   "path": "probes/probe-bridge.webp",
+   "bytes": 41214,
+   "sha256": "f08eeb018968164a"
+  },
+  {
+   "path": "probes/probe-cranes.webp",
+   "bytes": 44810,
+   "sha256": "967d9b0a0986a93c"
+  },
+  {
+   "path": "probes/probe-crest.webp",
+   "bytes": 49382,
+   "sha256": "078f91798976164c"
+  },
+  {
+   "path": "probes/probe-descent.webp",
+   "bytes": 44812,
+   "sha256": "c20559d7fe2317f2"
+  },
+  {
+   "path": "probes/probe-final.webp",
+   "bytes": 41362,
+   "sha256": "79c75ae0e1e3d73b"
+  },
+  {
+   "path": "probes/probe-harbour.webp",
+   "bytes": 41332,
+   "sha256": "44ab1085fa0269d4"
+  },
+  {
+   "path": "probes/probe-start_straight.webp",
+   "bytes": 62860,
+   "sha256": "89ec9805fdf4c21b"
+  },
+  {
+   "path": "probes/probe-t1.webp",
+   "bytes": 42062,
+   "sha256": "34e99fe9184bd60f"
+  },
+  {
+   "path": "probes/probe-tunnel.webp",
+   "bytes": 47028,
+   "sha256": "6426f3ea31081bed"
+  },
+  {
+   "path": "probes/probe-viaduct.webp",
+   "bytes": 40714,
+   "sha256": "a59d1e93b34715d3"
+  },
+  {
+   "path": "racer.glb",
+   "bytes": 1606956,
+   "sha256": "544ea33de4c3c42e"
+  },
+  {
+   "path": "racer.json",
+   "bytes": 3277,
+   "sha256": "1d9c73247a826ac9"
+  },
+  {
+   "path": "tex/cladding_albedo.webp",
+   "bytes": 6068,
+   "sha256": "bba119ccf484efac"
+  },
+  {
+   "path": "tex/cladding_normal.webp",
+   "bytes": 13212,
+   "sha256": "4edab590c40e32d3"
+  },
+  {
+   "path": "tex/cladding_roughness.webp",
+   "bytes": 56328,
+   "sha256": "e77dbc273d2c2bad"
+  },
+  {
+   "path": "tex/concrete_albedo.webp",
+   "bytes": 82388,
+   "sha256": "b9829d8f33e883df"
+  },
+  {
+   "path": "tex/concrete_normal.webp",
+   "bytes": 101744,
+   "sha256": "2a5f9f3aec7b86ed"
+  },
+  {
+   "path": "tex/concrete_roughness.webp",
+   "bytes": 360288,
+   "sha256": "0d8eb23727064198"
+  },
+  {
+   "path": "tex/ground_albedo.webp",
+   "bytes": 11254,
+   "sha256": "b5de75a4a6dd353d"
+  },
+  {
+   "path": "tex/ground_normal.webp",
+   "bytes": 13486,
+   "sha256": "671431b49478a9b3"
+  },
+  {
+   "path": "tex/ground_roughness.webp",
+   "bytes": 109618,
+   "sha256": "760dcedcc304966b"
+  },
+  {
+   "path": "tex/road_albedo.webp",
+   "bytes": 306924,
+   "sha256": "fc2294ef6252b79b"
+  },
+  {
+   "path": "tex/road_normal.webp",
+   "bytes": 548436,
+   "sha256": "eddc24bf110fb021"
+  },
+  {
+   "path": "tex/road_roughness.webp",
+   "bytes": 430544,
+   "sha256": "9c5775814869b7a7"
+  },
+  {
+   "path": "tex/textures.json",
+   "bytes": 4270,
+   "sha256": "d6f3470c9f7bb553"
+  },
+  {
+   "path": "track-light.json",
+   "bytes": 7572,
+   "sha256": "b83fd8b7254c6da2"
+  },
+  {
+   "path": "track-lm0.webp",
+   "bytes": 928148,
+   "sha256": "243f10240ceb85af"
+  },
+  {
+   "path": "track-lm1.webp",
+   "bytes": 2038432,
+   "sha256": "5b3a74c92f0a7e73"
+  },
+  {
+   "path": "track-lm2.webp",
+   "bytes": 1650990,
+   "sha256": "e374fbcdad3995f2"
+  },
+  {
+   "path": "track.glb",
+   "bytes": 6770940,
+   "sha256": "f6fad79927f32fc6"
+  }
+ ],
+ "note": "Bytes as stored (no HTTP compression assumed). GLBs need EXT_meshopt_compression + KHR_mesh_quantization."
+}

@@ -1,0 +1,13 @@
+/* The two short legal pages: plain, readable, the site's type (from stage 1 the page links type.css for its faces). */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--bone); }
+body { margin: 0; font-family: var(--f-text); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--bone); text-decoration-color: rgba(235, 230, 220, .4); text-underline-offset: .2em; }
+a:hover { text-decoration-color: var(--bone); }
+.lg-nav { display: flex; justify-content: space-between; align-items: baseline; padding: 28px var(--m); }
+.lg-nav a { text-decoration: none; color: var(--steel); }
+.lg-nav a:hover { color: var(--bone); }
+.lg-nav .lg-name { font-family: var(--f-name, var(--f-display)); font-weight: var(--w-name, 800); font-stretch: 150%; font-size: 16px; letter-spacing: .02em; color: var(--bone); padding-block: .1em; }
+.legal { max-width: 680px; margin: 0 auto; padding: 12vh var(--m) 16vh; }
+.legal__title { font-family: var(--f-head, var(--f-display)); font-weight: var(--w-head, 800); font-stretch: var(--x-head, 130%); letter-spacing: var(--tr-head, 0); font-size: clamp(48px, 7vw, 88px); line-height: 1; margin: 0 0 7vh; padding-block: .06em .12em; }
+.legal p { margin: 0 0 1.25em; color: rgba(235, 230, 220, .82); }
