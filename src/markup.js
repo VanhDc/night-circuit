@@ -178,8 +178,11 @@ function head(stage, page) {
   const fonts = (stage >= 1 ? ['ar-italic', 'ar-roman'] : ['display', 'text']).map((f) => `<link rel="preload" href="./fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
   const sheets = page === 'index' ? SHEETS.filter(([s]) => s <= stage).map(([s, f]) => `<link rel="stylesheet" href="./css/${f}.css" data-stage="${s}">`).join('\n')
     : `${stage >= 1 ? '<link rel="stylesheet" href="./css/type.css">\n' : ''}<link rel="stylesheet" href="./css/legal.css">`;
-  const url = page === 'index' ? '%SITE_URL%/' : `%SITE_URL%/${page}.html`;
-  const share = stage >= 5 && page === 'index' ? `\n<meta property="og:image" content="%SITE_URL%/share.jpg">\n<meta name="twitter:card" content="summary_large_image">` : '';
+  // SITE_URL set while building (a host's environment variable) is written in now, so the address is right even when
+  // the host serves the built pages itself; without it the server fills %SITE_URL% in as it serves them
+  const site = ((typeof process !== 'undefined' && process.env && process.env.SITE_URL) || '%SITE_URL%').replace(/\/+$/, '');
+  const url = page === 'index' ? `${site}/` : `${site}/${page}.html`;
+  const share = stage >= 5 && page === 'index' ? `\n<meta property="og:image" content="${site}/share.jpg">\n<meta name="twitter:card" content="summary_large_image">` : '';
   return `${fonts}
 ${sheets}
 <link rel="canonical" href="${url}">
