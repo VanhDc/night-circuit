@@ -68,7 +68,7 @@ export const MODES = {
 export const HERO = {
   headline: GAME.name,
   line: 'Anti-gravity racing on a wet harbour circuit, after dark.',
-  call: 'Drive the circuit', href: '#circuit',   // (r13a: to the race start, where the drive opens; the film is out of the page)
+  call: 'Race now',, href: '#circuit',   // (r13a: to the race start, where the drive opens; the film is out of the page)
   alt: 'The racer on the turntable of its hangar at night, the floor wet, one work lamp on it.',
 };
 
