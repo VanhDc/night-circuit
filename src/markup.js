@@ -18,7 +18,7 @@ const hd = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const N = GAME.name;
 
 // style sheets by the stage that switches them on
-const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [4, 'phone'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [3, 'notes'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion']];
+const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [3, 'notes'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion'], [3, 'ui'], [4, 'phone']];
 
 // a figure: the value, its unit and what it measures
 const fig = (k) => `<p class="fig"><span class="fig__v">${esc(PARTS[k][0])}</span><span class="fig__u">${esc(PARTS[k][1])}</span><span class="fig__k">${esc(LABEL[k])}</span></p>`;
@@ -36,7 +36,7 @@ function nav(stage) {
   <nav class="nav__links" aria-label="Sections">${NAV.links.map((l) => `<a href="${l.href}" data-nav="${l.id}">${esc(l.label)}</a>`).join('')}</nav>
   <div class="nav__end">
     <p class="nav__note" data-wish-note role="status" aria-live="polite"></p>
-    <button class="nav__wish" type="button" aria-pressed="false" data-wish hidden>${esc(NAV.wish)}</button>
+    <button class="nav__wish ui-btn ui-btn--primary ui-btn--sm" type="button" aria-pressed="false" data-wish hidden>${esc(NAV.wish)}</button>
   </div>
 </header>`;
 }
@@ -50,7 +50,7 @@ function hero(stage) {
     <div class="sec__copy">
       <div class="hero__behind"><div class="hero__plane"><h1 class="title" id="hero-title" data-name="${esc(HERO.headline)}">${HERO.headline.split(' ').map((w) => `<span class="title__w"><span>${esc(w)}</span></span>`).join(' ')}</h1></div></div>
       <p class="line">${esc(HERO.line)}</p>
-      <a class="go hero__call" href="${HERO.href}">${esc(HERO.call)}</a>
+      <a class="go ui-btn ui-btn--primary ui-btn--lg hero__call" href="${HERO.href}">${esc(HERO.call)}</a>
     </div>
   </div>
 </section>`;
@@ -59,13 +59,14 @@ function hero(stage) {
 function part(s, stage) {
   const drive = s.id === 'circuit' && stage >= 6
     ? `<div class="drive" data-drive>
-        <button class="go" type="button" data-drive-go>${esc(DRIVE.drive)}</button>
+        <button class="go ui-btn ui-btn--primary" type="button" data-drive-go>${esc(DRIVE.drive)}</button>
         <p class="note" data-drive-note data-no-drive="${esc(DRIVE.noDrive)}">${esc(DRIVE.note)}</p>
       </div>` : '';
   return `<section id="${s.id}" class="sec part" data-section="${s.id}" data-layout="${s.layout}" data-landing="${s.landing}" aria-labelledby="${s.id}-title">
   <div class="sec__pin">
     ${still(LAND[s.id], s.alt, false)}
     <div class="sec__copy">
+      ${s.kicker ? `<p class="ui-eyebrow">${esc(s.kicker)}</p>` : ''}
       <h2 class="hd" id="${s.id}-title">${hd(s.headline)}</h2>
       <p class="line">${esc(s.line)}</p>
       ${s.figure ? fig(s.figure) : ''}
@@ -126,7 +127,9 @@ function lap() {
     <svg class="lap__plan" viewBox="0 0 ${W} ${H}" data-tight="${PLAN.tight.join(' ')}" style="--tight:${PLAN.tight[2]} / ${PLAN.tight[3]}" role="img" aria-label="${esc(LAP.alt)}" focusable="false">
       <path class="lap__map" d="${d(P)}"/>
       <g class="lap__piers">${PLAN.piers.map(([x1, y1, x2, y2, s]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-s="${s}"/>`).join('')}</g>
+      <defs><radialGradient id="lap-tip"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".95"/><stop offset=".22" stop-color="#f0a948" stop-opacity=".55"/><stop offset=".55" stop-color="#e9a23b" stop-opacity=".16"/><stop offset="1" stop-color="#e9a23b" stop-opacity="0"/></radialGradient></defs>
       <path class="lap__lit" d="${d(P)}"/>
+      <circle class="lap__tip" r="46" cx="0" cy="0" fill="url(#lap-tip)"/>
       <path class="lap__glow" d="${d(P)}"/>
       <path class="lap__route" d="${d(P)}"/>
       ${LAP.places.map((pl) => `<path class="lap__stretch" data-place="${pl.id}" d="${seg(PLAN.places[pl.id].range)}"/>`).join('')}
@@ -178,11 +181,8 @@ function head(stage, page) {
   const fonts = (stage >= 1 ? ['ar-italic', 'ar-roman'] : ['display', 'text']).map((f) => `<link rel="preload" href="./fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
   const sheets = page === 'index' ? SHEETS.filter(([s]) => s <= stage).map(([s, f]) => `<link rel="stylesheet" href="./css/${f}.css" data-stage="${s}">`).join('\n')
     : `${stage >= 1 ? '<link rel="stylesheet" href="./css/type.css">\n' : ''}<link rel="stylesheet" href="./css/legal.css">`;
-  // SITE_URL set while building (a host's environment variable) is written in now, so the address is right even when
-  // the host serves the built pages itself; without it the server fills %SITE_URL% in as it serves them
-  const site = ((typeof process !== 'undefined' && process.env && process.env.SITE_URL) || '%SITE_URL%').replace(/\/+$/, '');
-  const url = page === 'index' ? `${site}/` : `${site}/${page}.html`;
-  const share = stage >= 5 && page === 'index' ? `\n<meta property="og:image" content="${site}/share.jpg">\n<meta name="twitter:card" content="summary_large_image">` : '';
+  const url = page === 'index' ? '%SITE_URL%/' : `%SITE_URL%/${page}.html`;
+  const share = stage >= 5 && page === 'index' ? `\n<meta property="og:image" content="%SITE_URL%/share.jpg">\n<meta name="twitter:card" content="summary_large_image">` : '';
   return `${fonts}
 ${sheets}
 <link rel="canonical" href="${url}">

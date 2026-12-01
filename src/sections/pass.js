@@ -63,6 +63,9 @@ export function passSection(ctx, el) {
   // it over; let go, it settles on the nearer face
   const R = { side: 0, yawT: 0, yaw: REST[0], vyaw: 0, pitch: REST[1], vpitch: 0, tx: 0, ty: 0, drag: null };
   const over = { x: 0, y: 0, on: false };
+  // (the rings round the pointer on the pit lane's water: on while the pointer moves over the section, gone a while after it stops)
+  const ptr = { at: -1e9, k: 0, set: false };
+  addEventListener('pointermove', () => { if (!freeze) ptr.at = performance.now() / 1000; }, { passive: true });
   const turn = () => { R.side = 1 - R.side; R.yawT = Math.round(R.yawT / Math.PI) * Math.PI + Math.PI; flipB.setAttribute('aria-pressed', String(R.side === 1)); };
   flipB.addEventListener('click', turn);
   el.addEventListener('pointermove', (e) => {
@@ -163,13 +166,14 @@ export function passSection(ctx, el) {
       const r = box(el), f = foot ? box(foot) : r;
       if (!scene || f.bottom <= 0 || r.top >= innerHeight) return null;
       tick(freeze ? 0 : dt);
+      ptr.k = reduced ? 0 : freeze ? (ptr.set ? 1 : 0) : clamp(ptr.k + (performance.now() / 1000 - ptr.at < 2.5 ? dt / 0.4 : -dt / 1.2));
       engrave();
       place(info);
       const vh = innerHeight;
       const u = clamp(-r.top / vh), frameTop = Math.max(0, r.top); curU = u; curInfo = info;
       // the name comes up with the footer, lit from above as it settles
       const lit = reduced ? (u > 0.35 ? 1 : 0) : clamp((u - 0.28) / 0.4);
-      scene.update({ u, px: P.x, py: P.y, frameTop, yaw: R.yaw, pitch: R.pitch, lit: lit * lit * (3 - 2 * lit), T: freeze ? 0 : t, zones: [form.getBoundingClientRect(), head.getBoundingClientRect()] }, info);
+      scene.update({ u, px: P.x, py: P.y, frameTop, yaw: R.yaw, pitch: R.pitch, lit: lit * lit * (3 - 2 * lit), T: freeze ? 0 : t, Tw: t, calm: reduced, ptrK: ptr.k, zones: [form.getBoundingClientRect(), head.getBoundingClientRect()] }, info);
       const top = r.top, bottom = Math.max(f.bottom, vh);
       return {
         kind: '3d', top, bottom, share: Math.max(0, Math.min(bottom, vh) - Math.max(top, 0)) / vh,
@@ -188,6 +192,7 @@ export function passSection(ctx, el) {
       if (o.pitch != null) { R.pitch = +o.pitch * DEG; R.vpitch = 0; }
       if (o.drop && scene && curInfo) scene.drop(o.drop[0], o.drop[1], 1, curInfo, o.drop[2] ?? 0.5);   // (a capture: a ring at a point, that old)
       if (o.dt) tick(+o.dt);
+      if (freeze) ptr.set = o.px != null || o.py != null;   // (a capture: rings round the pointer only when it gives one)
       if (freeze) { lastEng = -1; engrave(); }
     },
     state: () => ({ ready: !!scene, callsign: shown(), number: S.number, livery: S.livery, side: R.side }),

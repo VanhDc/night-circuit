@@ -6,6 +6,7 @@
 // in front. Without the stage: the three pictures in a row, the newest twice as wide, each opening as it comes up.
 // Capture: __tpl.set({ at: 'notes:<p>', px, py, t }) (freeze=1).
 import { box, pinBox, pinned, inPin } from './scroll.js';
+import { portraitK } from './portrait.js';
 import { ver } from '../media.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -25,7 +26,7 @@ export function notesSection(ctx, el) {
     const vh = innerHeight;
     const hr = inPin(el, pin, head);
     const h = reduced ? '1' : out3(clamp((vh * 0.92 - hr.top) / (vh * 0.3))).toFixed(3);
-    if (h !== lastH) { lastH = h; head.style.setProperty('--nh', h); }
+    if (h !== lastH) { lastH = h; pin.style.setProperty('--nh', h); }
     items.forEach((it, i) => {
       const r = inPin(el, pin, it.pic);
       if (r.bottom < -50 || r.top > vh + 50) return;
@@ -63,12 +64,21 @@ export function notesSection(ctx, el) {
       // the headline rises as the section comes up (as without the stage)
       // (and gives way as the drift begins, before the plates pass under it)
       const hh = reduced ? '1' : (out3(clamp((vh * 0.92 - (pr.top + 104)) / (vh * 0.3))) * (1 - clamp((p - 0.12) / 0.12))).toFixed(3);
-      if (hh !== lastH) { lastH = hh; head.style.setProperty('--nh', hh); }
+      if (hh !== lastH) { lastH = hh; pin.style.setProperty('--nh', hh); }
       // each date and line in the open third beside its plate, a fixed gutter from the plate's edge on screen (measured
       // from the plate itself every frame, so no window shape can bring them together), shown while its plate is featured
-      const G = 56, m = 64;
+      const G = 56, m = 64, pk = portraitK(vw / vh), mm = Math.min(64, Math.max(24, vw * 0.034));
       items.forEach((it, i) => {
         const b = boxes[i];
+        if (pk > 0.5) {   // (a portrait screen: the date and line over the plate in the dark of the hall, across the screen; under it they sat on its reflection)
+          const ka = Math.min(1, Math.max(0, (b.f - 0.42) / 0.3)), a = b.behind ? 0 : ka * ka * (3 - 2 * ka), w = Math.min(560, vw - 2 * mm);
+          const v = `p ${b.y0.toFixed(0)} ${w.toFixed(0)} ${a.toFixed(3)}`;
+          if (v === it.last) return;
+          it.last = v;
+          Object.assign(it.copy.style, { left: '0px', top: `${(b.y0 - 28).toFixed(0)}px`, bottom: 'auto', width: `${w.toFixed(0)}px`, opacity: a.toFixed(3), transform: `translate3d(${mm.toFixed(0)}px, calc(-100% + ${((1 - a) * 16).toFixed(1)}px), 0)` });
+          return;
+        }
+        if (it.copy.style.top) { it.copy.style.top = ''; it.copy.style.bottom = ''; }
         const right = it.copy.dataset.side !== 'left';
         const x0 = right ? Math.max(b.x1 + G, vw * 0.62) : m, x1 = right ? vw - m : Math.min(b.x0 - G, vw * 0.38);
         const w = Math.min(384, x1 - x0);

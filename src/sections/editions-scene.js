@@ -7,6 +7,7 @@
 //             light, the others dim; as the section arrives the three strike one after another, as the hangar's tubes do
 //   room      the hangar out of focus behind and much darker than the paint shop's (a theatre's dark)
 import * as THREE from 'three';
+import { fitFov, portraitK } from './portrait.js';
 import { makeRacer } from './racer.js';
 import { NOISE, patchFloor, BACK_V, BACK_F, shadowTex, makeMirror, floorUniforms, backUniforms } from './set.js';
 
@@ -37,7 +38,10 @@ export function makeEditionsScene(stage, data, env, items, { ibl = null, look = 
   const U = floorUniforms(); U.uHaze.value.set(0.007, 0.0048, 0.003); U.uSharp.value = 0.75; U.uWarp.value = 0.5;   // (r13g4c: the plinths' reflections crisp)
   // (r13c1: each plinth fills its third of the frame: the camera low and close, the racers three-quarter on)
   // (r13h audit #10: a low, frontal line-up on the one wet floor: no plinths, no rings; each racer nose toward us, a little turned)
-  const SPACE = 4.6, PL = { r: 2.3, h: 0.0 }, LAMP = 7.7, SCALE = 1.0, YAW = -70, YAW_PICK = -48;
+  // (r17, more spacing between the models: each racer over its own edition's column (st.cols, the
+  // columns' centres across the screen) and turned a little more nose-on, so the three keep clear of each other; SPACE stays
+  // the phone's spacing, where one edition at a time is in the frame)
+  const SPACE = 4.6, PL = { r: 2.3, h: 0.0 }, LAMP = 7.7, SCALE = 1.0, YAW = -82, YAW_PICK = -48;
   const sTex = shadowTex(); disposables.push(sTex);
   const plinthM = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.018, 0.017, 0.016), metalness: 0.3, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, envMap: env.texture, envMapIntensity: 0.5 });
   const sideM = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.012, 0.012, 0.012), metalness: 0.6, roughness: 0.45, envMap: env.texture, envMapIntensity: 0.4 });
@@ -73,7 +77,7 @@ export function makeEditionsScene(stage, data, env, items, { ibl = null, look = 
     const can = new THREE.Mesh(lampG, lampM); can.position.set(g.position.x, LAMP + 0.25, 0.3); scene.add(can);
     const lensM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.9, 0.75), toneMapped: false }); disposables.push(lensM);
     const lens = new THREE.Mesh(lensG, lensM); lens.rotation.x = Math.PI / 2; lens.position.set(g.position.x, LAMP - 0.005, 0.3); scene.add(lens);
-    return { g, turn, racer, ring, ringM, spot, beam, beamM, lensM, k: 0, yaw: THREE.MathUtils.degToRad(YAW), up: 0 };
+    return { g, turn, racer, ring, ringM, spot, beam, beamM, lensM, can, lens, k: 0, yaw: THREE.MathUtils.degToRad(YAW), up: 0 };
   });
   // the wet floor and the dark hangar behind
   const floorM = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.03, 0.028, 0.026), metalness: 0, roughness: 0.6, envMap: env.texture, envMapIntensity: 0.25 });
@@ -87,6 +91,11 @@ export function makeEditionsScene(stage, data, env, items, { ibl = null, look = 
   const fill = new THREE.HemisphereLight(new THREE.Color(0.55, 0.58, 0.66), new THREE.Color(0.3, 0.19, 0.1), 0.3); scene.add(fill);
   const mirror = makeMirror(renderer, scene, camera, U, { hide: [floor, ...stands.map((s) => s.beam)], shadowLight: stands[0].spot });
 
+  const placeAt = (s, x) => {
+    if (s.g.position.x === x) return;
+    s.g.position.x = x; s.spot.position.x = x; s.spot.target.position.x = x; s.beam.position.x = x; s.can.position.x = x; s.lens.position.x = x;
+    s.spot.target.updateMatrixWorld();
+  };
   return {
     scene, camera, stands,
     // st: { lit: [0..1 per stand] (the strike), focus: index or null, px, py, T, dt, frameTop }
@@ -108,11 +117,19 @@ export function makeEditionsScene(stage, data, env, items, { ibl = null, look = 
         s.turn.rotation.y = s.yaw; s.turn.position.y = PL.h + s.up;
       });
       U.uT.value = st.T;
-      camera.position.set((st.px - 0.5) * 0.5, 1.45 + (0.5 - st.py) * 0.2, 14.0);
-      camera.lookAt(0, 0.95, 0);
+      const cx = (st.camX ?? 0) * SPACE;   // (a phone: the camera at the edition in turn)
+      camera.position.set(cx + (st.px - 0.5) * 0.5, 1.45 + (0.5 - st.py) * 0.2, 14.0);
+      camera.lookAt(cx, 0.95, 0);
       camera.aspect = info.cssW / info.cssH;
-      camera.setViewOffset(info.cssW, info.cssH, 0, -st.frameTop + info.cssH * 0.1, info.cssW, info.cssH);
+      camera.fov = fitFov(26, camera.aspect, 16 / 9, st.one ? 0.4 : 1.08);   // (portrait: the three in the frame; a phone: the one in turn, src/sections/portrait.js)
+      camera.setViewOffset(info.cssW, info.cssH, 0, -st.frameTop + info.cssH * (st.one ? 0.05 : 0.1 + 0.07 * portraitK(camera.aspect)), info.cssW, info.cssH);   // (and above the editions' rows)
       camera.updateProjectionMatrix();
+      // each stand under its column: x from the column's centre on screen, at the racers' depth (z 0, the camera 14 m off)
+      const xs = !st.one && st.cols?.length === stands.length ? st.cols.map((f) => (f - 0.5) * 2 * 14 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect) : stands.map((_, i) => (i - 1) * SPACE);
+      stands.forEach((s, i) => placeAt(s, xs[i]));
+      // (where the columns stand closer than the racers are wide, a narrower window, the three a little smaller so a gap stays)
+      const gap = xs.length > 1 ? Math.abs(xs[1] - xs[0]) : SPACE, k = Math.max(0.82, Math.min(1, gap / 3.7)) * SCALE;   // (3.7 m: the gap at 1920 x 1080, where the scale is the old one)
+      stands.forEach((s) => { if (s.racer.mesh.scale.x !== k) s.racer.mesh.scale.setScalar(k); });
     },
     render(r, target) { mirror.render(target); r.setRenderTarget(target); r.render(scene, camera); },
     dispose() { mirror.dispose(); for (const s of stands) s.racer.dispose(); for (const d of disposables) d.dispose?.(); },

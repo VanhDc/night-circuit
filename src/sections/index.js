@@ -8,6 +8,7 @@ import { doorsSection } from './doors.js';
 import { editionsSection } from './editions.js';
 import { notesSection } from './notes.js';
 import { passSection } from './pass.js';   // (r13h: the pass and the footer after it as one place; floor.js unhooked)
+import { lapSection } from './lap3d.js';   // (r17: the harbour lap in relief)
 import { box } from './scroll.js';
 import { kinetic } from './kinetic.js';
 
@@ -15,6 +16,7 @@ export async function mount(ctx) {
   const { freeze, Q, report } = ctx;
   const secs = [];
   const add = (id, make) => { const el = document.getElementById(id); if (el) secs.push(make(ctx, el)); };
+  add('lap', lapSection);   // (r17: first, so it is made first: it is the first of them to come near)
   add('paint', paintSection);
   add('modes', doorsSection);
   add('editions', editionsSection);
@@ -24,9 +26,9 @@ export async function mount(ctx) {
   // the headlines' words rising and the sections' words after them, as each section comes (src/sections/kinetic.js)
   const byId = (id) => document.getElementById(id);
   const words = kinetic(ctx, [
-    { el: byId('paint'), heads: ['.paint__copy .hd'], reveals: ['.paint__copy .line'], start: 0.68 },   // (after the lap's words and line have gone)
+    { el: byId('paint'), heads: ['.paint__copy .hd'], reveals: ['.paint__copy .ui-eyebrow', '.paint__copy .line'], start: 0.68 },   // (after the lap's words and line have gone)
     { el: byId('modes'), heads: ['.door__word > span'], reveals: ['.door__line', '.door__call'] },
-    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.ed__top', '.ed__lines', '.ed__go'] },
+    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top', '.ed__lines', '.ed__go'] },
     { el: byId('notes'), heads: ['.notes__head'] },
     { el: byId('pass'), heads: ['.pz__head .hd'], reveals: ['.pz__head .line', '.pz__row', '.pz__acts'] },
     { el: byId('footer'), reveals: ['.foot__kind', '.foot__sign', '.foot__links'] },

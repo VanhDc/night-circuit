@@ -3,6 +3,7 @@
 // slowly, each plate coming to the middle in turn while a band of light crosses it, the pointer shifting the view a
 // little. The floor gives them back (src/sections/set.js); the hall behind is the hangar out of focus, darker still.
 import * as THREE from 'three';
+import { portraitK } from './portrait.js';
 import { patchFloor, BACK_V, BACK_F, makeMirror, floorUniforms, backUniforms } from './set.js';
 
 const PLATE_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -97,22 +98,27 @@ export async function makeNotesScene(stage, env, srcs) {
     update(st, info) {
       const p = Math.min(1, Math.max(0, st.p));
       // (the legs: before the first feature, between the features, after the last; the features sit at FOCUS)
-      let z, x = 0;
+      let z, x = 0, cx = PLATES[0].x;
       if (p <= FOCUS[0]) z = camZ(0) + 2.2 * (1 - p / FOCUS[0]);
-      else if (p >= FOCUS[2]) z = camZ(2) - 1.5 * ((p - FOCUS[2]) / (1 - FOCUS[2]));
+      else if (p >= FOCUS[2]) { z = camZ(2) - 1.5 * ((p - FOCUS[2]) / (1 - FOCUS[2])); cx = PLATES[2].x; }
       else {
         const leg = p < FOCUS[1] ? 0 : 1, a = (p - FOCUS[leg]) / (FOCUS[leg + 1] - FOCUS[leg]), k = hold(a);
         z = camZ(leg) + (camZ(leg + 1) - camZ(leg)) * k;
         // (passing a plate on its open side: the one it leaves is on the left for the first leg, on the right for the second)
         x = (leg === 0 ? 1 : -1) * 4.2 * Math.sin(Math.PI * k);
+        cx = PLATES[leg].x + (PLATES[leg + 1].x - PLATES[leg].x) * k;
       }
+      // (a portrait screen: the camera stands square to the featured plate and the view narrows to it, the date and line
+      // under it: src/sections/notes.js)
+      const pk = portraitK(info.cssW / info.cssH);
+      x = x * (1 - pk) + cx * pk;
       _p.set(x + (st.px - 0.5) * 0.5, EYE + (0.5 - st.py) * 0.22, z);
       _a.set(_p.x, EYE - 0.05, z - 10);
       camera.position.copy(_p); camera.lookAt(_a);
       // (r13f: the frame's width is fixed in the hall, whatever the window's shape: a narrower window sees more above
       // and below, never the plate wider across it)
       camera.aspect = info.cssW / info.cssH;
-      camera.fov = (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(25.5)) / camera.aspect) * 180) / Math.PI;
+      camera.fov = (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(25.5 - 10.5 * pk)) / camera.aspect) * 180) / Math.PI;
       camera.setViewOffset(info.cssW, info.cssH, 0, -st.frameTop - info.cssH * 0.06, info.cssW, info.cssH);   // (a little low: the headline over it)
       camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       U.uT.value = st.T;

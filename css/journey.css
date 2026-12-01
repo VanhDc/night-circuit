@@ -8,6 +8,18 @@
   filter: saturate(calc(1 + .06 * var(--grade, 0))); }
 .stack::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--grade, 0);
   background: radial-gradient(ellipse 78% 74% at 50% 47%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .2) 100%); }
+/* r17 merge (a calmer page): the hall's lit floor in the hero
+   and J1 read bright beige once the damp concrete spread the lamps. A multiply grade over the floor's zone of the picture
+   (the stack's box, so on a phone it follows the hero's band): darker toward the viewer, a touch cooler so the beige goes
+   to stone, the puddles' speculars kept in proportion (they stay the brightest thing on the floor). Over the light canvas,
+   the banks and the sign (z 1 to 3), under the lens falloff and the blast. --floor by the scroll (src/journey/journey.js) */
+.stack::before { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: var(--floor, 0); mix-blend-mode: multiply;
+  background: linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 54%, rgb(186, 186, 195) 59%, rgb(126, 127, 137) 66%, rgb(100, 101, 111) 78%, rgb(86, 87, 97) 100%); }
+/* the thrusters' landing (T, a view down on the floor): the concrete at the left and the deck at the bottom recede, the
+   pods at the upper right keep their light. src/light/blast.js floorT() draws the same multiply into its plate, so the
+   blast's canvas and the stack under it match: change both together */
+.stack.fl-t::before { inset: auto; left: calc(var(--fx, .5) * 100%); top: 50%; translate: calc(var(--fx, .5) * -100%) -50%; min-width: 100%; min-height: 100%; aspect-ratio: 16 / 9;   /* (the picture's own box, as the layers cover it: on a phone the shape stays on the pods) */
+  background: radial-gradient(ellipse 78% 90% at 90% 18%, rgb(255, 255, 255) 22%, rgb(190, 190, 190) 52%, rgb(136, 136, 136) 80%, rgb(116, 116, 116) 100%); }
 .stack > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .stack__clip { opacity: 0; }
 .stack__rests { z-index: 1; }   /* the landings' sharper resting pictures (src/journey/journey.js: opacity set by the scroll) */
@@ -48,5 +60,5 @@ html.light:not(.nogl) .stack.leaving { -webkit-mask: linear-gradient(to top, tra
 html.journey .nav { background: none; }
 html.journey .nav::before { content: ''; position: absolute; inset: 0 0 -56px; z-index: -1; pointer-events: none;
   background: linear-gradient(to bottom, rgba(10, 10, 11, .62) 0%, rgba(10, 10, 11, .34) 42%, rgba(10, 10, 11, .1) 74%, rgba(10, 10, 11, 0) 100%); }
-html.journey .nav__name, html.journey .nav__links a, html.journey .nav__wish { text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
+html.journey .nav__name, html.journey .nav__links a { text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
 html.journey .nav__links a { color: rgba(235, 230, 220, .74); }

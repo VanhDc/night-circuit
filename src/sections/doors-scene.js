@@ -1,81 +1,99 @@
-// The two doors' picture (r13c; the section is src/sections/doors.js): one shader pass over the section's box on the
-// stage, straight into the canvas (the stills are graded already).
-//   doors    the screen split by one seam slanted as the name's italic; each door shows its still, centred on the door, so
-//            the door opening wider reveals more of it
+// The two doors' picture (r13c; r17 as two panels; the section is src/sections/doors.js): one shader pass over the
+// section's box on the stage, straight into the canvas (the stills are graded already).
+//   panels   two pictures in rounded panels set in from the screen's edges, over the words' foot (uPanel), split by one
+//            gap of the page's ink slanted as the name's italic (r17): the words stand on plain ground under them, never on a
+//            picture
+//   the door the chosen door is wider, at full light and pushed in a little; the other recedes: narrower, darker, its
+//            colour drawn out and softened (a coarser level of the picture), so the choice reads at a glance
+//   quiet    both pictures are held down (a soft shoulder on their highlights, less contrast) so each reads as one
+//            subject; no glass bevel, no line of light in the gap (r17)
 //   depth    no depth pass exists for these stills: the lower part of each is nearer (both are views down onto the ground),
 //            so the pointer moves the lower rows more than the upper (a tilt in depth)
-//   seam     a bar of glass along the cut: the pictures bend through its bevel, colour split a little at its edge, and a
-//            line of sodium light runs in it, brighter while the seam moves
-//   doors    the door under the pointer at full light, the other dimmed and cooler
-//   arrival  the section opens from the seam: first only the line of light, then the pictures light outward from it
+//   arrival  the panels come in from a little smaller as the section arrives (eased, with a little life), the pictures
+//            lighting in place
 import * as THREE from 'three';
 
 const VS = `in vec3 position; void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const FS = `precision highp float;
 uniform sampler2D tA, tB; uniform vec2 uRes, uImg; uniform float uDpr, uTop, uH, uSeam, uSlant, uOpenA, uOpenB, uReveal, uT, uVel, uOn;
 uniform vec3 uFrA, uFrB;   // (each door's picture: lift, zoom, gain; src/content.js MODES frame)
+uniform vec2 uShift;       // (each door's picture moved across: its frame's shift, a share of the picture's width)
+uniform vec4 uPanel;       // (the panels' box in the pin, css px: left, top, right, bottom)
+uniform float uGap, uRad, uArr;
 uniform vec2 uPtr; uniform vec4 uFade;
 out vec4 o;
-float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
-float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
 float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-// a door's picture: cover the frame, centred on the door's centre cx, scaled up a little for the tilt
-vec3 pic(sampler2D t, vec2 q, float cx, vec2 off, float zoom){
-  float W = uRes.x / uDpr;
-  float fa = W / uH, ia = uImg.x / uImg.y;
-  vec2 s = fa > ia ? vec2(1.0, ia / fa) : vec2(fa / ia, 1.0);   // the picture's share of the frame (cover)
-  vec2 uv = vec2(0.5 + (q.x - cx) * s.x, 0.5 + (q.y - 0.5) * s.y) / 1.0;
-  uv = 0.5 + (uv - 0.5) / zoom + off;
-  float depth = mix(0.2, 1.0, smoothstep(0.25, 1.0, q.y));
-  uv += (uPtr - 0.5) * vec2(-0.028, -0.016) * depth;
-  // (flipY off: v 0 is the picture's top row; past the picture's edge, black, not its last row drawn out)
-  float inside = smoothstep(1.02, 0.97, uv.y) * smoothstep(-0.02, 0.03, uv.y);
-  return texture(t, uv).rgb * inside;
+// the exact distance to a convex quad (iq's polygon distance), so every corner, the slanted ones too, rounds the same
+float sdQuad(vec2 p, vec2 v0, vec2 v1, vec2 v2, vec2 v3){
+  vec2 v[4]; v[0] = v0; v[1] = v1; v[2] = v2; v[3] = v3;
+  float d = dot(p - v[0], p - v[0]), s = 1.0;
+  for (int i = 0, j = 3; i < 4; j = i, i++){
+    vec2 e = v[j] - v[i], w = p - v[i], b = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+    d = min(d, dot(b, b));
+    bvec3 c = bvec3(p.y >= v[i].y, p.y < v[j].y, e.x * w.y > e.y * w.x);
+    if (all(c) || all(not(c))) s *= -1.0;
+  }
+  return s * sqrt(d);
+}
+const vec3 INK = vec3(0.039, 0.039, 0.043);
+// a door's picture, at pixel (x, y) of the pin: the still covers the panel's height (times its zoom), centred on cx
+vec3 pic(sampler2D t, vec2 xy, float cx, float cy, float ph, vec3 fr, float sh, float k, float bias){
+  float zoom = fr.y * (1.0 + 0.045 * k);   // (the chosen one pushed in)
+  float ih = uH * zoom, iw = ih * uImg.x / uImg.y;   // (r17-2: the still at the section's height, as it stood full-bleed: its subject keeps its size in the panel)
+  vec2 uv = vec2(0.5 + (xy.x - cx) / iw, 0.5 + (xy.y - cy) / ih) + vec2(sh, fr.x * 0.5);
+  float depth = mix(0.2, 1.0, smoothstep(0.25, 1.0, uv.y));
+  uv += (uPtr - 0.5) * vec2(-0.022, -0.012) * depth;
+  vec3 c = texture(t, uv, bias).rgb * fr.z;
+  // held down: a soft shoulder on the highlights (the wet floor's lights, the lamps), a little less contrast
+  c = c / (1.0 + 0.55 * c);
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.92) * 1.32;
+  return c;
 }
 void main(){
   float W = uRes.x / uDpr;
   vec2 fc = gl_FragCoord.xy / uDpr;
-  float y = uRes.y / uDpr - fc.y;
-  vec2 q = vec2(fc.x / W, (y - uTop) / uH);           // the frame (the section's pin box), y down
-  float sx = uSeam + uSlant * (0.5 - q.y);            // the seam's x on this row
-  float slPx = uSlant * W / uH;
-  float dn = (q.x - sx) * W / sqrt(1.0 + slPx * slPx);   // distance from the seam, px, + to the right
+  vec2 xy = vec2(fc.x, uRes.y / uDpr - fc.y - uTop);   // css px in the pin, y down
+  // the panels' box, coming in from a little smaller as the section arrives
+  float e = uArr;
+  vec4 B = uPanel + vec4(1.0, 1.0, -1.0, -1.0) * (1.0 - e) * 28.0;
+  float H = uH;
+  // the gap: slanted as the name's italic, its middle at the seam
+  float sx = (uSeam + uSlant * (0.5 - xy.y / H)) * W;
+  float slPx = uSlant * W / H;
+  float dn = (xy.x - sx) / sqrt(1.0 + slPx * slPx);   // (px from the gap's middle, + to the right)
   float side = step(0.0, dn);
-  // the glass bar along the seam: the picture behind it bent toward its middle, the colours split a little
-  float bev = 30.0;
-  float b = clamp(1.0 - abs(dn) / bev, 0.0, 1.0);
-  vec2 nrm = vec2(1.0, slPx) / sqrt(1.0 + slPx * slPx);
-  vec2 bend = nrm * sign(dn) * b * b * 22.0 / vec2(W, uH);
-  float cA = 0.5 * (uSeam + uSlant * 0.0), cB = 0.5 * (1.0 + uSeam);
+  // each panel: a quad (the box cut by the gap), shrunk by the radius, its exact distance grown by it: every corner round
+  float r = uRad, nl = sqrt(1.0 + slPx * slPx), off = (0.5 * uGap + r) * nl;
+  float t0 = B.y + r, t1 = B.w - r;
+  float xT = (uSeam + uSlant * (0.5 - t0 / H)) * W, xB = (uSeam + uSlant * (0.5 - t1 / H)) * W;   // (the gap's middle at those rows)
+  float sd = side < 0.5
+    ? sdQuad(xy, vec2(B.x + r, t0), vec2(xT - off, t0), vec2(xB - off, t1), vec2(B.x + r, t1)) - r
+    : sdQuad(xy, vec2(xT + off, t0), vec2(B.z - r, t0), vec2(B.z - r, t1), vec2(xB + off, t1)) - r;
+  float inside = 1.0 - smoothstep(-0.7, 0.7, sd);
+  // each door's picture, centred in its panel
+  float smid = (uSeam + uSlant * (0.5 - 0.5 * (B.y + B.w) / H)) * W;
+  float cyP = 0.5 * (B.y + B.w), ph = B.w - B.y;
   vec3 c;
-  if (side < 0.5) {
-    // (the race start: its racer low in the middle too, so the same lift and a little more light)
-    vec2 upA = vec2(0.0, uFrA.x);
-    c = vec3(pic(tA, q, cA, bend * 1.0 + upA, uFrA.y).r, pic(tA, q, cA, bend * 1.18 + upA, uFrA.y).g, pic(tA, q, cA, bend * 1.36 + upA, uFrA.y).b) * uFrA.z;
-    float k = uOpenA; c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 0.97, 1.05), c, k) * mix(0.34, 1.0, k);
-  } else {
-    // (the drive's frame: its racer low in the middle, so the picture sits higher in its door, clear of the word at its foot)
-    vec2 up = vec2(0.0, uFrB.x);
-    c = vec3(pic(tB, q, cB, -bend * 1.0 + up, uFrB.y).r, pic(tB, q, cB, -bend * 1.18 + up, uFrB.y).g, pic(tB, q, cB, -bend * 1.36 + up, uFrB.y).b) * uFrB.z;
-    float k = uOpenB; c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 0.97, 1.05), c, k) * mix(0.34, 1.0, k);
-  }
-  // the bevel's own light: a bright rim on each side of the cut
-  c += vec3(1.0, 0.86, 0.66) * pow(b, 6.0) * 0.12;
-  // the arrival: lit outward from the seam
-  float lit = uReveal * uReveal * (3.0 - 2.0 * uReveal);   // (r13f: the pictures fade in in place, nothing spreads across them)
-  // the words' ground at each door's foot
-  c *= mix(0.42, 1.0, smoothstep(1.0, 0.6, q.y));
-  // the line of light in the seam: a hot core and a glow, a pulse running down it, brighter while it moves
-  float li = 0.6 * uOn;   // (r13f: a still, quiet seam: no pulse running down it, no flare while it moves)
-  vec3 sod = vec3(1.0, 0.72, 0.4);
-  c += (hh(gl_FragCoord.xy + fract(uT * 24.0) * 91.0) - 0.5) * 0.028;   // grain, as the renders'
-  c = max(c, 0.0) * lit;
-  // (premultiplied: the seam's light is added over whatever is under it, lit or not)
-  c += sod * li * (exp(-dn * dn / 1.4) * 1.1 + exp(-dn * dn / 90.0) * 0.28 + exp(-abs(dn) / 140.0) * 0.07);
+  float k;
+  if (side < 0.5) { k = uOpenA; c = pic(tA, xy, 0.5 * (B.x + smid - 0.5 * uGap), cyP, ph, uFrA, uShift.x, k, 0.0); }
+  else { k = uOpenB; c = pic(tB, xy, 0.5 * (smid + 0.5 * uGap + B.z), cyP, ph, uFrB, uShift.y, k, 0.0); }
+  // the other door recedes: darker, its colour drawn out
+  // (r17-2: sharp, never blurred: it recedes by colour and light only, a cool grey with its lights kept)
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 0.96, 1.08), c, 0.15 + 0.85 * k) * mix(0.5, 1.0, k);
+  c = mix(c * 0.7 + vec3(0.004, 0.005, 0.008), c, k);   // (the receded one: a quiet grey card, its blacks deep, its highlights held)
+  float lu = dot(c, vec3(0.3, 0.55, 0.15));
+  c += vec3(0.009, 0.007, 0.013) * k * (1.0 - smoothstep(0.0, 0.12, lu));   // (the open one: its shadows kept open, cool, so the roof reads)
+  // a soft shade at the panel's foot and its top, so its edge sits on the ground
+  float vy = (xy.y - B.y) / max(ph, 1.0);
+  c *= mix(0.78, 1.0, smoothstep(1.0, 0.84, vy));
+  c += (hh(gl_FragCoord.xy + fract(uT * 24.0) * 91.0) - 0.5) * 0.02;   // grain, as the renders'
+  // a hairline of light round the panel, brighter on the open door (its edge catching the room)
+  float lit = uReveal * uReveal * (3.0 - 2.0 * uReveal);
+  vec3 col = mix(INK, max(c, 0.0) * lit + INK * (1.0 - lit), inside);
   // (r13h: at a seam with the section above or below, faded over it: in from uFade.xy, out over uFade.zw, css px y down)
   float yc = (uRes.y - gl_FragCoord.y) / uDpr;
   float fk = (uFade.y > uFade.x ? smoothstep(uFade.x, uFade.y, yc) : 1.0) * (uFade.w > uFade.z ? 1.0 - smoothstep(uFade.z, uFade.w, yc) : 1.0);
-  o = vec4(c, lit) * fk;
+  o = vec4(col, 1.0) * fk * min(1.0, uOn * 3.0);
 }`;
 
 async function tex(url) {
@@ -95,6 +113,8 @@ export async function makeDoorsScene(stage, { a, b, fa = {}, fb = {} }) {
     uDpr: { value: 1 }, uTop: { value: 0 }, uH: { value: 1080 }, uSeam: { value: 0.5 }, uSlant: { value: 0.12 }, uOpenA: { value: 0.8 }, uOpenB: { value: 0.8 },
     uReveal: { value: 1 }, uT: { value: 0 }, uVel: { value: 0 }, uOn: { value: 1 }, uPtr: { value: new THREE.Vector2(0.5, 0.5) },
     uFade: { value: new THREE.Vector4() },
+    uShift: { value: new THREE.Vector2(fa.shift ?? 0, fb.shift ?? 0) },
+    uPanel: { value: new THREE.Vector4(64, 92, 1856, 780) }, uGap: { value: 18 }, uRad: { value: 14 }, uArr: { value: 1 },
     uFrA: { value: new THREE.Vector3(fa.lift ?? 0, fa.zoom ?? 1.1, fa.gain ?? 1) }, uFrB: { value: new THREE.Vector3(fb.lift ?? 0, fb.zoom ?? 1.1, fb.gain ?? 1) },
   };
   const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: U, depthTest: false, depthWrite: false, transparent: true,

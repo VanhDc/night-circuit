@@ -15,8 +15,17 @@
 .ed__v { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-fig); font-size: clamp(56px, 4.6vw, 96px); line-height: .9; padding-block: .06em .1em; margin-block: -.06em -.1em; color: var(--bone); }
 .ed__cur { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-size: clamp(22px, 1.6vw, 34px); line-height: 1; margin-top: .3em; color: rgba(235, 230, 220, .9); }
 .ed__lines { list-style: none; margin: calc(var(--s) * 2) 0 0; padding: 0; font-size: var(--t-s); line-height: 1.5; color: rgba(235, 230, 220, .92); }
-.ed__go { margin-top: calc(var(--s) * 1.5); }
-.ed.chosen .ed__go { color: var(--bone); }
-.ed.chosen .ed__go::after { content: ''; }
+.ed__go { margin-top: calc(var(--s) * 3); }   /* (r17: the call a step clear of the list) */
 .eds__note { position: absolute; right: var(--m); top: calc(var(--nav) + 20px); margin: 0; font-size: var(--t-s); color: var(--bone); opacity: 0; transition: opacity .4s linear; }
 .eds__note.on { opacity: 1; }
+
+/* r17, calmer: the hall wall and its cones of light recede above the line-up, the headline on clean dark at the upper
+   left, the three columns' words on a deeper floor. Its own layer under the words, masked to nothing at the section's
+   top and bottom edges (a 6 % ramp) (no step at the hand-overs); ::before is untouched */
+.eds__pin { isolation: isolate; }
+.eds__pin::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%); mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%);
+  background:
+  radial-gradient(56% 40% at 18% 26%, rgba(6, 6, 7, .72), rgba(6, 6, 7, .36) 54%, rgba(6, 6, 7, 0) 100%),
+  linear-gradient(to bottom, rgba(6, 6, 7, .5), rgba(6, 6, 7, .2) 24%, rgba(6, 6, 7, 0) 36%),
+  linear-gradient(to top, rgba(6, 6, 7, .5), rgba(6, 6, 7, .3) 24%, rgba(6, 6, 7, 0) 40%),
+  linear-gradient(to right, rgba(6, 6, 7, .36), rgba(6, 6, 7, 0) 14%, rgba(6, 6, 7, 0) 86%, rgba(6, 6, 7, .36)); }

@@ -19,14 +19,14 @@ html { font-synthesis: none; }
 
 /* Five sizes, tight titles that never lose a letter, one spacing step (8 px).
      XL  the name: the hero title and the footer, one line fitted to the width it spans (src/fit.js; about 9.3 vw)
-     L   section headlines and the figures (about 4.5 vw)
+     L   section headlines and the figures (about 3.6 vw, at most 72 px; r17)
      M   the one line under each headline (20 px)
      S   reading text: legal pages, notes, the figures' labels (18 px)
      XS  the nav and the footer row (16 px: nothing on the page is smaller) */
 :root {
   --s: 8px;
   --t-xl: 9.3vw;
-  --t-l: clamp(44px, 4.5vw, 96px);
+  --t-l: clamp(40px, 3.6vw, 72px);   /* (r17: was clamp(44px, 4.5vw, 96px)) */
   --t-m: 20px;
   --t-s: 18px;
   --t-xs: 16px;
@@ -40,7 +40,7 @@ body { font-size: var(--t-s); font-weight: var(--w-text); }
 .hd { font-family: var(--f-head); font-style: italic; font-weight: var(--w-head); font-stretch: var(--x-head); font-size: var(--t-l); line-height: var(--lh-head); letter-spacing: var(--tr-head); padding-block: .2em .1em; margin-block: -.2em -.1em; }
 /* the one word a headline leans on: the name's cut, wider and heavier, the rest of the line as it is */
 .hd em { font-style: italic; font-weight: var(--w-em); font-stretch: var(--x-em); }
-.line { margin-top: calc(var(--s) * 3); font-size: var(--t-m); line-height: 1.5; max-width: 18.2em; }   /* 32 of Epilogue's ch, in em so the fallback wraps the same */
+.line { margin-top: calc(var(--s) * 3); font-size: var(--t-m); line-height: 1.5; max-width: 18.2em; color: rgba(235, 230, 220, .78); }   /* 32 of Epilogue's ch, in em so the fallback wraps the same */
 .fig { gap: var(--s); margin-top: calc(var(--s) * 4); }
 .fig__v { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-fig); font-size: var(--t-l); line-height: .9; padding-block: .06em .1em; margin-block: -.06em -.1em; }
 .fig__u { font-size: var(--t-m); }

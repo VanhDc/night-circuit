@@ -8,6 +8,7 @@
 // Variants (?enter=, ?lamp=): enter=wave (default: the sweeps) or enter=banks (the hangar's banks strike one after
 // another); lamp=swing (the hero lamp hangs on a cable: drag to swing it).
 import { createRelight } from './relight.js';
+import { picBox } from '../journey/framing.js';
 import { createGround } from './ground.js';
 import { strike, entrance, wave as waveAt, WAVE } from './entrance.js';
 
@@ -95,9 +96,9 @@ export async function mount(ctx) {
   document.body.prepend(groundEl);
   let ground = null, groundOn = false;
   const GROUND = {
-    base: { ink: [0.035, 0.035, 0.04], warm: [0.16, 0.085, 0.03], cold: [0.03, 0.05, 0.08], haze: 0.9, pools: 0.55, streak: 0.55, shaft: 0.1, grain: 0.045, route: 0, cast: 0 },
+    base: { ink: [0.035, 0.035, 0.04], warm: [0.16, 0.085, 0.03], cold: [0.03, 0.05, 0.08], haze: 0.9, pools: 0.55, streak: 0.3, shaft: 0.1, grain: 0.045, route: 0, cast: 0 },
     // the harbour lap: the harbour's cold light, the drawn ribbon's sodium in the haze and on the wet ground
-    lap: { ink: [0.025, 0.03, 0.04], warm: [0.1, 0.055, 0.022], cold: [0.035, 0.075, 0.12], haze: 1, pools: 0.5, streak: 0.55, shaft: 0.09, grain: 0.045, route: 0.5, cast: 0.25 },
+    lap: { ink: [0.025, 0.03, 0.04], warm: [0.1, 0.055, 0.022], cold: [0.035, 0.075, 0.12], haze: 1, pools: 0.5, streak: 0.3, shaft: 0.09, grain: 0.045, route: 0.5, cast: 0.25 },
   };
   const mixP = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, Array.isArray(a[n]) ? a[n].map((x, i) => x + (b[n][i] - x) * k) : a[n] + (b[n] - a[n]) * k]));
   const lapEl = document.getElementById('lap');
@@ -182,7 +183,8 @@ export async function mount(ctx) {
   // ---- pointer, keys, hold --------------------------------------------------------------------------------------------
   const P = { x: Q.has('px') ? +Q.get('px') : 0.5, y: Q.has('py') ? +Q.get('py') : 0.55, moved: Q.has('px'), at: -1e9 };
   let T = freeze ? +(Q.get('t') ?? 6) : 0, hold = 0, holding = false, swing = { th: 0.5, w: 0, drag: false };
-  const toFrame = (cx, cy) => ({ x: (cx - frameBox.x) / frameBox.w, y: (cy - frameBox.y) / frameBox.h });
+  // (the picture's box on screen: framed on portrait screens, the hero there a band, src/journey/framing.js)
+  const toFrame = (cx, cy) => { const b = picBox(innerWidth, innerHeight); return { x: (cx - b.x) / b.w, y: (cy - b.y) / b.h }; };
   addEventListener('pointermove', (e) => {
     if (freeze) return;
     const f = toFrame(e.clientX, e.clientY); P.x = f.x; P.y = f.y; P.moved = true; P.at = T;
@@ -219,8 +221,12 @@ export async function mount(ctx) {
 
   // ---- per frame ----------------------------------------------------------------------------------------------------
   let canvasOn = 0, lampK = 0, heroLitAsked = false;
-  // r13c: the 3D name (?t3d=0: the DOM name of r13b)
-  const T3ON = GLOK && Q.get('t3d') !== '0';
+  // the name (2026-11-29): a real sign in the hall, baked into the hero's render passes (unreal/title/), so the relight
+  // lights it like the rest of the hangar; nothing is drawn for it here. ?t3d=1: r13c's live three.js sign over the
+  // plates (src/light/title3d.js, kept for comparison; the plates carry the baked sign too, so restore the plates from
+  // be9f0b0f to see it alone); ?t3d=0: r13b's DOM name.
+  const T3MODE = Q.get('t3d') ?? 'baked';
+  const T3ON = GLOK && T3MODE === '1';
   let t3 = null, t3Asked = null, t3Lamp = null, t3At = -1e9;
   const makeT3 = () => import('./title3d.js')
     .then((m) => m.createTitle3D({ stack, text: document.getElementById('hero-title')?.dataset.name ?? '', base: '', report, low: Q.get('q') === 'low', Q }))
@@ -228,7 +234,7 @@ export async function mount(ctx) {
     .catch((e) => { html.classList.remove('title3d'); report(`title3d: ${e.message || e}`); });
   // (r13f: the DOM name stays hidden from the start where the 3D sign will come, so the name never shows as words first
   // and is then swapped for the sign; it comes back only if the sign fails)
-  if (T3ON) html.classList.add('title3d');
+  if (T3MODE !== '0') html.classList.add('title3d');   // (the DOM name stays hidden: the sign is in the plates and in stills/hero.webp, the picture without WebGL too)
   function frame(dt) {
     const v = ctx.view; if (!v) return;
     // from the drive's click on, nothing of the page's lamp is drawn
@@ -250,7 +256,7 @@ export async function mount(ctx) {
     const rest = REST.W;
     const idle = !P.moved || (!freeze && T - P.at > 7);
     lampK = freeze ? (idle ? 0 : 1) : clamp(lampK + (idle ? -dt / 1.6 : dt / 0.5));
-    const path = { u: (rest.u ?? 0.5) + 0.035 * Math.sin(T * 0.21 + 0.6), v: (rest.v ?? 0.5) + 0.015 * Math.sin(T * 0.33 + 2.1) };   // (r13f: a held lamp's small sway, no longer a pass across the racer)
+    const path = { u: (rest.u ?? 0.5) + 0.16 * Math.sin(T * 0.21 + 0.6), v: (rest.v ?? 0.5) + 0.06 * Math.sin(T * 0.33 + 2.1) };   // (the idle lamp drifts across the racer while the pointer is still; r13f's cut undone 2026-11-29)
     let job = JOBS.W(P, T);
     if (VARIANT.lamp === 'swing') {
       // a lamp on a cable from a point over the racer: drag to swing it; it swings on and slowly stops
@@ -324,7 +330,7 @@ export async function mount(ctx) {
       // placed off the surface under the pointer; at rest the frame is the render's exactly (the hero's anchor)
       let lampP = null;
       if (rest.P) {
-        const pathP = rest.P.map((c, i) => c + [12 * Math.sin(T * 0.21 + 0.6), 9 * Math.sin(T * 0.33 + 2.1), 5 * Math.sin(T * 0.27)][i]);
+        const pathP = rest.P.map((c, i) => c + [40 * Math.sin(T * 0.21 + 0.6), 30 * Math.sin(T * 0.33 + 2.1), 12 * Math.sin(T * 0.27)][i]);
         const jobP = gl.place(job.u ?? P.x, job.v ?? P.y, job.lift ?? 120);
         lampP = jobP ? lerp3(rest.P, lerp3(pathP, jobP, k), backW) : rest.P;
       }
@@ -353,8 +359,9 @@ export async function mount(ctx) {
     // the canvas leaves the page's layers outside the hero (a WebGL canvas in the stack stops Chrome's own key scrolling)
     cv.style.display = canvasOn > 0 ? '' : 'none';
     // the lamp on screen (the links' light)
-    const sx = frameBox.x + u * frameBox.w, sy = frameBox.y + vv * frameBox.h;
-    const L = hasSet && gl.lampScreen ? { x: frameBox.x + gl.lampScreen.x * frameBox.w, y: frameBox.y + gl.lampScreen.y * frameBox.h } : { x: sx, y: sy };
+    const pb = picBox(innerWidth, innerHeight); frameBox.x = pb.x;
+    const sx = pb.x + u * pb.w, sy = pb.y + vv * pb.h;
+    const L = hasSet && gl.lampScreen ? { x: pb.x + gl.lampScreen.x * pb.w, y: pb.y + gl.lampScreen.y * pb.h } : { x: sx, y: sy };
     html.style.setProperty('--lx', `${L.x.toFixed(1)}px`); html.style.setProperty('--ly', `${L.y.toFixed(1)}px`);
     ctx.lampScreen = { x: +L.x.toFixed(1), y: +L.y.toFixed(1), power: +power.toFixed(3) };
     // r13b: the lamp's light on the name (css/layout.css: --nx, --ny in each word's box, --np its power); the boxes are

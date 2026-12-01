@@ -1,7 +1,5 @@
 /* Stage 6: the drive behind its own click, at the circuit's landing. The button is the page's one sodium action. */
 .drive { margin-top: calc(var(--s, 8px) * 3); }
-.drive .go { color: var(--sodium); }
-.drive .go:hover { color: #f3b85a; }
 .note--solo { font-size: 18px; color: var(--bone-70); }
 .drive__mount { position: fixed; inset: 0; z-index: 30; display: none; background: #000; }
 html.driving .drive__mount { display: block; }

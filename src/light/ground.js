@@ -65,7 +65,7 @@ void main(){
       float sway = 0.0007 * sin(uv.y * 38.0 + T * 0.8 + fi * 2.0) + 0.0009 * (vnoise(vec2(uv.y * 140.0, T * 0.9 + fi * 9.0)) - 0.5);
       float dx = (uv.x - L.x + sway) * ar;
       float core = gauss(dx, 0.0013 + 0.0035 * fy) + 0.3 * gauss(dx, 0.006 + 0.014 * fy);
-      float bands = smoothstep(0.36, 0.68, vnoise(vec2(fi * 7.3, fy * 150.0))) * smoothstep(0.2, 0.5, vnoise(vec2(fi * 3.1 + 40.0, fy * 31.0)));   // (r13f: still; they travelled down the reflection)
+      float bands = smoothstep(0.36, 0.68, vnoise(vec2(fi * 7.3, fy * 150.0 - T * 0.35 + drift * 8.0))) * smoothstep(0.2, 0.5, vnoise(vec2(fi * 3.1 + 40.0, fy * 31.0 - T * 0.12)));   // (the lamps' reflections drift down the wet ground; r13f's still bands undone 2026-11-29)
       reflC += col * br * L.z * core * (0.12 + 0.88 * bands) * exp(-fy * 2.6) * smoothstep(0.0, 0.015, fy);
     }
   }
@@ -90,7 +90,7 @@ void main(){
       vec3 pw = textureLod(tFrom, vec2(uv.x, 0.5), 3.0).rgb;   // (wider: the floor takes the picture's light softly)
       float fall = exp(-max(below, 0.0) * 4.2);
       float sharp = exp(-max(below, 0.0) * 30.0);
-      c = mix(c, c + mix(pw, pc, sharp) * 0.7, edge.y * fall);
+      c = mix(c, c + mix(pw, pc, sharp) * 0.45, edge.y * fall);   // (r15: 0.7 -> 0.45, the picture on the wet ground dimmer than the picture)
     }
   }
   // the page's own light: the ribbon's glow in the haze, and its streak on the wet ground under it

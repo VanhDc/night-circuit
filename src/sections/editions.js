@@ -5,7 +5,7 @@
 // takes the light and its racer turns a little toward its side, the others dim. Pre-order keeps the choice in this
 // browser only ('Saved on this device. Nothing is sent.'): no form, no payment, nothing leaves the device.
 // Capture: __tpl.set({ at: 'editions:<p>', ed: 'standard' | 'owl' | 'hangar' | null, px, py, t }) (freeze=1).
-import { arriving, box, pinBox } from './scroll.js';
+import { arriving, box, pinBox, pinned } from './scroll.js';
 import { EDITIONS } from '../content.js';
 import { LOOK } from '../look.js';
 
@@ -17,6 +17,22 @@ export function editionsSection(ctx, el) {
   const ids = cols.map((c) => c.dataset.ed);
   const note = el.querySelector('[data-ed-note]');
   let scene = null, hover = null, focus = null, forced, noteT = null, strikeK = null;
+  // (a phone: one edition at a time, by the scroll through the pin; the camera glides to it: css/phone.css)
+  const phone = matchMedia('(max-width: 720px)');
+  let camX = 0;
+  // (a tapped Pre-order keeps the focus on a phone: only a keyboard's focus holds the edition there)
+  const keyFocus = () => focus != null && !!document.activeElement?.matches?.(':focus-visible');
+  // (the edition in turn follows the scroll by itself, before the stage is up and without it: the rows never show all three)
+  const stepNow = () => {
+    if (!phone.matches) { if (el.dataset.step) delete el.dataset.step; return; }
+    if (keyFocus() || forced !== undefined) return;
+    const s = String(Math.min(2, Math.floor(pinned(el) * 3)));
+    if (el.dataset.step !== s) el.dataset.step = s;
+  };
+  // (the section's place follows the page's smoothed scroll, which lags a jump: read again a frame and a moment later)
+  let stepT = null;
+  const onScroll = () => { stepNow(); requestAnimationFrame(stepNow); clearTimeout(stepT); stepT = setTimeout(stepNow, 300); };
+  addEventListener('scroll', onScroll, { passive: true }); phone.addEventListener?.('change', stepNow); stepNow();
   let kept = null;
   try { kept = localStorage.getItem(KEY); } catch { /* private window */ }
   const mark = () => cols.forEach((c) => { const b = c.querySelector('[data-ed-go]'), on = c.dataset.ed === kept; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? b.dataset.chosen : b.dataset.call; c.classList.toggle('chosen', on); });
@@ -34,11 +50,12 @@ export function editionsSection(ctx, el) {
   });
   // the column under the pointer (the screen in thirds)
   addEventListener('pointermove', (e) => {
-    if (freeze) return;
+    if (freeze || phone.matches) return;
     const r = pinBox(el, el.firstElementChild);
     hover = e.clientY < r.top || e.clientY > r.bottom ? null : Math.min(2, Math.floor((e.clientX / r.w) * 3));
   }, { passive: true });
 
+  let colX = null; addEventListener('resize', () => { colX = null; });
   return {
     id: 'editions', el,
     async build(engine) {
@@ -56,14 +73,22 @@ export function editionsSection(ctx, el) {
     },
     item(t, dt, P, info) {
       const r = box(el);
+      const step = Math.min(2, Math.floor(pinned(el) * 3)), one = phone.matches;
       if (!scene || r.bottom <= 0 || r.top >= innerHeight) return null;
       const pin = pinBox(el, el.firstElementChild);
       // the lamps strike as the section comes up: each in its own stretch of the scroll
       const a = arriving(el);
       const lit = [0, 1, 2].map((i) => (reduced ? 1 : strikeK((a - (0.42 + i * 0.1)) / 0.22)));
       const chosen = kept ? cols.findIndex((c) => c.dataset.ed === kept) : -1;   // (r13h: the chosen one keeps the light)
-      const f = forced !== undefined ? forced : focus ?? hover ?? (chosen >= 0 ? chosen : null);
-      scene.update({ lit, focus: f, px: P.x, py: P.y, T: t, dt, frameTop: pin.top }, info);
+      let f = forced !== undefined ? forced : focus ?? hover ?? (chosen >= 0 ? chosen : null);
+      if (one) {
+        f = forced !== undefined ? forced : keyFocus() ? focus : step;
+        if (el.dataset.step !== String(f ?? step)) el.dataset.step = String(f ?? step);
+        const to = (f ?? step) - 1;
+        camX = freeze || reduced || !dt ? to : to + (camX - to) * Math.exp(-dt / 0.35);
+      } else if (el.dataset.step) { delete el.dataset.step; camX = 0; }
+      if (!colX) colX = cols.map((c) => { const q = c.getBoundingClientRect(); return (q.left + q.right) / 2 / innerWidth; });   // (r17: each racer over its column)
+      scene.update({ lit, focus: f, px: P.x, py: P.y, T: t, dt, frameTop: pin.top, one, camX, cols: colX }, info);
       el.style.setProperty('--lit', Math.min(...lit).toFixed(3));
       cols.forEach((c, i) => c.classList.toggle('dim', f != null && f !== i));
       const vh = innerHeight;

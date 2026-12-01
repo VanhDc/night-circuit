@@ -10,3 +10,27 @@
 .foot__sign input::placeholder { color: rgba(235, 230, 220, .45); }
 .foot__sign input:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
 .foot__signnote { flex-basis: 100%; margin: 0; text-align: center; font-size: var(--t-xs); color: rgba(235, 230, 220, .62); }
+/* r17: the field and Sign up in one well (css/ui.css .ui-combo) */
+.foot__combo { width: 100%; }
+/* (r17 merge: the sign-up takes up to 30rem and gives way when the row is short of room: at 768 the 30rem well, the kind
+   and the links made the row 878 px and widened the tablet layout viewport to 846 px) */
+@media (min-width: 721px) { .floor .foot__sign { flex: 0 1 30rem; min-width: 0; } }
+@media (max-width: 720px) { .foot__sign { min-width: 0; } .foot__combo { width: 100%; } }
+
+/* r17, calmer: the pit lane's lights and their reflections recede above the name and at the frame's edges; the name and
+   its reflection keep the middle band; the row at the floor's edge on a deeper floor. Masked to nothing at its top edge,
+   so the pass hands over with no step */
+.foot.floor { isolation: isolate; }
+.foot.floor::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%); mask: linear-gradient(to bottom, transparent 0, #000 6%);
+  background:
+  linear-gradient(to bottom, rgba(6, 6, 7, .84) 0%, rgba(6, 6, 7, .68) 24%, rgba(6, 6, 7, .34) 46%, rgba(6, 6, 7, 0) 60%),
+  linear-gradient(to top, rgba(6, 6, 7, .8), rgba(6, 6, 7, .4) 9%, rgba(6, 6, 7, 0) 18%),
+  radial-gradient(ellipse 80% 90% at 50% 62%, rgba(6, 6, 7, 0) 56%, rgba(6, 6, 7, .5) 100%); }
+/* r17 (less empty space above the footer title): on a landscape screen the closing frame tilts further
+   down (src/sections/pass-scene.js CAM.pitch1) and the name stands mid-screen: the dark above it is a shorter band */
+@media (min-aspect-ratio: 4 / 5) {
+  .foot.floor::before { background:
+    linear-gradient(to bottom, rgba(6, 6, 7, .84) 0%, rgba(6, 6, 7, .6) 16%, rgba(6, 6, 7, .2) 30%, rgba(6, 6, 7, 0) 40%),
+    linear-gradient(to top, rgba(6, 6, 7, .8), rgba(6, 6, 7, .4) 9%, rgba(6, 6, 7, 0) 18%),
+    radial-gradient(ellipse 80% 90% at 50% 62%, rgba(6, 6, 7, 0) 56%, rgba(6, 6, 7, .5) 100%); }
+}

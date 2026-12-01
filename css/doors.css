@@ -3,9 +3,10 @@
    pinned. Without the stage: the two pictures side by side, the words over their feet. */
 .doors { position: relative; z-index: 3; height: 170vh; background: transparent; }
 .doors__pin { position: sticky; top: 0; height: 100vh; min-height: 600px; overflow: hidden; }
-.door__pic { position: absolute; top: 0; bottom: 0; margin: 0; overflow: hidden; }
-.door--a .door__pic { left: 0; right: 50%; }
-.door--b .door__pic { left: 50%; right: 0; }
+/* r17: without the stage the two pictures stand as the stage draws them: two panels set in from the edges, over the words */
+.door__pic { position: absolute; top: calc(var(--bar) + 40px); bottom: 28vh; margin: 0; overflow: hidden; border-radius: 20px; }
+.door--a .door__pic { left: var(--m); right: calc(50% + 16px); }
+.door--b .door__pic { left: calc(50% + 16px); right: var(--m); }
 .door__pic img { width: 100%; height: 100%; object-fit: cover; }
 .doors.live .door__pic { visibility: hidden; }
 .door__foot { position: absolute; bottom: clamp(28px, 4.4vh, 60px); opacity: calc(.5 + .5 * var(--open, 1)); }

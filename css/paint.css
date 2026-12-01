@@ -18,7 +18,7 @@
 .paint__name { position: absolute; left: calc(var(--m) - .03em); bottom: clamp(20px, 3.4vh, 48px); margin: 0; display: grid; pointer-events: none;
   font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: 7.2vw; line-height: .84; letter-spacing: -.014em; white-space: nowrap; }
 .paint__word { grid-area: 1 / 1; display: block; padding: .1em .06em .02em; margin: -.1em -.06em -.02em; clip-path: inset(-.3em -.2em 0 -.2em); }
-.paint__word > span { display: inline-block;
+.paint__word > span { display: inline-block; padding-inline: .12em; margin-inline: -.12em;   /* (r17 merge: the italic letters lean past their box; the clipped gradient now reaches their overhang, E was cut 5 px) */
   color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(to bottom, #f6f1e8 0%, #e2dbcf 55%, #9d9385 100%); }
 
 /* the rail: the small racers (src/sections/paint.js draws them once the stage is up; a swatch of the paint until then);
@@ -40,3 +40,15 @@
 .paint__chip:hover .paint__label, .paint__chip:focus-visible .paint__label { opacity: 1; }
 .paint__note { position: absolute; right: var(--m); bottom: clamp(28px, 4.6vh, 60px); margin: 0; font-size: var(--t-xs); color: rgba(235, 230, 220, .8); opacity: 0; transition: opacity .4s linear; }
 .paint__note.on { opacity: 1; }
+
+/* r17, calmer: the far lamps and the wall recede at the top and the frame's sides, deeper behind the words at the upper
+   left and the rail at the right; the racer and its turntable keep the centre. Its own layer under the words, masked to
+   nothing at the section's top and bottom edges (a 6 % ramp), so the hand-over from the lap (whose foot mirrors ::before, r13g1)
+   and to the doors shows no step; ::before is untouched */
+.paint__pin { isolation: isolate; }
+.paint__pin::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%); mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%);
+  background:
+  radial-gradient(40% 34% at 10% 26%, rgba(8, 8, 9, .66), rgba(8, 8, 9, .36) 52%, rgba(8, 8, 9, 0) 100%),
+  radial-gradient(22% 46% at 100% 52%, rgba(8, 8, 9, .6), rgba(8, 8, 9, 0) 100%),
+  linear-gradient(to bottom, rgba(8, 8, 9, .5), rgba(8, 8, 9, .18) 24%, rgba(8, 8, 9, 0) 36%),
+  linear-gradient(to right, rgba(8, 8, 9, .4), rgba(8, 8, 9, 0) 16%, rgba(8, 8, 9, 0) 84%, rgba(8, 8, 9, .4)); }

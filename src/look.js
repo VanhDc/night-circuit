@@ -15,7 +15,9 @@ export const PALETTE = {
   grade: { exposure: 2.2, expoKnee: 0.6, expoMax: 1.6, bloom: 1.1, threshold: 2.2, knee: 1.0, saturation: 0.95, contrast: 1.4,   /* drive VFX round: sodium stays amber in the lit pixels (0.4-0.55 saturation) and the vivid share stays under 8 %; exposure 2.2 under a ceiling of 1.6 */
     look: { amount: 0.18, warm: [1.08, 0.95, 0.78], cool: [0.9, 0.93, 1.02], grain: 0.03 } },
   halo: { strength: 1.0, size: 0.35, high: 1.5, tags: { grandstand_roof: 0.15, mast: 0.45, gantry_bar: 0.5, crane_flood: 0.6 } },   // the lamps' glow in the wet air
-  wet: { gain: 3.4, streak: 4.0, floor: 0.08, puddles: 0.06 },   // the road: standing water, the lamps' long reflections down it
+  // r15 (reflections realistic, not mirrors): the film over water's Fresnel 3.4 -> 1.6, the streaks' stretch
+  // 4.0 -> 2.5, the mirror floor under standing water 0.08 -> 0.02
+  wet: { gain: 1.6, streak: 2.5, floor: 0.02, puddles: 0.06 },   // the road: standing water, the lamps' long reflections down it
   high: { barrier_light: 12, light_white: 3 },   // from the aerial the lap is drawn by its strips (lifted with height)
   sky: { horizon: [0.19, 0.095, 0.028], zenith: [0.0012, 0.0011, 0.0012] },   // the sodium city's glow in the low cloud
   pad: [1.0, 0.78, 0.5], thruster: [1.0, 0.6, 0.28], plume: [1.0, 0.62, 0.3], ghost: [0.9, 0.82, 0.68],

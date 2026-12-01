@@ -22,6 +22,8 @@ html.light:not(.nogl) .lap::after { content: ''; position: absolute; left: 0; ri
 .lap__stretch { fill: none; stroke: var(--bone); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
 .lap__start { stroke: var(--bone); stroke-width: 3; stroke-linecap: round; }
 .lap__head { fill: var(--bone); opacity: 0; }
+/* the tip's light on the road (restored 2026-11-29: r13f cut it; on the relief road the ground's own tip light sits under it) */
+.lap__tip { opacity: 0; pointer-events: none; }
 .lap__count { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 0; font-variant-numeric: tabular-nums; }
 .lap__m { font-family: var(--f-fig, var(--f-display)); font-weight: var(--w-fig, 400); letter-spacing: var(--tr-fig, 0); font-size: clamp(36px, 3vw, 56px); line-height: 1; padding-block: .06em .1em; margin-block: -.06em -.1em; }
 .lap__u { font-size: var(--t-m, 22px); }
@@ -88,3 +90,8 @@ html.journey .lap__pin { position: sticky; }
 html.journey .lap__pin::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(to top, rgba(8, 8, 9, .94) 0%, rgba(8, 8, 9, .72) 30%, rgba(8, 8, 9, .2) 58%, rgba(8, 8, 9, 0) 72%); }
 html.journey .lap__stage { z-index: 1; }
+/* r17: the lap in relief on the sections' stage (src/sections/lap3d.js): the plan in SVG steps aside (it stays the lap
+   below 1280 x 720, without WebGL and until the stage is up), and so does the shade over the page's ground: the relief
+   brings its own dark */
+html.journey .lap.live .lap__plan { visibility: hidden; }
+html.journey .lap.live .lap__pin::before { display: none; }

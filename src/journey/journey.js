@@ -27,6 +27,7 @@ const SEAM = 0.1;                                             // share of a clip
 const HANDK = 0.06;                                           // share of J1's move the camera holds on the hero's still while the lamp hands over (r13a)
 const HOLD = 0.08;                                            // screens at each end of a move where the camera holds (r12a1: 0.06 crossed in a few frames of a wheel)
 const SINK = 28;                                              // px the words sink by as they leave
+const MIX0 = 12, MIX1 = 24;                                    // px a frame pair may move and still be mixed whole / at all (r17 merge, Clip.mixOf)
 
 export async function mount(ctx) {
   const { html, freeze, reduced, Q, report } = ctx;
@@ -154,14 +155,29 @@ export async function mount(ctx) {
       this.waiters?.splice(0).forEach((w) => w());
     }
     // (decoded ahead) what the canvas should show for the position asked for (x: a frame, with its fraction)
+    // r17 merge (fast moves read as a double exposure): two neighbouring frames
+    // that lie far apart on screen are a double image when mixed. clips.json 'motion' is how far each frame pair moves
+    // (px of the 1920 frame, the median tile's shift, tools/gamesite/clip-motion.py): up to MIX0 the mix is whole, from there
+    // it narrows to a cut at the pair's halfway, and from MIX1 on the nearer frame is shown alone
+    mixOf(a, w) {
+      const m = this.motion?.[a];
+      if (m == null || w <= 0) return w;
+      const k = Math.min(1, Math.max(0, (MIX1 - m) / (MIX1 - MIX0)));
+      if (k >= 1) return w;
+      const h = 0.5 * k;
+      return h <= 0 ? (w < 0.5 ? 0 : 1) : Math.min(1, Math.max(0, (w - (0.5 - h)) / (2 * h)));
+    }
     repaint() {
-      const x = this.x ?? this.target, f0 = Math.floor(x), w = x - f0, f1 = Math.min(this.n - 1, f0 + 1);
+      const x = this.x ?? this.target, f0 = Math.floor(x), f1 = Math.min(this.n - 1, f0 + 1), w = f1 === f0 ? 0 : this.mixOf(f0, x - f0);
+      if (w > 0.97 && this.dec.get(f1)) return this.paint(f1);
       if (this.dec.get(f0) && (w < 0.03 || f1 === f0 || this.dec.get(f1))) return this.paint(f0, f1, f1 === f0 ? 0 : w);
       // (a fast scroll, or frames on their way: the decoded frames either side of the position, mixed; once the clip is on
       // screen, else the nearest decoded one behind it)
       const ab = this.dec.around(x);
-      // (two decoded frames more than a group apart are not mixed, a double image: the nearer one is shown)
-      if (ab && ab[1] != null && ab[1] - ab[0] > 3) { ab[0] = ab[2] < 0.5 ? ab[0] : ab[1]; ab[1] = null; ab[2] = 0; }
+      // (only direct neighbours are mixed, and only as far as their motion allows (mixOf): frames further apart are a
+      // double image, so the nearer one is shown)
+      if (ab && ab[1] != null && ab[1] - ab[0] > 1) { ab[0] = ab[2] < 0.5 ? ab[0] : ab[1]; ab[1] = null; ab[2] = 0; }
+      if (ab && ab[1] != null) { ab[2] = this.mixOf(ab[0], ab[2]); if (ab[2] > 0.97) { ab[0] = ab[1]; ab[1] = null; ab[2] = 0; } }
       if (ab && (this.firstShown || ab[0] === f0)) return this.paint(ab[0], ab[1], ab[2]);
       const g = this.firstShown ? this.dec.best(this.target, this.dir) : null;
       if (g != null) this.paint(g);
@@ -435,7 +451,8 @@ export async function mount(ctx) {
     for (const el of prev) if (unwant.has(el)) { hide(el); unwant.delete(el); }
     if (freeze) { for (const el of unwant) hide(el); unwant.clear(); }   // a frozen frame has no next frame
   }
-  let fadeW = -1;
+  let fadeW = -1, floorW = -1, floorT = false;
+  const smooth = (x) => x * x * (3 - 2 * x);
   function drawFrame(y) {
     const s = secs.find((x) => y < x.top + x.h) ?? secs[secs.length - 1];
     const p = clamp((y - s.top) / s.h);
@@ -453,6 +470,19 @@ export async function mount(ctx) {
     // landing (and the drive's hand-over from it) is the render as it is
     const g = s.id === 'circuit' ? 1 - Math.min(1, Math.max(0, (p - 0.18) / 0.45)) : past ? 0 : 1;
     if (Math.abs(g - gradeW) > 0.004 || (g !== gradeW && (g === 0 || g === 1))) { gradeW = g; html.style.setProperty('--grade', g.toFixed(3)); }
+    // r17 merge: the lit hall's floor (the damp concrete reads bright beige and busy once the lights are on) graded down in
+    // the stack (css/journey.css .stack::before): full through the hero, let go over J1's move as the floor leaves the
+    // frame, so the hero's seam into J1 carries the same grade on both sides and the nose lands on the render as it is
+    // (the thrusters' landing T the same: in over the move from the cockpit, held through the landing, out over the move to
+    // the pads; its own shape, .stack.fl-t, kept round the pods; src/light/blast.js draws it into its plate)
+    let fl = 0, flT = false;
+    if (s.kind === 'hero') fl = 1;
+    else if (s.prev?.kind === 'hero' && !past) fl = 1 - smooth(clamp(p / (s.move * 0.85)));
+    else if (s.id === 'thrusters') { flT = true; fl = smooth(clamp((p - s.move * 0.15) / (s.move * 0.85))); }
+    else if (s.prev?.id === 'thrusters' && !past) { flT = true; fl = 1 - smooth(clamp(p / (s.move * 0.85))); }
+    if (fl !== floorW) { floorW = fl; stack.style.setProperty('--floor', fl.toFixed(3)); }
+    if (flT !== floorT) { floorT = flT; stack.classList.toggle('fl-t', flT); }
+    ctx.floor = { k: fl, t: flT };
     // the holds (a share of this section): at the start of a move that leaves a landing, and at its end, the camera stands
     // still while the landing's resting still and its words go (or come back)
     const h = s.kind === 'hero' ? (HOLD * vh) / s.h : Math.min((HOLD * vh) / s.h, s.move / 4);

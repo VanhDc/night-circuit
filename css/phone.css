@@ -1,2 +1,105 @@
-/* Stage 4: the phone. Not designed yet: the desktop page comes first. This file is the seam: the phone recomposition
-   and the touch light (the lamp follows the finger; pointer events already carry touch) go here. */
+/* Stage 4: phones, tablets and portrait screens (the responsive pass, 2026-11-30). Loaded last, so it adjusts the
+   sections' own sheets. Nothing here applies at 721 px and wider in landscape: the desktop page is unchanged.
+   Rule one: nothing in the page's flow is wider than the screen. A phone's browser lays the page out at the width of
+   its widest box, so one unwrapped row (the footer's) made every fixed layer 674 px wide on a 390 px phone and cut
+   every headline at the screen's edge. */
+/* the pass's soft dark behind the making reaches 40 % past its box, past the screen's right edge (off-screen, so the
+   clip changes no pixel at any size; html's own overflow-x: clip does not stop a phone widening its layout to it) */
+.pz { overflow-x: clip; }
+@media (max-width: 720px) {
+  /* the footer's row: the sign-up, then the kind and the links, centred */
+  .foot__row { flex-wrap: wrap; justify-content: center; gap: calc(var(--s) * 2) calc(var(--s) * 3); text-align: center; }
+  .foot__sign { flex-basis: 100%; order: -1; margin-bottom: calc(var(--s) * 2); }   /* (the sign-up first; the kind and the links on one line under it, so the row stays under the name on the floor) */
+  .foot__sign input { width: min(17em, 100%); }
+  .foot__links { justify-content: center; flex-wrap: wrap; gap: 0 calc(var(--s) * 2); }
+  .foot__links a { padding-block: 10px; }   /* (44 px tall: a thumb's target) */
+  /* the editions: the date wraps; the three as rows under the line-up (name and price at the left, what is in it and
+     Pre-order at the right) */
+  .eds__head { right: var(--m); white-space: normal; }
+  .eds__list { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--s) * 2.5); }
+  .ed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'top lines' 'go go';   /* (r17 merge: the call under both columns: the ui-btn slab with its arrow slot no longer fits the narrow right column) */
+  column-gap: calc(var(--s) * 2); padding-left: 0; }
+  .ed__top { grid-area: top; }
+  .ed__lines { grid-area: lines; margin-top: 2px; font-size: var(--t-xs); line-height: 1.4; }
+  .ed__go { grid-area: go; justify-self: start; align-self: start; margin-top: var(--s); white-space: nowrap; }
+  .ed__name { font-size: 22px; white-space: normal; }
+  .ed__v { font-size: 44px; }
+  .ed__cur { font-size: 18px; }
+  /* one edition at a time (src/sections/editions.js data-step): the pin a screen longer per edition, the rows in one place,
+     the one in turn shown */
+  .eds { height: 300vh; }
+  .eds[data-step] .ed { grid-area: 1 / 1; transition: opacity .35s linear, visibility 0s linear 0s; }
+  .eds[data-step='0'] .ed:not(:nth-child(1)), .eds[data-step='1'] .ed:not(:nth-child(2)), .eds[data-step='2'] .ed:not(:nth-child(3)) { opacity: 0; visibility: hidden; transition: opacity .25s linear, visibility 0s linear .25s; }
+  .eds[data-step] .ed__name { font-size: 28px; }
+  .eds[data-step] .ed__v { font-size: 56px; }
+}
+
+/* The journey's picture on portrait screens (src/journey/framing.js): every layer of the stack sits where --fx puts the
+   16:9 box (0.5, the centre, unless the screen is portrait), so the stills, the clips, the light canvas and the sign stay
+   one picture; the hero's DOM name rides with them. The hero's band (html.band: the stack scaled to show the picture's
+   whole width) fades into the ink at its top and foot, no edge. */
+.stack > *, .stack__rests > img { object-position: calc(var(--fx, .5) * 100%) 50%; }
+.stack__bank { background-position: calc(var(--fx, .5) * 100%) 50%; }
+html.journey [data-layout='poster'] .hero__behind { left: calc(50% + (var(--fx, .5) - .5) * (100vw - max(100vw, 177.78vh))); }
+html.band .stack { -webkit-mask: linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, transparent 100%); mask: linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, transparent 100%); }
+/* (the hero's line and call just under the band, not at the screen's foot: the band's half height is 28.7 % of the
+   width, src/journey/framing.js HERO_SHOWS) */
+html.band-low [data-layout='poster'] .sec__copy { align-content: start; padding-top: calc(40vh + 28.7vw + 40px); }
+
+/* The paint shop on a phone or a portrait tablet: the words across the top, the six as a 3 x 2 rail over the livery's name at the foot, the
+   racer (src/sections/paint-scene.js) whole in the middle between them (portrait tablets too) */
+@media (max-width: 720px), (max-aspect-ratio: 4 / 5) {
+  .paint__copy { right: var(--m); width: auto; }
+  .paint__pick { left: var(--m); right: var(--m); top: auto; bottom: calc(clamp(20px, 3.4vh, 48px) + 15vw); translate: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+  .paint__chip, .paint__chip canvas { width: 100%; height: auto; aspect-ratio: 240 / 92; }
+  .paint__chip[aria-checked='true'] { translate: 0 -6px; }
+  .paint__name { font-size: 12vw; }
+  .paint__word > span { padding-inline: .08em; margin-inline: -.08em; }   /* (the italic's overhang painted: gradient text paints only inside its box) */
+  .paint__note { left: var(--m); right: var(--m); bottom: auto; top: calc(var(--nav) + 210px); }
+}
+
+/* The pass on a portrait screen: the pass high in the frame (src/sections/pass-scene.js makes it fit there), the making
+   under it across the screen, the screen a little taller than the window so nothing meets the footer */
+@media (max-width: 720px), (max-aspect-ratio: 4 / 5) {
+  .pz { height: max(100vh, 880px); }
+  .pz__make { left: var(--m); right: var(--m); top: auto; bottom: calc(var(--s) * 4); translate: none; width: auto; max-width: 30rem; margin-inline: auto; gap: 18px; }
+  .pz__make::before { inset: -10% -20%; }
+  .pz__num { font-size: 36px; }   /* (r17: inside the set's stepper well) */
+  .pz__sws { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }   /* (r17: three to a row, so the making stays clear of the card) */
+  .pz__sws .ui-swatch { gap: 7px; }
+  .pz__sws .ui-swatch__chip { width: 26px; height: 18px; }   /* (r17 merge: a smaller chip so every livery's name is whole at 390) */
+  .pz__acts { flex-wrap: nowrap; }
+}
+
+/* The garage notes without the stage on a phone (no WebGL, or before it is up): the newest across the screen, the two
+   after it side by side under it. (On the stage, src/sections/notes.js stands each date and line over its plate.) */
+@media (max-width: 720px) {
+  .notes:not(.live) .notes__pin { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--s) * 2); padding-top: calc(var(--nav) + 8px); }
+  .notes:not(.live) .notes__head { grid-column: 1 / -1; grid-row: 1; margin-bottom: calc(var(--s) * 3); }
+  .notes:not(.live) .note--new .note__pic { grid-column: 1 / -1; grid-row: 2; min-height: 0; height: auto; aspect-ratio: 16 / 10; }
+  .notes:not(.live) .note--new .note__date { grid-column: 1 / -1; grid-row: 3; }
+  .notes:not(.live) .note--new .note__line { grid-column: 1 / -1; grid-row: 4; }
+  .notes:not(.live) .note--small .note__pic { grid-row: 5; aspect-ratio: 4 / 3; margin-top: calc(var(--s) * 3); }
+  .notes:not(.live) .note--small .note__date { grid-row: 6; }
+  .notes:not(.live) .note--small .note__line { grid-row: 7; font-size: var(--t-xs); }
+  .notes:not(.live) .note--small:nth-of-type(2) .note__pic, .notes:not(.live) .note--small:nth-of-type(2) .note__date, .notes:not(.live) .note--small:nth-of-type(2) .note__line { grid-column: 1; }
+  .notes:not(.live) .note--small:nth-of-type(3) .note__pic, .notes:not(.live) .note--small:nth-of-type(3) .note__date, .notes:not(.live) .note--small:nth-of-type(3) .note__line { grid-column: 2; }
+}
+
+/* The modes on a phone: one door open at a time (src/sections/doors.js data-open: by the scroll, or a tap), its word, line
+   and call across the screen at its foot, over a dark of their own; the closed door's words gone */
+@media (max-width: 720px) {
+  .door__foot { left: var(--m) !important; right: var(--m) !important; text-align: left !important; transition: opacity .35s linear, visibility 0s linear 0s; }
+  .door__foot::before { content: ''; position: absolute; inset: -40% -30% -20%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(8, 8, 9, .82), rgba(8, 8, 9, .5) 60%, rgba(8, 8, 9, 0)); }
+  .door--b .door__word > span { transform-origin: 0 100%; }
+  .door__line, .door--b .door__line { max-width: 24em; margin-left: 0; }
+  .door__call { justify-content: flex-start; }
+  .doors:not([data-open]) .door--b .door__foot, .doors[data-open='0'] .door--b .door__foot, .doors[data-open='1'] .door--a .door__foot { opacity: 0; visibility: hidden; transition: opacity .25s linear, visibility 0s linear .25s; }
+  .doors .door__word { font-size: 14vw; }
+}
+
+/* the lap without its pin (under 1280 x 720): at least a screen tall, so its end is not already on screen when it
+   starts (src/lap.js fades the words and the line as the end comes up: on a tall tablet they never showed) */
+@media (max-width: 1279px), (max-height: 719px) { html.journey .lap { min-height: 112vh; } }
+/* a finger's target: the bar's and the footer's links 44 px tall on a touch screen */
+@media (pointer: coarse) { .nav__links a, .foot__links a { padding-block: 12px; } }

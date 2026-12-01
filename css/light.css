@@ -14,14 +14,12 @@ html.reduced .stack__banks { display: none; }
 /* the hero's words follow the entrance's own clock (src/light/light.js), not a transition */
 html.light .hero .sec__copy > * { transition: none !important; }
 
-/* hover and focus: a warm light gathers under the link, the arrow leans toward where it goes */
-.nav__wish, .go, .foot__links a { position: relative; transition: color .4s var(--e-out); }
-.nav__wish::before, .go::before, .foot__links a::before { content: ''; position: absolute; inset: -10px -16px; border-radius: 999px; pointer-events: none; opacity: 0;
+/* hover and focus on the footer's links: a warm light gathers under the link (r17: the buttons are css/ui.css) */
+.foot__links a { position: relative; transition: color .4s var(--e-out); }
+.foot__links a::before { content: ''; position: absolute; inset: -10px -16px; border-radius: 999px; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, rgba(233, 162, 59, .28), rgba(233, 162, 59, 0)); transition: opacity .4s var(--e-out); }
-.nav__wish:hover::before, .go:hover::before, .foot__links a:hover::before, .nav__wish:focus-visible::before, .go:focus-visible::before, .foot__links a:focus-visible::before { opacity: 1; }
-.nav__wish:hover, .foot__links a:hover { color: var(--bone); }
-.go::after { display: inline-block; transition: transform .5s var(--e-out); }
-.go:hover::after, .go:focus-visible::after { transform: translateX(4px); }
+.foot__links a:hover::before, .foot__links a:focus-visible::before { opacity: 1; }
+.foot__links a:hover { color: var(--bone); }
 :focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; border-radius: 2px; }
 .stack__light { z-index: 1; }
 .stack__banks { z-index: 2; }

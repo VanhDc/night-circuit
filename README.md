@@ -1,4 +1,4 @@
-# Night Circuit · launch page
+# Launch page
 
 A one-page launch site for an anti-gravity night racing game, in five parts: the hangar in the dark (the pointer is a
 work lamp), the machine (the racer you turn by scrolling), the circuit (a flight over it to the start grid), the drive
@@ -8,20 +8,14 @@ small Express server serves them.
 ## Run
 
 ```bash
-npm ci
+npm install
 npm run dev        # http://127.0.0.1:5313 (live reload)
 npm run build      # -> dist/
 npm run preview    # serves dist/ on 5313 (check the build, not the dev server)
 npm start          # Express: serves dist/ on PORT (default 8080)
 ```
 
-Node.js 22.12 or newer (see `engines` in `package.json`).
-
-## Settings
-
-- `PORT`: the port to listen on (default 8080). A host that starts the app sets it.
-- `SITE_URL`: the site's public address, e.g. `https://example.com`. It goes into each page's canonical link and share
-  links. Without it the server uses `http://localhost:<PORT>`.
+Node 20 or newer.
 
 ## Change the words
 

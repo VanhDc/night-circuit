@@ -20,7 +20,7 @@ export async function mount(ctx) {
   const { reduced } = ctx;
   const P = PLAN.pts, L = PLAN.length;
   const route = sec.querySelector('.lap__route'), glow = sec.querySelector('.lap__glow'), head = sec.querySelector('.lap__head');
-  const lit = sec.querySelector('.lap__lit');   // (r13h: the road under the line, lit as the line is drawn)
+  const lit = sec.querySelector('.lap__lit'), tipEl = sec.querySelector('.lap__tip');   // (r13h: the road under the line, lit as the line is drawn)
   const mEl = sec.querySelector('[data-lap-m]'), copy = sec.querySelector('.lap__copy'), plan = sec.querySelector('.lap__plan:not(.lap__relief)');
   const piers = [...sec.querySelectorAll('.lap__piers line')].map((el) => ({ el, s: +el.dataset.s, on: -1 }));
   const places = [...sec.querySelectorAll('.lap__stretch')].map((el) => {
@@ -67,7 +67,7 @@ export async function mount(ctx) {
       // arrives, not after it has pinned
       const s = -r.top / len;
       la = ss(-0.035, 0.025, s);
-      drawP = clamp((s + 0.3) / 1.16);
+      drawP = clamp((s + 0.3) / 1.3);   // (r17: the lap closes as the pin ends: something travels to its last screen)
     } else {
       // (not pinned: the plan's way across the screen, from its top at 85 % of the screen to its top at 25 %)
       const r = plan.getBoundingClientRect();
@@ -78,11 +78,12 @@ export async function mount(ctx) {
     pNow = p;
     const m = reduced ? L : L * inOut(drawP ?? clamp((p - 0.08) / 0.78));
     if (la !== laNow) { laNow = la; copy.style.setProperty('--la', la.toFixed(3)); }
-    // r13g (the owner: the lap's metres rode up past the logo into the paint shop): once the section's end has come up
+    // r13g (the lap's metres rode up past the logo into the paint shop): once the section's end has come up
     // onto the screen the words and the place cards go, gone within its first 0.28 of a screen, before the next section's words arrive; back
     // the same way when scrolled up
     const lo = reduced ? 0 : ss(0, innerHeight * 0.28, innerHeight - (rt + box0.height));
     if (lo !== loNow) { loNow = lo; sec.style.setProperty('--lo', lo.toFixed(3)); sec.classList.toggle('lap--gone', lo >= 1); }
+    ctx.lap = { m, lo, la };   // (r17: the relief on the stage reads the metres drawn here, src/sections/lap3d.js)
     if (m === mNow) return;
     mNow = m;
     const off = (total - lenAt(m)).toFixed(1);
@@ -92,6 +93,8 @@ export async function mount(ctx) {
     const [x, y] = posAt(m);
     head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     head.style.opacity = (ss(0, 12, m) * (1 - ss(L - 12, L, m))).toFixed(3);
+    // (the tip's light, on the road over the relief: the ground's tip light (ctx.lapLight below) lies under the road)
+    if (tipEl) { tipEl.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); tipEl.style.opacity = (ss(0, 12, m) * (1 - ss(L - 30, L, m))).toFixed(3); }
     const txt = fmt(m >= L - 0.5 ? L : m);
     if (txt !== shown) { shown = txt; mEl.textContent = txt; }
     for (const pl of places) {
@@ -106,12 +109,13 @@ export async function mount(ctx) {
   addEventListener('resize', () => { place(); update(); });
   // r13b: the ribbon's light for the ground (src/light/ground.js): the drawn part of the lap in the ground canvas's frame
   // (box: its 16:9 cover box on screen), in three channels of light (r the line, g its near glow, b its wide glow; each
-  // place's stretch brighter once the tip has passed it); returns a key that changes with it
+  // place's stretch brighter once the tip has passed it, the tip brightest); returns a key that changes with it
   let lightKey = '';
   const MAPB = [0, 2.2, 9];   // blur of each channel, in map pixels (the map is 512 wide: x 3.75 on a 1920 screen)
   ctx.lapLight = (g, MW, MH, box) => {
     const r = sec.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight || mNow <= 0.5) { if (lightKey !== 'off') { g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, MW, MH); lightKey = 'off'; } return lightKey; }
+    // (r17: while the stage draws the lap in relief, its own lamps light it: nothing of the line goes on the ground)
+    if (r.bottom < 0 || r.top > innerHeight || mNow <= 0.5 || sec.classList.contains("live")) { if (lightKey !== 'off') { g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, MW, MH); lightKey = 'off'; } return lightKey; }
     const M = plan.getScreenCTM(); if (!M) return lightKey;
     const key = `${mNow.toFixed(1)},${M.a.toFixed(4)},${M.e.toFixed(1)},${M.f.toFixed(1)},${box.w.toFixed(0)}`;
     if (key === lightKey) return key;
@@ -135,7 +139,11 @@ export async function mount(ctx) {
       // the places: their stretch carries more light once the tip is on it
       g.globalAlpha = ch ? 0.55 : 0.35; g.lineWidth = ch ? 6 : 2.4;
       for (const pl of places) if (mNow > pl.a && path(pl.a, pl.b)) g.stroke();
-      // (r13f: no brighter light riding the tip: the line draws itself, nothing runs along it)
+      // the tip, where the light is being laid down (r13f took it out unasked; restored 2026-11-29 from ceb5eb0b^: a bright
+      // point rides the head of the line as it draws, in all three channels, so the ground under the tip carries it too)
+      g.globalAlpha = ss(0, 12, mNow) * (1 - ss(L - 30, L, mNow)); const tr = ch === 2 ? 17 : ch === 1 ? 7 : 3.5;
+      const tip = g.createRadialGradient(ex, ey, 0, ex, ey, tr); tip.addColorStop(0, col); tip.addColorStop(1, '#000000');
+      g.fillStyle = tip; g.fillRect(ex - tr, ey - tr, tr * 2, tr * 2);
     });
     g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     return key;

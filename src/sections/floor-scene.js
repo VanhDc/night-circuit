@@ -49,14 +49,16 @@ void main(){
       off += normalize(r + 0.001) * wave * 9.0;
     }
     q += off;
-    float fade = exp(-dy / 150.0);
-    float lod = clamp(dy / 70.0, 0.0, 3.5);
+    // (r15: a damp floor's reflection, not a mirror's: a twentieth of the name's light, letting go over a shorter run below
+    // the line and softening from the line on: 0.42, 150 px and dy / 70 were a second name)
+    float fade = exp(-dy / 90.0);
+    float lod = clamp(1.6 + dy / 22.0, 0.0, 5.0);
     vec4 n = nameAt(q, lod);
     vec3 lq = mix(vec3(0.97, 0.94, 0.89), vec3(0.6, 0.56, 0.5), smoothstep(0.25, 1.0, (q.y - uBox.y) / uBox.w));
     float sxq = (q.x - uBox.x) / uBox.z - (q.y - uBox.y) / uBox.w * 0.12;
     float stq = uStrip >= 0.0 ? exp(-pow((sxq - uStrip) / 0.05, 2.0)) : 0.0;
     vec3 ref = (lq + lamp + vec3(1.0, 0.86, 0.66) * stq * 1.2) * uLit * vec3(0.95, 0.88, 0.78);
-    float k = 0.42 * fade;
+    float k = 0.05 * fade;   // (linear light: 5 % reads as a dim sheen, 42 % was a second name)
     c = ref * n.a * k; a = n.a * k;
     // the line itself: a thin wet edge of light where the name meets the floor
     float edge = exp(-dy * dy / 2.0) * nameAt(vec2(p.x, uFloor - 2.0), 0.0).a;

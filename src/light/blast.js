@@ -20,6 +20,7 @@
 // Ideas only, no code taken: the heat-distortion and type-warping effects shown by Codrops (HeatDistortionEffect) and
 // Blotter; the shaders here are our own (CREDITS.md).
 import { clamp, mix } from '../motion.js';
+import { picBox } from '../journey/framing.js';
 import { ver } from '../media.js';
 
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -58,9 +59,17 @@ vec3 cFwd(vec3 s){ float y = lumv(s); return s * (yFwd(y) / max(y, 1e-9)); }
 uniform vec2 vp;                 // the canvas in device px
 uniform vec4 box;                // the picture's cover box in device px (x, y from the top left, w, h)
 uniform float dpr, T, level, lightW, plumeW, hazeW, plumeLen, typeOn, still, grade, plumeOn;
+// r17 merge: the stack's floor grade at T (css/journey.css .stack.fl-t::before, a multiply of this amount), drawn into
+// the plate (in the picture's uv, as the CSS layer sits on the picture's box) so the canvas at level 0 is the graded stack under it; the jet's light, the plume and the words are not graded
+uniform float floorK;
+vec3 floorT(vec2 uv){
+  float d = length(vec2((uv.x - 0.9) / 0.78, (uv.y - 0.18) / 0.9));
+  float m = d <= 0.22 ? 255.0 : d <= 0.52 ? mix(255.0, 190.0, (d - 0.22) / 0.3) : d <= 0.8 ? mix(190.0, 136.0, (d - 0.52) / 0.28) : d <= 1.0 ? mix(136.0, 116.0, (d - 0.8) / 0.2) : 116.0;
+  return vec3(m / 255.0);
+}
 uniform vec2 nozzle, flow;       // the plume's origin and direction on screen (picture uv, y down)
 uniform vec4 crop;               // the plume loop's box in the picture (uv: x0, y0, x1, y1)
-uniform float lightScale, plumeScale, coreK;
+uniform float lightScale, plumeScale, coreK, lightLod;
 // the section's scrim (css/layout.css, the layout's .sec__pic::after), drawn here under the words: side (0 left 1 right
 // 2 top 3 bottom), three stops (alpha, position 0..1 from that side)
 uniform vec4 scrim; uniform vec3 scrimA; uniform vec3 scrimP;
@@ -105,12 +114,28 @@ void main(){
   vec2 du = d / 1080.0 * vec2(box.w / box.z, 1.0);
   vec2 pd = pu + du;
   vec3 plate = toLin(texture(tPlate, pd).rgb);
+  if (floorK > 0.0) plate *= toLin(mix(vec3(1.0), clamp(floorT(pu), 0.0, 1.0), floorK));
   // (r12c: away from the nozzle the jet's light is a soft fall-off, but the two renders it is the difference of leave
   // their noise in it, which showed as coloured blotches on the pale floor once the hall dimmed: there it is read from a
   // coarse level of the light, near the nozzle (the bell, the plume's own light) as it is)
   float far = smoothstep(0.1, 0.24, length((pu - nozzle) * vec2(box.z / box.w, 1.0)));
-  vec3 lt = mix(texture(tLight, pd).rgb, textureLod(tLight, pd, 5.0).rgb, far);
+  // (r17: how coarse a level, blast.json lightLod: at 5 the jet's light on the upper pod showed as a blurred block)
+  vec3 lt = mix(texture(tLight, pd).rgb, textureLod(tLight, pd, lightLod).rgb, far);
   vec3 add = linOn > 0.5 ? lightA * (exp2(lt * lightL) - 1.0) * lightW : toLin(lt) * lightScale * lightW;
+  // r17: away from the jet its light goes amber at the same luminance: through the curve the lamps' orange clipped red
+  // first and the spill turned the far concrete salmon-pink
+  add = mix(add, vec3(1.0, 0.74, 0.46) * (lumv(add) / 0.7751), far * 0.75);
+  // r16: the jet's light on the floor lets go near the words (their boxes, device px): the longer flame's light reached the
+  // concrete under the headline and lifted it from a median of 71 to 115 of 255 (the plume itself is untouched)
+  if (typeOn > 0.5) {
+    float zk = 1.0;
+    for (int e = 0; e < 2; e++) {
+      if (float(e) >= eN) break;
+      vec2 q = max(max(eScr[e].xy - px, px - (eScr[e].xy + eScr[e].zw)), 0.0);
+      zk = min(zk, smoothstep(0.0, 180.0 * dpr, length(q)));
+    }
+    add *= mix(0.3, 1.0, zk);
+  }
   if (plumeOn > 0.5) {
     // the plume, shorter toward its nozzle at idle; the hot air ripples it a little too
     vec2 pp = nozzle + (pu + du * 0.5 - nozzle) / plumeLen;
@@ -521,11 +546,13 @@ export async function mount(ctx) {
     const fl = reduced ? 1 : flicker(T, level);
     const lv = level;
     const picNow = glWords ? getComputedStyle(sec.querySelector('.sec__pic')).opacity : '';
-    const key = `${T.toFixed(3)},${lv.toFixed(4)},${darkNow.toFixed(4)},${glWords},${picNow},${eScr.join()},${eCol.map((x) => x.toFixed(3)).join()},${plumeFrame},${cv.width}`;
+    const flK = ctx.floor?.t ? ctx.floor.k : 0;
+    const key = `${flK.toFixed(3)},${T.toFixed(3)},${lv.toFixed(4)},${darkNow.toFixed(4)},${glWords},${picNow},${eScr.join()},${eCol.map((x) => x.toFixed(3)).join()},${plumeFrame},${cv.width}`;
     if (key === lastKey) return;
     lastKey = key;
     gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(u('vp'), cv.width, cv.height);
+    { const sb = picBox(stack.clientWidth || innerWidth, stack.clientHeight || innerHeight); boxPx[0] = sb.x * dprNow; }   // (placed by src/journey/framing.js)
     gl.uniform4f(u('box'), ...boxPx);
     gl.uniform1f(u('dpr'), dprNow);
     gl.uniform1f(u('T'), T);
@@ -538,12 +565,14 @@ export async function mount(ctx) {
     gl.uniform1f(u('hazeW'), HAZE ? META.haze ?? 1 : 0);
     gl.uniform1f(u('still'), reduced ? 1 : 0);
     gl.uniform1f(u('grade'), +(getComputedStyle(html).getPropertyValue('--grade') || 0));
+    gl.uniform1f(u('floorK'), flK);
     gl.uniform2f(u('nozzle'), ...META.nozzle);
     gl.uniform2f(u('flow'), ...META.flow);
     gl.uniform4f(u('crop'), ...META.crop);
     gl.uniform1f(u('lightScale'), META.lightScale ?? 1);
     gl.uniform1f(u('plumeScale'), META.plumeScale ?? 1);
     gl.uniform1f(u('coreK'), CORE);
+    gl.uniform1f(u('lightLod'), META.lightLod ?? 5);
     gl.uniform1f(u('linOn'), tex.curve ? 1 : 0);
     const tk_ = META.type ?? {};
     gl.uniform4f(u('typeK'), tk_.shimmer ?? 2.4, tk_.split ?? 1.2, tk_.drift ?? 2.0, tk_.gain ?? 1.35);

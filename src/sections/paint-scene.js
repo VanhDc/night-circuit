@@ -13,6 +13,7 @@
 //   camera    on an orbit driven by the scroll through the section: from the front three-quarter round the side to the
 //             rear three-quarter, rising a little; the frame moves with the section's pin box on screen
 import * as THREE from 'three';
+import { fitFov, portraitK } from './portrait.js';
 import { makeRacer, liveryOf } from './racer.js';
 
 import { NOISE, patchFloor, HAZE_V, HAZE_F, BACK_V, BACK_F, shadowTex, makeMirror, floorUniforms, backUniforms } from './set.js';
@@ -110,7 +111,7 @@ export function makePaintScene(stage, data, env, { livery = 'bone', ibl = null, 
     const sm = new THREE.SpriteMaterial({ map: glowTex, color: col.clone().multiplyScalar(2.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     const sp = new THREE.Sprite(sm); sp.position.set(rad * Math.cos(a), y, rad * Math.sin(a)); sp.scale.setScalar(rad > 30 ? 1.6 : 1.25); scene.add(sp); disposables.push(sm); depth.push(sp); lamps.push(sp);
     const stM = new THREE.ShaderMaterial({ vertexShader: STREAK_V, fragmentShader: STREAK_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-      uniforms: { uC: { value: col.clone().multiplyScalar(0.55) }, uA: { value: 1 } } });
+      uniforms: { uC: { value: col.clone().multiplyScalar(0.3) }, uA: { value: 1 } } });   // (r15: 0.55 -> 0.3, a lamp's streak dimmer than the lamp)
     const st = new THREE.Mesh(streakG, stM); st.renderOrder = 2; scene.add(st); disposables.push(stM); depth.push(st); streaks.push(st);
   }
   // (where the camera sees each lamp in the floor: on the line to its mirror image, long toward the camera)
@@ -203,9 +204,11 @@ export function makePaintScene(stage, data, env, { livery = 'bone', ibl = null, 
     camera.position.set(tgt.x + d * Math.cos(el) * Math.cos(th), tgt.y + d * Math.sin(el), tgt.z + d * Math.cos(el) * Math.sin(th));
     camera.lookAt(tgt);
     camera.aspect = info.cssW / info.cssH;
+    camera.fov = fitFov(24, camera.aspect, 16 / 9, 0.62);   // (portrait: the racer whole, src/sections/portrait.js)
+    const pk = portraitK(camera.aspect);
     // the racer a little right of the middle (the words take the left); the frame follows the section's pin on screen
     const narrow = Math.min(1, Math.max(0, (1.78 - info.cssW / info.cssH) / 0.18));   // (r13i: on a narrower window further right, clear of the words)
-    camera.setViewOffset(info.cssW, info.cssH, -info.cssW * (0.035 + 0.025 * narrow), -frameTop + info.cssH * 0.045, info.cssW, info.cssH);   // (a little high: the name at the foot stays clear of the ring)
+    camera.setViewOffset(info.cssW, info.cssH, -info.cssW * (0.035 + 0.025 * narrow) * (1 - pk), -frameTop + info.cssH * (0.045 - 0.02 * pk), info.cssW, info.cssH);   // (a little high: the name at the foot stays clear of the ring)
     camera.updateProjectionMatrix();
     haze.position.copy(tgt).addScaledVector(camera.position.clone().sub(tgt).setY(0).normalize(), -26); haze.position.y = 6;
     haze.lookAt(camera.position.x, 6, camera.position.z);

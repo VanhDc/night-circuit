@@ -8,7 +8,7 @@
 //   type     the page's name in Archivo Italic at the name's cut (public/fonts/ar-name.typeface.json, from the page's own
 //            subset by tools/gamesite/typeface.py; OFL), kerned, extruded and bevelled: a painted face on brushed steel
 //   motion   each letter rises out of the wet floor in turn; leaving, the letters sink back into it
-// r13f (the owner: "the title should be far behind so that it doesnt interfere with the scrolling and car model"): the sign
+// r13f (the title sits far behind so it never interferes with the scroll or the car model): the sign
 // hangs high at the far end of the open hall, 17.5 m out (the racer stands 6 to 11 m out), above the racer and smaller,
 // clear of it at the hero and through J1 until it has faded into the hall's dark; no reflection (?tr=1 brings it back).
 // Look-dev switches: td=<cm> (depth of the type), tw=<0..1> (its share of the frame's width), tc=<0..1> (the cap band's

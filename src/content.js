@@ -49,16 +49,17 @@ export const LAP = {
 // ---- the modes (r12f; r13c: two doors, src/sections/doors.js, css/doors.css; word: the door's word in the name's cut). Only what runs:
 // the game's race as in its current build (seven on the grid: you and six rivals, three laps), and the time trial of the
 // drive in this page. The game's own time trial is not built yet: it goes under Coming next, never here.
-// frame: how the picture sits in its door ({ lift: share of the height it is raised by, zoom, gain }), so a new picture is
+// frame: how the picture sits in its door ({ lift: share of the height it is raised by, shift: share of its width it moves
+// across (r17), zoom, gain }), so a new picture is
 // one edit here. still: the picture (public/stills/<still>.avif); the race's is the race start's aerial over the lit lap (J5b), the
 // drive's a frame of the drive in this page, its time trial with the reference lap's ghost ahead.
 export const MODES = {
   after: 'paint',   // (r13c: after the paint shop)
   headline: 'Six rivals, or the *clock*',
   modes: [
-    { id: 'race', name: 'Race', word: 'Race', line: 'You and six rivals on the grid, three laps of the harbour.', still: 'race-grid', frame: { lift: 0, zoom: 1.1, gain: 1.15 },
+    { id: 'race', name: 'Race', word: 'Race', line: 'You and six rivals on the grid, three laps of the harbour.', still: 'race-grid', frame: { lift: -0.174, shift: 0.016, zoom: 1.045, gain: 1.15 },
       alt: 'The racer low on the wet grid at night, six rivals lined up behind it, the start gantry lit beyond.' },
-    { id: 'trial', name: 'Time trial, in your browser', word: 'Time trial', line: 'In your browser: three laps against the reference lap. Your best becomes the line to beat.', still: 'modes-drive', frame: { lift: 0.3, zoom: 1.22, gain: 1 },
+    { id: 'trial', name: 'Time trial, in your browser', word: 'Time trial', line: 'In your browser: three laps against the reference lap. Your best becomes the line to beat.', still: 'modes-drive', frame: { lift: 0.43, shift: -0.007, zoom: 1.22, gain: 1 },
       alt: 'The racer in a wet left-hander under a striped gantry, the reference lap’s ghost a little ahead of it, the lap time and speed at the corners of the screen.',
       call: 'Drive it from the grid', href: '#circuit', note: 'Desktop Chrome and Edge' },
   ],
@@ -67,42 +68,42 @@ export const MODES = {
 // ---- the hero: the headline lives here ---------------------------------------------------------------------------------
 export const HERO = {
   headline: GAME.name,
-  line: 'Anti-gravity racing on a wet harbour circuit, after dark.',
+  line: 'A racing game on a wet harbour circuit, after dark.',
   call: 'Drive the circuit', href: '#circuit',   // (r13a: to the race start, where the drive opens; the film is out of the page)
   alt: 'The racer on the turntable of its hangar at night, the floor wet, one work lamp on it.',
 };
 
 // ---- the journey: one section per part the camera lands on ------------------------------------------------------------
-// layout: the named layout of the section (css/layout.css). figure: a key of src/figures.js (two among the landings;
+// layout: the named layout of the section (css/layout.css). kicker: the eyebrow over the headline (r17). figure: a key of src/figures.js (two among the landings;
 // the harbour circuit's section prints its own, from the same file).
 export const JOURNEY = [
   {
-    id: 'nose', layout: 'sill', landing: 'N',
+    id: 'nose', layout: 'sill', landing: 'N', kicker: 'Intakes',
     headline: 'It breathes through two *pods*',
     line: 'Air goes in at the front of each pod and leaves through its thruster.',
     alt: 'The nose of the racer in the dark, a work lamp running along its bone stripe.',
   },
   {
-    id: 'cockpit', layout: 'lintel', landing: 'C',
+    id: 'cockpit', layout: 'lintel', landing: 'C', kicker: 'Cockpit',
     headline: 'One seat, under *glass*',
     line: 'The driver sits low between the pods, under one canopy.',
     alt: 'The canopy over the single seat, behind the rim of a pod intake.',
   },
   {
-    id: 'thrusters', layout: 'jet', landing: 'T',
+    id: 'thrusters', layout: 'jet', landing: 'T', kicker: 'Propulsion',
     headline: 'Two *thrusters* at the back',
     line: 'Each pod ends in a nozzle that glows white when it fires.',
     alt: 'A thruster at the back of a pod firing, its jet streaming out over the dark floor of the turntable.',
   },
   {
-    id: 'pads', layout: 'floor', landing: 'P',
+    id: 'pads', layout: 'floor', landing: 'P', kicker: 'Undercarriage',
     headline: 'Four pads, no *wheels*',
     line: 'It rides on four hover pads, low over the wet floor.',
     figure: 'hover',
     alt: 'The racer low over the wet hangar floor, its reflection under it, a lamp behind.',
   },
   {
-    id: 'circuit', layout: 'gantry', landing: 'G',
+    id: 'circuit', layout: 'gantry', landing: 'G', kicker: 'The harbour circuit',
     headline: 'One lap of the *harbour*',
     line: 'Over the viaduct, through the tunnel, across the bridge and back to the line.',
     figure: 'circuitLength',
@@ -133,6 +134,7 @@ export const DRIVE = {
 };
 
 export const PASS = {
+  kicker: 'Pit pass',   // r17 merge: the eyebrow every section headline has (css/ui.css .ui-eyebrow)
   headline: 'Your *pass*',
   line: 'Made on your device. Nothing is sent.',
   field: 'Callsign',
@@ -183,6 +185,7 @@ export const LEGAL = {
 // until the small racers are drawn.
 export const PAINT = {
   after: 'lap',
+  kicker: 'Paint shop',
   headline: 'Choose its *paint*',
   line: 'Six liveries. The one you choose is the one you drive here.',
   kept: 'Kept on this device for the drive.',
@@ -204,6 +207,7 @@ export const PAINT = {
 // there is no payment. livery: the racer on the plinth (a livery id of drive/game/looks.js).
 export const EDITIONS = {
   after: 'modes',
+  kicker: 'Editions and pre-order',
   headline: 'Coming *12 March* 2027',
   currency: '$',
   call: 'Pre-order',
@@ -222,6 +226,7 @@ export const EDITIONS = {
 // close-up shown nowhere else on the page: public/notes/, 1600 x 1000). date: [day, 'Mon yyyy'].
 export const NOTES = {
   after: 'editions',
+  kicker: 'Garage notes',
   headline: 'From the *garage*',
   items: [
     { id: 'intake', date: ['28', 'Nov 2026'], src: 'notes/intake-fan.webp', line: 'Deep in each intake: the fan and its spinner.', alt: 'Close up, the fan and its spinner deep inside an intake, the duct lit amber.' },

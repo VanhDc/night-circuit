@@ -50,6 +50,7 @@ async function boot() {
     fit(); addEventListener('resize', fit);
   }
   if (STAGE >= 2) ctx.mods.push(await import('./journey/journey.js').then((m) => m.mount(ctx)));
+  if (STAGE >= 2) ctx.mods.push(await import('./journey/framing.js').then((m) => m.mount(ctx)));   // (the picture's box on portrait screens)
   if (STAGE >= 2) ctx.mods.push(await import('./nav.js').then((m) => m.mount(ctx)));   // the bar's sections and Wishlist (r12d)
   if (STAGE >= 3) ctx.mods.push(await import('./light/light.js').then((m) => m.mount(ctx)));
   if (STAGE >= 3) ctx.mods.push(await import('./light/blast.js').then((m) => m.mount(ctx)));   // the thrusters' blast (r09t)

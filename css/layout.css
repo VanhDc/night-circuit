@@ -40,7 +40,7 @@ html.journey [data-layout='poster'] .title__w > span { display: inline-block; pa
 html.journey #hero .sec__copy { transform: none; opacity: 1; }
 html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .hero__call { translate: 0 var(--sink, 0px); }
 [data-layout='poster'] .line { grid-row: 2; grid-column: 1 / span 4; margin: 0; }
-[data-layout='poster'] .hero__call { grid-row: 3; grid-column: 1 / span 4; justify-self: start; margin: calc(var(--s) * 2) 0 0; }   /* (r13a: to the race start) */
+[data-layout='poster'] .hero__call { grid-row: 3; grid-column: 1 / span 4; justify-self: start; margin: calc(var(--s) * 4) 0 0; }   /* (r13a: to the race start; r17: a step clear of the line) */
 [data-layout='poster'] .sec__pic::after { background: linear-gradient(to top, rgba(10, 10, 11, .7), rgba(10, 10, 11, .25) 30%, rgba(10, 10, 11, 0) 46%); }
 
 /* Each landing's words sit in clear dark space chosen with its camera, never on the racer (checked against the racer's
@@ -49,13 +49,15 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 /* Sill (nose, r12b): the words as one block at the lower left on the dark floor under the pod, the headline in two
    lines and the line under it; nothing at the right (the racer's length is the picture) */
 [data-layout='sill'] .sec__copy { align-content: end; padding-bottom: calc(var(--s) * 6); }
-[data-layout='sill'] .hd { grid-column: 1 / span 5; grid-row: 1; max-width: 8.6em; text-wrap: balance; }
-[data-layout='sill'] .line { grid-column: 1 / span 4; grid-row: 2; margin-top: calc(var(--s) * 2); }
+[data-layout='sill'] .ui-eyebrow { grid-column: 1 / span 5; grid-row: 1; }
+[data-layout='sill'] .hd { grid-column: 1 / span 5; grid-row: 2; max-width: 8.6em; text-wrap: balance; }
+[data-layout='sill'] .line { grid-column: 1 / span 4; grid-row: 3; margin-top: calc(var(--s) * 2); }
 [data-layout='sill'] .sec__pic::after { background: linear-gradient(to top, rgba(10, 10, 11, .8), rgba(10, 10, 11, .5) 30%, rgba(10, 10, 11, 0) 46%); }
 
 /* Lintel (cockpit, r12b): the headline in two lines high at the right over the dark hangar above the canopy, the line
    under it: one block, as N's and T's */
 [data-layout='lintel'] .sec__copy { align-content: start; padding-top: var(--nav); }
+[data-layout='lintel'] .ui-eyebrow { grid-column: 8 / -1; }
 [data-layout='lintel'] .hd { grid-column: 8 / -1; max-width: 8.6em; text-wrap: balance; }
 [data-layout='lintel'] .line { grid-column: 8 / span 4; margin-top: calc(var(--s) * 2); color: var(--bone); }   /* (full bone: the turntable's lit ring runs behind it) */
 [data-layout='lintel'] .sec__pic::after { background: linear-gradient(to bottom, rgba(10, 10, 11, .7), rgba(10, 10, 11, .3) 20%, rgba(10, 10, 11, 0) 32%); }
@@ -79,6 +81,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
    under the jet's tail where its hot air still stirs them; the scrim from the left keeps them readable while the hall is
    lit (on arrival, without the canvas) */
 [data-layout='jet'] .sec__copy { align-content: start; padding-top: 52vh; }   /* (below the jet's tail: review/masks/T-plume.png) */
+[data-layout='jet'] .ui-eyebrow { grid-column: 1 / span 4; }
 [data-layout='jet'] .hd { grid-column: 1 / span 4; }
 [data-layout='jet'] .line { grid-column: 1 / span 3; margin-top: calc(var(--s) * 2); color: var(--bone); }
 [data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(10, 10, 11, .86), rgba(10, 10, 11, .66) 30%, rgba(10, 10, 11, 0) 50%); }
@@ -86,9 +89,10 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 /* Floor line (pads, r12b): the headline, the line and the ride height as one block at the lower left, the centre left
    to the pads' glow. When the pads light (the landing's event) their glow floods the floor: the block keeps a soft dark
    pool under it (no box, no edge) */
-[data-layout='floor'] .hd { grid-column: 1 / span 6; grid-row: 1; }
-[data-layout='floor'] .line { grid-column: 1 / span 4; grid-row: 2; }
-[data-layout='floor'] .fig { grid-column: 1 / span 4; grid-row: 3; justify-self: start; margin: calc(var(--s) * 3) 0 0; }
+[data-layout='floor'] .ui-eyebrow { grid-column: 1 / span 6; grid-row: 1; }
+[data-layout='floor'] .hd { grid-column: 1 / span 6; grid-row: 2; }
+[data-layout='floor'] .line { grid-column: 1 / span 4; grid-row: 3; }
+[data-layout='floor'] .fig { grid-column: 1 / span 4; grid-row: 4; justify-self: start; margin: calc(var(--s) * 3) 0 0; }
 [data-layout='floor'] .sec__copy { isolation: isolate; }   /* its own layer, so the pool sits over the picture at every stage */
 [data-layout='floor'] .sec__copy::before { content: ''; position: absolute; inset: auto 0 0 0; height: 56%; z-index: -1; pointer-events: none;   /* under the words, over the picture */
   background: radial-gradient(ellipse 48% 100% at 16% 100%, rgba(10, 10, 11, .9) 46%, rgba(10, 10, 11, .6) 72%, rgba(10, 10, 11, 0)); }   /* (r12d: deeper and wider: the headline sat on the floor's busy reflection) */
@@ -96,11 +100,15 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 
 /* Gantry (circuit): everything in the top third, over the sky and the gantry; the racer below on the grid. The
    headline and its line on the left, the lap's figure and the drive's call on the right */
-[data-layout='gantry'] .sec__copy { grid-template-rows: auto auto 1fr; align-content: start; padding-top: var(--nav); }
-[data-layout='gantry'] .hd { grid-column: 1 / span 7; grid-row: 1; }
-[data-layout='gantry'] .line { grid-column: 1 / span 6; grid-row: 2; margin-top: calc(var(--s) * 2); max-width: 22.7em; }   /* two lines */
-[data-layout='gantry'] .fig { grid-column: 9 / -1; grid-row: 1; justify-self: end; align-self: end; margin: 0; }
-[data-layout='gantry'] .drive { grid-column: 8 / -1; grid-row: 2; justify-self: end; text-align: right; margin-top: calc(var(--s) * 2); }
+[data-layout='gantry'] .sec__copy { grid-template-rows: auto auto auto 1fr; align-content: start; padding-top: var(--nav); }
+[data-layout='gantry'] .ui-eyebrow { grid-column: 1 / span 7; grid-row: 1; }
+[data-layout='gantry'] .hd { grid-column: 1 / span 7; grid-row: 2; }
+[data-layout='gantry'] .line { grid-column: 1 / span 6; grid-row: 3; margin-top: calc(var(--s) * 2); max-width: 22.7em; }   /* two lines */
+[data-layout='gantry'] .fig { grid-column: 9 / -1; grid-row: 2; justify-self: end; align-self: end; margin: 0; }
+[data-layout='gantry'] .drive { grid-column: 8 / -1; grid-row: 3; justify-self: end; text-align: right; margin-top: calc(var(--s) * 2); }
+/* r17 merge: on a tablet the call is wider than its five columns and ran over the line (768: the slab over 'Over the
+   viaduct'); it takes its own row under the line there */
+@media (min-width: 721px) and (max-width: 1279px) { [data-layout='gantry'] .drive { grid-column: 1 / -1; grid-row: 4; justify-self: start; text-align: left; } }
 [data-layout='gantry'] .sec__pic::after { background: linear-gradient(to bottom, rgba(10, 10, 11, .78), rgba(10, 10, 11, .35) 26%, rgba(10, 10, 11, 0) 40%); }
 
 /* Pit board (the pass): the words on the left four columns, the card on the right eight */
@@ -123,3 +131,31 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
   [data-layout] .sec__copy > * { grid-column: 1 / -1; grid-row: auto; }
   [data-layout] .hd { white-space: normal; }
 }
+
+/* ---- r17, calmer landings. One recipe for
+   every landing: the plate recedes where the words are (darker, softer, lower in contrast, a pool with no edge), the
+   frame's edges fall off so the one subject holds the centre, and the words stand on clean ground. All of it is in the
+   section's scrim (.sec__pic, faded in and out with its landing by --pic): the renders are untouched, the reflections
+   stay, only quieter round the copy. The thrusters' scrim stays one linear gradient: src/light/blast.js reads it and
+   draws the same scrim under the words it draws, from its first three stops. */
+html.journey .sec:not(#thrusters):not(#circuit) .sec__pic::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 66% at 54% 46%, rgba(8, 8, 9, .1) 36%, rgba(8, 8, 9, .42) 72%, rgba(8, 8, 9, .68) 100%); }
+/* the hero: the line and the call low at the left, over the wet floor's reflections */
+[data-layout='poster'] .sec__pic::after { background:
+  radial-gradient(ellipse 42% 46% at 0% 100%, rgba(8, 8, 9, .8) 0%, rgba(8, 8, 9, .62) 42%, rgba(8, 8, 9, 0) 100%),
+  linear-gradient(to top, rgba(10, 10, 11, .74), rgba(10, 10, 11, .28) 30%, rgba(10, 10, 11, 0) 48%); }
+/* the nose: the block at the lower left sat on the bright diamond plate */
+[data-layout='sill'] .sec__pic::after { background:
+  radial-gradient(ellipse 58% 76% at 0% 100%, rgba(8, 8, 9, .92) 0%, rgba(8, 8, 9, .8) 38%, rgba(8, 8, 9, .42) 66%, rgba(8, 8, 9, 0) 100%),
+  linear-gradient(to top, rgba(10, 10, 11, .82), rgba(10, 10, 11, .46) 28%, rgba(10, 10, 11, 0) 50%); }
+/* the cockpit: the lit garage floor behind the block at the upper right */
+[data-layout='lintel'] .sec__pic::after { background:
+  radial-gradient(ellipse 52% 64% at 84% 16%, rgba(8, 8, 9, .9) 0%, rgba(8, 8, 9, .74) 40%, rgba(8, 8, 9, .32) 70%, rgba(8, 8, 9, 0) 100%),
+  linear-gradient(to bottom, rgba(10, 10, 11, .72), rgba(10, 10, 11, .3) 24%, rgba(10, 10, 11, 0) 40%); }
+[data-layout='lintel'] .sec__copy::before { background: radial-gradient(ellipse 32% 50% at 80% 44%, rgba(10, 10, 11, .78) 34%, rgba(10, 10, 11, .4) 66%, rgba(10, 10, 11, 0)); }
+/* the thrusters: the left third deeper, further across */
+[data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(10, 10, 11, .94), rgba(10, 10, 11, .62) 30%, rgba(10, 10, 11, 0) 64%); }   /* (three stops: blast.js reads the first three) */
+/* the pads: the floor's reflections under the block */
+[data-layout='floor'] .sec__pic::after { background:
+  radial-gradient(ellipse 52% 70% at 0% 100%, rgba(8, 8, 9, .82) 0%, rgba(8, 8, 9, .6) 44%, rgba(8, 8, 9, 0) 100%),
+  linear-gradient(to top, rgba(10, 10, 11, .84), rgba(10, 10, 11, .36) 36%, rgba(10, 10, 11, 0) 54%); }

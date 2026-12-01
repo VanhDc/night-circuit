@@ -1,6 +1,7 @@
-// The pass as an object (r13h): a thick ID-1 card (85.6 x 54 mm, 1.8 mm, a rounded bevel all round), brushed and
-// graphite-coated titanium, engraved through the coating on both faces, with an enamel livery stripe inlaid on the
-// front. Made for the shared stage (src/sections/pass-scene.js); the maps and the brush are the pass's own
+// The pass as an object (r13h, materials r17): a thick ID-1 card (85.6 x 54 mm, 1.8 mm, a rounded bevel all round) in
+// brushed, graphite-coated titanium, engraved through the coating on both faces. The front (r17) carries a clear-coated
+// carbon twill panel at its left with the livery's enamel line beside it, a gold contact chip, and the racing number
+// hot-stamped in holographic foil, raised; the edge is bare titanium, polished. Made for the shared stage (src/sections/pass-scene.js); the maps and the brush are the pass's own
 // (src/pass/card-maps.js). Written for this page.
 //
 //   geometry  one swept solid: the edge band with analytic normals, the front (aKind.x 1) and back (aKind.x 2) faces
@@ -10,9 +11,14 @@
 //   code128   a real Code 128 (set B) of a string: the bars' widths, start, check and stop included
 import * as THREE from 'three';
 import { faces } from '../pass/faces.js';
+import { CARBON } from './pass-maps.js';
 
-export const CARD = { w: 85.6, h: 54, t: 1.8, corner: 3.4, round: 0.75 };
-export const STRIPE = [0, 8.6, 9.8, 11.2];   // mm from the left edge: the enamel band (main) and its line (accent)
+const CARBON_SLOPE = CARBON.slope;
+
+export const CARD = { w: 85.6, h: 54, t: 1.8, corner: 3.4, round: 0.85 };
+export const STRIPE = [8.6, 12.0, 12.5, 12.9];    // mm from the left edge: the carbon panel's end, the livery's enamel band (main), a polished hairline
+export const CHIP = [23.0, 25.0, 9.8, 7.8];     // mm: centre from the left and from the top, width, height (an ISO 7816 contact plate)
+export const TEXT_L = 17.6;                      // mm: where the front's words start (clear of the panel)
 
 export function cardGeometry({ cornerSegments = 32, roundSegments = 14 } = {}) {
   const { w, h, t, corner: rc, round: rf } = CARD;
@@ -122,19 +128,29 @@ export function code128(text) {
 }
 
 // ---- the material
+// (linear values; mm). Carbon: dark graphite tows, part metallic, anisotropic along each tow, under a clear coat. Chip:
+// gold, its contacts parted by resin-filled cuts. Foil: a silver mirror with a diffraction grating (concentric and radial
+// sectors, pitch about a micron) that splits the studio's lights into spectra, so the number's colours move with the tilt.
 const LOOK = {
-  field: [0.078, 0.076, 0.073], edge: [0.15, 0.146, 0.14], etch: [0.36, 0.345, 0.32],
-  rough: [0.22, 0.3, 0.58], metal: [1.0, 1.0, 0.75], depth: 0.07, tilt: [0.006, 0.02], sheen: [0.42, 0.3], cavity: 0.5,
+  field: [0.27, 0.265, 0.258], edge: [0.66, 0.64, 0.61], etch: [0.86, 0.86, 0.87],
+  rough: [0.3, 0.06, 0.4], metal: [1.0, 1.0, 0.9], depth: 0.1, tilt: [0.003, 0.009], sheen: [0.05, 0.08], cavity: 0.0,
+  carbon: [0.12, 0.12, 0.128], gold: [1.0, 0.74, 0.34], foil: [0.95, 0.95, 0.96], emboss: 0.08,
 };
-export function cardMaterial({ engF, engB, brush, frost }) {
+export function cardMaterial({ engF, engB, engN, brush, frost, carbon, carbonMm }) {
   const U = {
-    tEng: { value: engF }, tEngB: { value: engB }, tBrush: { value: brush }, tFrost: { value: frost }, uDepth: { value: LOOK.depth },
+    tEng: { value: engF }, tEngB: { value: engB }, tNum: { value: engN }, tBrush: { value: brush }, tFrost: { value: frost }, tCarbon: { value: carbon },
+    uCarbonMm: { value: carbonMm }, uDepth: { value: LOOK.depth }, uEmboss: { value: LOOK.emboss },
     uTilt: { value: new THREE.Vector2(...LOOK.tilt) }, uSheen: { value: new THREE.Vector2(...LOOK.sheen) },
     uFieldCol: { value: new THREE.Vector3(...LOOK.field) }, uEdgeCol: { value: new THREE.Vector3(...LOOK.edge) }, uEtchCol: { value: new THREE.Vector3(...LOOK.etch) },
+    uCarbCol: { value: new THREE.Vector3(...LOOK.carbon) }, uGold: { value: new THREE.Vector3(...LOOK.gold) }, uFoilCol: { value: new THREE.Vector3(...LOOK.foil) },
     uRough: { value: new THREE.Vector3(...LOOK.rough) }, uMetal: { value: new THREE.Vector3(...LOOK.metal) }, uCardSize: { value: new THREE.Vector2(CARD.w, CARD.h) }, uCavity: { value: LOOK.cavity },
-    uMir: { value: 1 }, uStripe: { value: new THREE.Vector4(...STRIPE) }, uInA: { value: new THREE.Vector3(0.3, 0.012, 0.018) }, uInB: { value: new THREE.Vector3(0.62, 0.58, 0.5) },
+    uMir: { value: 1 }, uStripe: { value: new THREE.Vector4(...STRIPE) }, uChip: { value: new THREE.Vector4(...CHIP) },
+    uInA: { value: new THREE.Vector3(0.3, 0.012, 0.018) }, uInB: { value: new THREE.Vector3(0.62, 0.58, 0.5) },
+    // the studio's lights as the foil sees them: world directions from the card and their strength (the softboxes of
+    // the pass's studio environment, pass-scene.js studioRoom)
+    uFL: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, uFI: { value: new THREE.Vector4() }, uFoilK: { value: 1 },
   };
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: LOOK.rough[0], anisotropy: 0.55, anisotropyRotation: Math.PI / 2, envMapIntensity: 1 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: LOOK.rough[0], anisotropy: 0.2, anisotropyRotation: Math.PI / 2, envMapIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.05 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     const centroid = (s) => s.replace('#include <normal_pars_vertex>', THREE.ShaderChunk.normal_pars_vertex.replace(/varying vec3/g, 'centroid varying vec3'))
@@ -143,32 +159,74 @@ export function cardMaterial({ engF, engB, brush, frost }) {
 attribute vec2 aKind; varying vec2 vKind; varying vec2 vCard; uniform vec2 uCardSize;`).replace('#include <begin_vertex>', `#include <begin_vertex>
 vKind = aKind; vCard = position.xy / uCardSize + 0.5;`);
     sh.fragmentShader = centroid(sh.fragmentShader).replace('#include <common>', `#include <common>
-uniform sampler2D tEng, tEngB, tBrush, tFrost; uniform float uDepth, uCavity; uniform vec2 uTilt, uSheen, uCardSize;
-uniform vec3 uFieldCol, uEdgeCol, uEtchCol, uRough, uMetal, uInA, uInB; uniform vec4 uStripe; uniform float uMir;
+uniform sampler2D tEng, tEngB, tNum, tBrush, tFrost, tCarbon; uniform float uDepth, uCavity, uEmboss, uCarbonMm, uFoilK; uniform vec2 uTilt, uSheen, uCardSize;
+uniform vec3 uFieldCol, uEdgeCol, uEtchCol, uRough, uMetal, uInA, uInB, uCarbCol, uGold, uFoilCol; uniform vec4 uStripe, uChip; uniform float uMir;
+uniform vec3 uFL[4]; uniform vec4 uFI;
 varying vec2 vKind; varying vec2 vCard;
-vec4 cEng; vec4 cB1; vec4 cB2; float cCut; float cBrushW; float cSheen; float cFrost; float cIn; vec3 cInC; float cFace;`)
+vec4 cEng; vec4 cB1; vec4 cB2; vec4 cNum; vec4 cCw; float cCut; float cBrushW; float cSheen; float cFrost; float cIn; vec3 cInC; float cFace;
+float cCarb; float cSeat; float cFoilEdge; float cHair; float cChip; float cGap; float cFoil; float cCoat; vec2 cFoilP;
+float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+vec3 bump3(vec3 x) { return max(1.0 - x * x, 0.0); }
+vec3 spectral(float nm) { float x = (nm - 400.0) / 300.0; return bump3(vec3(4.0 * (x - 0.75), 4.0 * (x - 0.5), 4.0 * (x - 0.25))) * step(0.0, x) * step(x, 1.0); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
   float front = step(0.5, vKind.x) * step(vKind.x, 1.5), back = step(1.5, vKind.x), edge = vKind.y;
   cFace = front + back;
   vec2 uv = back > 0.5 ? vec2(1.0 - vCard.x, vCard.y) : vCard;   // (the back seen from behind)
+  vec2 mm = vCard * uCardSize, mt = vec2(mm.x, uCardSize.y - mm.y);   // (mt: from the top-left, as the layout is drawn)
   cEng = back > 0.5 ? texture2D(tEngB, uv) : texture2D(tEng, uv);
-  // the enamel stripe on the front's left: an inlay, flush, glossy colour (anti-aliased by its own footprint)
-  float xm = vCard.x * uCardSize.x, fw = max(fwidth(xm), 1e-3);
-  float a = front * (1.0 - smoothstep(uStripe.y - fw, uStripe.y + fw, xm));
-  float b = front * smoothstep(uStripe.z - fw, uStripe.z + fw, xm) * (1.0 - smoothstep(uStripe.w - fw, uStripe.w + fw, xm));
-  cIn = clamp(a + b, 0.0, 1.0); cInC = a > b ? uInA : uInB;
-  cCut = clamp(cEng.b, 0.0, 1.0) * cFace * (1.0 - cIn);
-  cB1 = texture2D(tBrush, vCard); cB2 = texture2D(tBrush, vCard * vec2(1.0, 3.71) + vec2(0.0, 0.113));
-  cBrushW = (1.0 - edge) * (1.0 - cCut) * (1.0 - cIn);
+  cNum = texture2D(tNum, vCard) * front;
+  float fw = max(fwidth(mm.x), 1e-3);
+  // the carbon panel and the livery's enamel lines (inlays, flush)
+  cCarb = front * (1.0 - smoothstep(uStripe.x - fw, uStripe.x + fw, mm.x));
+  float a = front * smoothstep(uStripe.x + 0.3 - fw, uStripe.x + 0.3 + fw, mm.x) * (1.0 - smoothstep(uStripe.y - fw, uStripe.y + fw, mm.x));   // (a 0.3 mm seam after the carbon)
+  float b = front * smoothstep(uStripe.z - fw, uStripe.z + fw, mm.x) * (1.0 - smoothstep(uStripe.w - fw, uStripe.w + fw, mm.x));
+  cIn = clamp(a, 0.0, 1.0); cInC = uInA;
+  cHair = b;   // (the hairline: bare polished metal, like the edge)
+  // the chip: a gold plate (rounded) set in a fine dark seat; its contacts parted by 0.2 mm cuts
+  vec2 cp = mt - uChip.xy;
+  float plate = sdBox(cp, uChip.zw * 0.5, 1.3);
+  cChip = front * (1.0 - smoothstep(-fw, fw, plate));
+  float seat = front * (1.0 - smoothstep(-fw, fw, abs(plate - 0.12) - 0.12));
+  // (the classic contact pattern: the middle column's sides bowed in, three contacts each side parted by cuts that curve
+  // toward the middle, an oval island)
+  float yy = cp.y / (uChip.w * 0.5);
+  float side = 1.75 + 0.55 * yy * yy;
+  float g = abs(abs(cp.x) - side);
+  float outer = step(side, abs(cp.x));
+  float xs = clamp((abs(cp.x) - side) / max(uChip.z * 0.5 - side, 0.1), 0.0, 1.0);
+  float cy = 1.45 - 0.55 * (1.0 - xs) * (1.0 - xs);
+  g = min(g, mix(1e3, min(abs(cp.y + cy), abs(cp.y - cy)), outer));
+  g = min(g, abs(sdBox(cp, vec2(1.1, 1.5), 0.55)));                                // (the middle pad)
+  cGap = cChip * (1.0 - smoothstep(0.1 - fw, 0.1 + fw, g));   // (cuts: dark resin, 0.2 mm)
+  cSeat = seat * (1.0 - cChip);   // (the chip's seat: a fine bright bezel)
+  // the number, hot-stamped foil, raised a little
+  cFoil = clamp(cNum.b * 1.15, 0.0, 1.0);
+  cFoilEdge = clamp(length(cNum.rg) * 0.12, 0.0, 1.0) * front;   // (the stamped foil's shoulder: a bright catch)
+  cFoilP = mt;
+  cCut = clamp(cEng.b, 0.0, 1.0) * cFace * (1.0 - cIn) * (1.0 - cCarb) * (1.0 - cChip);
+  cB1 = texture2D(tBrush, vCard * vec2(1.0, 3.0)); cB2 = texture2D(tBrush, vCard * vec2(1.0, 8.71) + vec2(0.0, 0.113));   // (r17: finer hairlines)
+  cCw = texture2D(tCarbon, mm / uCarbonMm);
+  cBrushW = (1.0 - edge) * (1.0 - cCut) * (1.0 - cIn) * (1.0 - cCarb) * (1.0 - cChip) * (1.0 - cFoil);
   cSheen = (cB1.b - 0.5) * 1.5 + (cB2.b - 0.5) * 0.5;
   vec3 field = uFieldCol * (1.0 + uSheen.x * cSheen);
-  vec2 mm = vCard * uCardSize;
   cFrost = texture2D(tFrost, mm / 3.1).r * 0.6 + texture2D(tFrost, vec2(mm.y, -mm.x) / 1.93 + 0.37).g * 0.4 - 0.5;
   float hWide = back > 0.5 ? textureLod(tEngB, uv, 3.0).b : textureLod(tEng, uv, 3.0).b;
   float cav = 1.0 - uCavity * clamp((cEng.b - hWide) * 2.2, 0.0, 1.0);
   vec3 etch = uEtchCol * (1.0 + 0.22 * cFrost) * cav;
-  diffuseColor.rgb = mix(mix(mix(field, uEdgeCol, edge), etch, cCut), cInC, cIn);
+  // carbon: each tow a little brighter or darker, the gaps between tows dark resin
+  vec3 carb = uCarbCol * mix(0.6, 1.0, smoothstep(0.4, 0.9, cCw.b));
+  vec3 gold = uGold * (1.0 + 0.12 * cFrost);
+  vec3 col = mix(mix(field, uEdgeCol, edge), etch, cCut);
+  col = mix(col, carb, cCarb);
+  col = mix(col, cInC, cIn);
+  col = mix(col, gold, cChip);
+  col = mix(col, uEdgeCol, cHair);
+  col = mix(col, vec3(0.06, 0.045, 0.02), cGap);
+  col = mix(col, uEdgeCol, cSeat);
+  col = mix(col, uFoilCol, cFoil);
+  diffuseColor.rgb = col;
+  cCoat = max(max(cCarb, cIn), cFoil * 0.6);   // (the carbon and the enamel under a clear coat; the foil laminated)
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 {
@@ -179,22 +237,80 @@ vec4 cEng; vec4 cB1; vec4 cB2; float cCut; float cBrushW; float cSheen; float cF
   float vE = max(cEng.a - dot(cEng.rg, cEng.rg), 0.0) * uDepth * uDepth * cFace;
   float r = mix(mix(rField, uRough.y, edge), uRough.z + 0.1 * cFrost, cCut);
   roughnessFactor = clamp(sqrt(r * r + vB * uTilt.x * uTilt.x * 4.0 * (1.0 - edge) + vE), 0.045, 1.0);
-  roughnessFactor = mix(roughnessFactor, 0.16, cIn);
+  roughnessFactor = mix(roughnessFactor, 0.08, cIn);
+  roughnessFactor = mix(roughnessFactor, 0.1, cHair);
+  roughnessFactor = mix(roughnessFactor, mix(0.45, 0.28, smoothstep(0.5, 0.95, cCw.b)), cCarb);
+  roughnessFactor = mix(roughnessFactor, 0.24 + 0.04 * cFrost, cChip);
+  roughnessFactor = mix(roughnessFactor, 0.12, cSeat);
+  roughnessFactor = mix(roughnessFactor, 0.45, cGap);
+  roughnessFactor = mix(roughnessFactor, 0.34, cFoil);
 }`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-metalnessFactor = mix(mix(mix(uMetal.x, uMetal.y, vKind.y), uMetal.z, cCut), 0.05, cIn);`)
+metalnessFactor = mix(mix(uMetal.x, uMetal.y, vKind.y), uMetal.z, cCut);
+metalnessFactor = mix(metalnessFactor, 0.05, cIn);
+metalnessFactor = mix(metalnessFactor, 1.0, cCarb);   // (no diffuse: the tows read by their sheen alone)
+metalnessFactor = mix(metalnessFactor, 1.0, max(cChip, cFoil));
+metalnessFactor = mix(metalnessFactor, 0.6, cGap);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
-  vec2 slope = cEng.rg * uDepth * cFace * (1.0 - cIn);
+  vec2 slope = cEng.rg * uDepth * cFace * (1.0 - cIn) * (1.0 - cCarb) * (1.0 - cChip);
   vec2 groove = vec2((cB1.r - 0.5) * 2.0 + (cB2.r - 0.5), (cB1.g - 0.5) * 2.0 + (cB2.g - 0.5)) * uTilt * cBrushW;
-  normal = normalize(tbn * normalize(vec3(slope + groove, 1.0)));
+  vec2 weave = -(cCw.rg * 2.0 - 1.0) * ${CARBON_SLOPE.toFixed(2)} * cCarb;   // (the tows' height as normals)
+  vec2 num = -cNum.rg * uEmboss;                       // (raised: the foil's shoulders face out)
+  vec2 sparkle = (vec2(texture2D(tFrost, cFoilP / 5.2).r, texture2D(tFrost, cFoilP.yx / 3.7 + 0.31).g) - 0.5) * 0.3 * cFoil;   // (the foil's fine emboss: a 40 micron grain, a pixel or two)
+  num += sparkle;
+  normal = normalize(tbn * normalize(vec3(slope + groove + weave + num, 1.0)));
 }`)
-      .replace('#include <lights_physical_fragment>', THREE.ShaderChunk.lights_physical_fragment.replace('vec2 anisotropyV = anisotropyVector;', 'vec2 anisotropyV = anisotropyVector * cBrushW;'))
+      .replace('#include <lights_physical_fragment>', THREE.ShaderChunk.lights_physical_fragment
+        .replace('vec2 anisotropyV = anisotropyVector;', `vec2 anisotropyV = anisotropyVector * cBrushW;
+  // (carbon: the lobe along each tow, warp or weft)
+  anisotropyV = mix(anisotropyV, mix(vec2(0.0, 0.8), vec2(0.8, 0.0), step(0.5, cCw.a)), cCarb * smoothstep(0.3, 0.6, cCw.b));`) + `
+#ifdef USE_CLEARCOAT
+  material.clearcoat = cCoat;
+  material.clearcoatRoughness = 0.05;
+#endif`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-radiance *= 1.0 - 0.3 * vKind.y;`)
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb *= uMir;');   // (uMir: its share in the floor's mirror)
+radiance *= 1.0 - 0.15 * vKind.y;`)
+      .replace('#include <opaque_fragment>', `{
+  // the foil's diffraction: for each studio light, the wavelength its first and second orders send to the eye, from the
+  // grating's local direction and pitch (concentric rings round the number, radial lines in alternate sectors)
+  if (cFoil > 0.001) {
+    vec2 q = cFoilP - vec2(70.0, 26.0);
+    float ang = atan(q.y, q.x), rad = length(q);
+    vec2 dir = normalize(q + 1e-4);
+    // (concentric rings, the grating vector radial; its pitch drifts slowly round and out, so the colours are soft bands)
+    vec2 gt = normalize(dir + 0.25 * vec2(sin(ang * 3.0 + rad * 0.21), cos(ang * 2.0 - rad * 0.17)));
+    float pitch = 1.1 + 0.18 * sin(ang * 2.0 + 0.7) + 0.08 * sin(rad * 0.9);
+    vec3 G = normalize(tbn[0] * gt.x + tbn[1] * gt.y), Np = normalize(cross(tbn[0], tbn[1]));
+    vec3 P = normalize(cross(Np, G));
+    vec3 Vv = normalize(vViewPosition);
+    vec3 spec = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      vec3 L = normalize((viewMatrix * vec4(uFL[i], 0.0)).xyz);
+      vec3 s = L + Vv;
+      float along = abs(dot(s, G)), off = dot(s, P);
+      float w = exp(-off * off * 5.0) * step(0.0, dot(L, Np));
+      float I = i == 0 ? uFI.x : i == 1 ? uFI.y : i == 2 ? uFI.z : uFI.w;
+      vec3 sp = spectral(pitch * along * 1000.0) + 0.5 * spectral(pitch * along * 500.0);
+      spec += mix(vec3(dot(sp, vec3(0.333))), sp, 0.62) * w * I;   // (pastel: a foil's spectra are washed by its own white)
+    }
+    // the foil's colour: a pastel ramp across the number that slides with the view (its tilt), on the lit silver
+    vec2 Vt = vec2(dot(Vv, normalize(tbn[0])), dot(Vv, normalize(tbn[1])));
+    float h = dot(cFoilP, vec2(0.013, -0.009)) + 1.3 * dot(Vt, vec2(0.75, 0.55));   // (two or three broad bands)
+    vec3 ramp = 0.5 + 0.5 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67)));
+    vec3 tint = mix(vec3(1.0), ramp / max(dot(ramp, vec3(0.333)), 0.2), 0.36);
+    // (a hot-stamped foil is never dark: it keeps a floor of the room's light even where it mirrors black)
+    float lum = dot(outgoingLight, vec3(0.333));
+    vec3 lit = outgoingLight * max(1.0, 0.34 / max(lum, 1e-3)) + vec3(0.4) * cFoilEdge;
+    outgoingLight = mix(outgoingLight, lit * tint, cFoil);
+    outgoingLight += spec * cFoil * uFoilK * 0.3 * (0.75 + 0.25 * cFrost);
+  }
+}
+#include <opaque_fragment>`)
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb *= uMir * (uMir < 0.99 ? 1.0 - 0.65 * vKind.y : 1.0);');   // (uMir: its share in the floor's mirror)
     if (!sh.fragmentShader.includes('anisotropyVector * cBrushW')) throw new Error('pass card: anisotropy hook not found (three.js changed)');
+    if (!sh.fragmentShader.includes('material.clearcoat = cCoat')) throw new Error('pass card: clearcoat hook not found (three.js changed)');
   };
-  mat.customProgramCacheKey = () => 'nc-pass-card-1';
+  mat.customProgramCacheKey = () => 'nc-pass-card-r17';
   return { mat, U };
 }
