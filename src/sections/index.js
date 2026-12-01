@@ -28,10 +28,12 @@ export async function mount(ctx) {
   const words = kinetic(ctx, [
     { el: byId('paint'), heads: ['.paint__copy .hd'], reveals: ['.paint__copy .ui-eyebrow', '.paint__copy .line'], start: 0.68 },   // (after the lap's words and line have gone)
     { el: byId('modes'), heads: ['.door__word > span'], reveals: ['.door__line', '.door__call'] },
-    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top', '.ed__lines', '.ed__go'] },
+    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top'] },
+    { el: byId('trailer'), heads: ['.tr__title'], reveals: ['.tr__over .ui-eyebrow', '.tr__len'] },
+    { el: byId('store'), heads: ['.store__title'], reveals: ['.store__head .ui-eyebrow', '.store__plat', '.sc', '.cmp'] },
     { el: byId('notes'), heads: ['.notes__head'] },
     { el: byId('pass'), heads: ['.pz__head .hd'], reveals: ['.pz__head .line', '.pz__row', '.pz__acts'] },
-    { el: byId('footer'), reveals: ['.foot__kind', '.foot__sign', '.foot__links'] },
+    { el: byId('footer'), reveals: ['.foot__sign', '.foot__links', '.foot__band'] },
   ].filter((x) => x.el));
   const GLOK = Q.get('gl') !== '0' && (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })();
   ctx.html.classList.toggle('stage-gl', GLOK);
@@ -46,10 +48,17 @@ export async function mount(ctx) {
   // into one pixel, the small racers): it starts a few seconds after the page is up and draws only once all of it is
   // done, so no frame on screen carries its making. A frozen capture makes it at once.
   const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 1200 }) : setTimeout(r, 50)));
+  // (r18: also not while the page moved in the last half second, by any means (a jump moves it without speed), nor in
+  // the 1.9 s after a landing, while its light event plays: the page is shorter, so the making now falls in the
+  // journey's first landings, where a long step showed as a hitch in the words' arrival)
+  let lastScroll = 0, lastLand = 0, wasLanded = false;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const landWatch = () => { const l = !!ctx.view?.landed; if (l && !wasLanded) lastLand = performance.now(); wasLanded = l; };
   const quiet = async () => {
     for (let i = 0; i < 60; i++) {
       await idle();
-      if (Math.abs(ctx.scroll?.v ?? 0) < 40) return;
+      landWatch(); const now = performance.now();
+      if (Math.abs(ctx.scroll?.v ?? 0) < 40 && now - lastScroll > 500 && now - lastLand > 1900) return;
       await new Promise((r) => setTimeout(r, 160));
     }
   };
@@ -62,19 +71,23 @@ export async function mount(ctx) {
     if (loading || failed || !GLOK || driving()) return loading;
     const step0 = rush ? hurry : quiet;
     let e = null;
-    const step = async () => { await step0(); if (driving()) throw new Stop(); };
+    // (?prof=1: each step's main-thread time, in window.__stageSteps)
+    const PROF = Q.has('prof') ? (window.__stageSteps = []) : null;
+    let t0 = 0, label = 'start';
+    const step = async (next = '') => { if (PROF && t0) PROF.push([label, Math.round(performance.now() - t0)]); await step0(); if (driving()) throw new Stop(); t0 = performance.now(); label = next; };
     loading = (async () => {
-      await step();
+      await step('import');
       const { createEngine } = await import('./engine.js');
-      await step();
+      await step('engine');
       e = createEngine({ low });
       e.racer();   // (fetched and decoded in workers meanwhile)
-      await step(); await e.stage.warm();
-      await step(); await e.env();
+      await step('stage.warm'); await e.stage.warm();
+      await step('env'); await e.env();
       for (const s of secs) {
-        await step(); await s.build(e, step);
-        if (s.warm) { await step(); s.warm(e); }
+        await step(`build ${s.id}`); await s.build(e, step);
+        if (s.warm) { await step(`warm ${s.id}`); s.warm(e); }
       }
+      await step('done');
       if (driving()) throw new Stop();
       engine = e;
       for (const s of secs) s.ready?.();   // (from now the stage draws them: their page stand-ins step aside)
@@ -109,6 +122,7 @@ export async function mount(ctx) {
   return {
     name: 'sections',
     frame(dt) {
+      landWatch();
       if (ctx.drive?.starting || ctx.drive?.alive) { drop(); return; }
       T += dt;
       words.tick(T);

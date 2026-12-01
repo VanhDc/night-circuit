@@ -29,9 +29,11 @@
 .stack__alt.on { opacity: 1; }
 
 html.journey main > .sec:not(.pass) { height: calc(var(--len, 1) * 100vh); background: none; }
-html.journey .hero { --len: .5; }
-html.journey .part { --len: 2.25; }
-html.journey #circuit { --len: 3.25; }
+/* (r18: the film through the hangar quicker, about a quarter of its length: was .5, 2.25, 3.25) */
+html.journey .hero { --len: .3; }
+html.journey .part { --len: .5; }
+html.journey #thrusters { --len: 1; }
+html.journey #circuit { --len: 1.6; }
 html.journey .sec:not(.pass) .sec__pin { position: static; height: auto; }
 /* the picture is the stack's; the section keeps its ground (the scrim) and its words, fixed while it has landed */
 html.journey .sec:not(.pass) .sec__still, html.js .sec:not(.pass) .sec__still { display: none; }   /* the stack shows the picture: the stills of stages 0 and 1 are not even loaded (html.js is set in the head, before the body: hidden from the first layout, the lazy stills never load) */
@@ -59,6 +61,6 @@ html.light:not(.nogl) .stack.leaving { -webkit-mask: linear-gradient(to top, tra
    (longer than the bar, so it has no lower edge), the links with a faint shadow so they read on any picture */
 html.journey .nav { background: none; }
 html.journey .nav::before { content: ''; position: absolute; inset: 0 0 -56px; z-index: -1; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(10, 10, 11, .62) 0%, rgba(10, 10, 11, .34) 42%, rgba(10, 10, 11, .1) 74%, rgba(10, 10, 11, 0) 100%); }
+  background: linear-gradient(to bottom, rgba(9, 12, 17, .62) 0%, rgba(9, 12, 17, .34) 42%, rgba(9, 12, 17, .1) 74%, rgba(9, 12, 17, 0) 100%); }
 html.journey .nav__name, html.journey .nav__links a { text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
-html.journey .nav__links a { color: rgba(235, 230, 220, .74); }
+html.journey .nav__links a { color: rgba(238, 241, 244, .74); }

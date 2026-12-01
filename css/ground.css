@@ -9,12 +9,12 @@ html.light:not(.nogl) .lap, html.light:not(.nogl) .modes, html.light:not(.nogl) 
    (src/light/ground.js), so the plan keeps only the hot core of the line; the figures are the family's narrow cut at the
    headline scale, the places' names at the reading scale (one word and one figure each, off the track) */
 html.light:not(.nogl) .lap__glow { opacity: 0; }
-html.light:not(.nogl) .lap__route { stroke: #ffd79c; stroke-width: 2.2; }
-html.light:not(.nogl) .lap__stretch { stroke: #fff3de; stroke-width: 3.4; }
+html.light:not(.nogl) .lap__route { stroke: #8fe3ea; stroke-width: 2.2; }
+html.light:not(.nogl) .lap__stretch { stroke: #d8f6f8; stroke-width: 3.4; }
 html.light:not(.nogl) .lap__map { stroke-opacity: .12; }
 .lap__m, .lap__v { font-family: var(--f-fig); font-stretch: var(--x-fig); font-weight: var(--w-fig); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .lap__count { margin-top: 28px; gap: 10px; }
-.lap__name { font-size: var(--t-m); font-weight: 500; color: rgba(235, 230, 220, .82); }
+.lap__name { font-size: var(--t-m); font-weight: 500; color: rgba(238, 241, 244, .82); }
 .lap__fig { margin-top: 2px; gap: 8px; }
 .lap__u { font-size: var(--t-m); }
 @media (min-width: 1280px) and (min-height: 720px) {
@@ -26,3 +26,4 @@ html.light:not(.nogl) .lap__map { stroke-opacity: .12; }
 /* (the pass's card has its own opaque canvas over the whole section: the section is screened onto the ground, so its
    black is the ground and the card and words add their light, as the card's still already is) */
 html.light:not(.nogl) .sec.pass { mix-blend-mode: screen; }
+html .lap__m { color: var(--signal); }   /* (r18: the metres counting as the line draws: live data, in the harbour signal) */

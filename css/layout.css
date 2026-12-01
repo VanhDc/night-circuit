@@ -22,7 +22,7 @@ html.journey [data-layout='poster'] .hero__behind { grid-area: auto; position: f
 html.journey [data-layout='poster'] .hero__plane { position: absolute; inset: 0; transform: scale(var(--mn, 1)); transform-origin: 48% 48%; }
 html.journey [data-layout='poster'] .title { position: absolute; left: 0; right: 0; top: calc(40% + var(--sink, 0px)); translate: 0 -50%; margin: 0; padding: 0; text-align: center;
   font-size: calc(max(100vw, 177.78vh) * .093) !important;   /* (9.3 % of the picture's width, not fit.js: it runs before the journey sets this box) */
-  text-box: trim-both cap alphabetic; padding-block: .08em; color: rgba(235, 230, 220, .92); }
+  text-box: trim-both cap alphabetic; padding-block: .08em; color: rgba(238, 241, 244, .92); }
 /* the name stands in the hall: lit from the roof (brighter at its top, its feet in the racer's shadow), warmer where the
    work lamp in the visitor's hand comes near it (--nx, --ny: the lamp in the name's box, src/light/light.js), and its own
    light in the haze behind it (::before, cut by the same matte, so the racer's dark wing reads against it) */
@@ -41,7 +41,7 @@ html.journey #hero .sec__copy { transform: none; opacity: 1; }
 html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .hero__call { translate: 0 var(--sink, 0px); }
 [data-layout='poster'] .line { grid-row: 2; grid-column: 1 / span 4; margin: 0; }
 [data-layout='poster'] .hero__call { grid-row: 3; grid-column: 1 / span 4; justify-self: start; margin: calc(var(--s) * 4) 0 0; }   /* (r13a: to the race start; r17: a step clear of the line) */
-[data-layout='poster'] .sec__pic::after { background: linear-gradient(to top, rgba(10, 10, 11, .7), rgba(10, 10, 11, .25) 30%, rgba(10, 10, 11, 0) 46%); }
+[data-layout='poster'] .sec__pic::after { background: linear-gradient(to top, rgba(9, 12, 17, .7), rgba(9, 12, 17, .25) 30%, rgba(9, 12, 17, 0) 46%); }
 
 /* Each landing's words sit in clear dark space chosen with its camera, never on the racer (checked against the racer's
    mask per landing) */
@@ -52,7 +52,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 [data-layout='sill'] .ui-eyebrow { grid-column: 1 / span 5; grid-row: 1; }
 [data-layout='sill'] .hd { grid-column: 1 / span 5; grid-row: 2; max-width: 8.6em; text-wrap: balance; }
 [data-layout='sill'] .line { grid-column: 1 / span 4; grid-row: 3; margin-top: calc(var(--s) * 2); }
-[data-layout='sill'] .sec__pic::after { background: linear-gradient(to top, rgba(10, 10, 11, .8), rgba(10, 10, 11, .5) 30%, rgba(10, 10, 11, 0) 46%); }
+[data-layout='sill'] .sec__pic::after { background: linear-gradient(to top, rgba(9, 12, 17, .8), rgba(9, 12, 17, .5) 30%, rgba(9, 12, 17, 0) 46%); }
 
 /* Lintel (cockpit, r12b): the headline in two lines high at the right over the dark hangar above the canopy, the line
    under it: one block, as N's and T's */
@@ -60,12 +60,12 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 [data-layout='lintel'] .ui-eyebrow { grid-column: 8 / -1; }
 [data-layout='lintel'] .hd { grid-column: 8 / -1; max-width: 8.6em; text-wrap: balance; }
 [data-layout='lintel'] .line { grid-column: 8 / span 4; margin-top: calc(var(--s) * 2); color: var(--bone); }   /* (full bone: the turntable's lit ring runs behind it) */
-[data-layout='lintel'] .sec__pic::after { background: linear-gradient(to bottom, rgba(10, 10, 11, .7), rgba(10, 10, 11, .3) 20%, rgba(10, 10, 11, 0) 32%); }
+[data-layout='lintel'] .sec__pic::after { background: linear-gradient(to bottom, rgba(9, 12, 17, .7), rgba(9, 12, 17, .3) 20%, rgba(9, 12, 17, 0) 32%); }
 /* (with the garage lit the floor under the block is bright: a soft dark pool under it, part of the picture: no box, no
    edge) */
 [data-layout='lintel'] .sec__copy { isolation: isolate; }
 [data-layout='lintel'] .sec__copy::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 62%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 30% 46% at 80% 46%, rgba(10, 10, 11, .86) 40%, rgba(10, 10, 11, .5) 68%, rgba(10, 10, 11, 0)); }
+  background: radial-gradient(ellipse 30% 46% at 80% 46%, rgba(9, 12, 17, .86) 40%, rgba(9, 12, 17, .5) 68%, rgba(9, 12, 17, 0)); }
 
 /* Caption (thrusters): the words in the clear side right of the nozzle, high under the bar: the headline in two lines,
    the line under it, both set to the right */
@@ -74,7 +74,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 [data-layout='caption'] .line { grid-column: 9 / -1; justify-self: end; text-align: right; margin-top: calc(var(--s) * 2); }
 /* r09b1: with the garage lit, tubes stand in the picture behind the words (at 0.63 and 0.91 of its width); there is no
    clear column wide enough for the headline between them, so the scrim is deeper and the tube behind the words dims */
-[data-layout='caption'] .sec__pic::after { background: linear-gradient(to left, rgba(10, 10, 11, .78), rgba(10, 10, 11, .46) 26%, rgba(10, 10, 11, 0) 46%); }
+[data-layout='caption'] .sec__pic::after { background: linear-gradient(to left, rgba(9, 12, 17, .78), rgba(9, 12, 17, .46) 26%, rgba(9, 12, 17, 0) 46%); }
 
 /* Jet (thrusters, r12b): T is seen from above the right pod, the jet streaming left over the turntable's floor. The jet
    takes the light (src/light/blast.js: the hall dims as it runs), and the words sit in the left third it darkens, low,
@@ -84,7 +84,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 [data-layout='jet'] .ui-eyebrow { grid-column: 1 / span 4; }
 [data-layout='jet'] .hd { grid-column: 1 / span 4; }
 [data-layout='jet'] .line { grid-column: 1 / span 3; margin-top: calc(var(--s) * 2); color: var(--bone); }
-[data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(10, 10, 11, .86), rgba(10, 10, 11, .66) 30%, rgba(10, 10, 11, 0) 50%); }
+[data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(9, 12, 17, .86), rgba(9, 12, 17, .66) 30%, rgba(9, 12, 17, 0) 50%); }
 
 /* Floor line (pads, r12b): the headline, the line and the ride height as one block at the lower left, the centre left
    to the pads' glow. When the pads light (the landing's event) their glow floods the floor: the block keeps a soft dark
@@ -95,8 +95,8 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 [data-layout='floor'] .fig { grid-column: 1 / span 4; grid-row: 4; justify-self: start; margin: calc(var(--s) * 3) 0 0; }
 [data-layout='floor'] .sec__copy { isolation: isolate; }   /* its own layer, so the pool sits over the picture at every stage */
 [data-layout='floor'] .sec__copy::before { content: ''; position: absolute; inset: auto 0 0 0; height: 56%; z-index: -1; pointer-events: none;   /* under the words, over the picture */
-  background: radial-gradient(ellipse 48% 100% at 16% 100%, rgba(10, 10, 11, .9) 46%, rgba(10, 10, 11, .6) 72%, rgba(10, 10, 11, 0)); }   /* (r12d: deeper and wider: the headline sat on the floor's busy reflection) */
-[data-layout='floor'] .sec__pic::after { background: linear-gradient(to top, rgba(10, 10, 11, .82), rgba(10, 10, 11, .3) 36%, rgba(10, 10, 11, 0) 52%); }
+  background: radial-gradient(ellipse 48% 100% at 16% 100%, rgba(9, 12, 17, .9) 46%, rgba(9, 12, 17, .6) 72%, rgba(9, 12, 17, 0)); }   /* (r12d: deeper and wider: the headline sat on the floor's busy reflection) */
+[data-layout='floor'] .sec__pic::after { background: linear-gradient(to top, rgba(9, 12, 17, .82), rgba(9, 12, 17, .3) 36%, rgba(9, 12, 17, 0) 52%); }
 
 /* Gantry (circuit): everything in the top third, over the sky and the gantry; the racer below on the grid. The
    headline and its line on the left, the lap's figure and the drive's call on the right */
@@ -109,7 +109,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
 /* r17 merge: on a tablet the call is wider than its five columns and ran over the line (768: the slab over 'Over the
    viaduct'); it takes its own row under the line there */
 @media (min-width: 721px) and (max-width: 1279px) { [data-layout='gantry'] .drive { grid-column: 1 / -1; grid-row: 4; justify-self: start; text-align: left; } }
-[data-layout='gantry'] .sec__pic::after { background: linear-gradient(to bottom, rgba(10, 10, 11, .78), rgba(10, 10, 11, .35) 26%, rgba(10, 10, 11, 0) 40%); }
+[data-layout='gantry'] .sec__pic::after { background: linear-gradient(to bottom, rgba(9, 12, 17, .78), rgba(9, 12, 17, .35) 26%, rgba(9, 12, 17, 0) 40%); }
 
 /* Pit board (the pass): the words on the left four columns, the card on the right eight */
 .pass__frame { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--s) * 3); padding: var(--nav) var(--m) calc(var(--s) * 8); }
@@ -123,7 +123,7 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
    its note, so the amber word and the note keep 4.5:1 wherever the lap's lamps fall (no box, no edge) */
 .drive { position: relative; }
 .drive::before { content: ''; position: absolute; inset: -110px -150px -90px -190px; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(10, 10, 11, .82) 45%, rgba(10, 10, 11, .5) 72%, rgba(10, 10, 11, 0)); }
+  background: radial-gradient(closest-side, rgba(9, 12, 17, .82) 45%, rgba(9, 12, 17, .5) 72%, rgba(9, 12, 17, 0)); }
 
 /* a narrow window (the phone is designed later, stage 4): every layout's words take the full width, so no headline
    runs past its column and under the section's edge */
@@ -139,23 +139,32 @@ html.journey [data-layout='poster'] .line, html.journey [data-layout='poster'] .
    stay, only quieter round the copy. The thrusters' scrim stays one linear gradient: src/light/blast.js reads it and
    draws the same scrim under the words it draws, from its first three stops. */
 html.journey .sec:not(#thrusters):not(#circuit) .sec__pic::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 70% 66% at 54% 46%, rgba(8, 8, 9, .1) 36%, rgba(8, 8, 9, .42) 72%, rgba(8, 8, 9, .68) 100%); }
+  background: radial-gradient(ellipse 70% 66% at 54% 46%, rgba(7, 10, 14, .1) 36%, rgba(7, 10, 14, .42) 72%, rgba(7, 10, 14, .68) 100%); }
 /* the hero: the line and the call low at the left, over the wet floor's reflections */
 [data-layout='poster'] .sec__pic::after { background:
-  radial-gradient(ellipse 42% 46% at 0% 100%, rgba(8, 8, 9, .8) 0%, rgba(8, 8, 9, .62) 42%, rgba(8, 8, 9, 0) 100%),
-  linear-gradient(to top, rgba(10, 10, 11, .74), rgba(10, 10, 11, .28) 30%, rgba(10, 10, 11, 0) 48%); }
+  radial-gradient(ellipse 42% 46% at 0% 100%, rgba(7, 10, 14, .8) 0%, rgba(7, 10, 14, .62) 42%, rgba(7, 10, 14, 0) 100%),
+  linear-gradient(to top, rgba(9, 12, 17, .74), rgba(9, 12, 17, .28) 30%, rgba(9, 12, 17, 0) 48%); }
 /* the nose: the block at the lower left sat on the bright diamond plate */
 [data-layout='sill'] .sec__pic::after { background:
-  radial-gradient(ellipse 58% 76% at 0% 100%, rgba(8, 8, 9, .92) 0%, rgba(8, 8, 9, .8) 38%, rgba(8, 8, 9, .42) 66%, rgba(8, 8, 9, 0) 100%),
-  linear-gradient(to top, rgba(10, 10, 11, .82), rgba(10, 10, 11, .46) 28%, rgba(10, 10, 11, 0) 50%); }
+  radial-gradient(ellipse 58% 76% at 0% 100%, rgba(7, 10, 14, .92) 0%, rgba(7, 10, 14, .8) 38%, rgba(7, 10, 14, .42) 66%, rgba(7, 10, 14, 0) 100%),
+  linear-gradient(to top, rgba(9, 12, 17, .82), rgba(9, 12, 17, .46) 28%, rgba(9, 12, 17, 0) 50%); }
 /* the cockpit: the lit garage floor behind the block at the upper right */
 [data-layout='lintel'] .sec__pic::after { background:
-  radial-gradient(ellipse 52% 64% at 84% 16%, rgba(8, 8, 9, .9) 0%, rgba(8, 8, 9, .74) 40%, rgba(8, 8, 9, .32) 70%, rgba(8, 8, 9, 0) 100%),
-  linear-gradient(to bottom, rgba(10, 10, 11, .72), rgba(10, 10, 11, .3) 24%, rgba(10, 10, 11, 0) 40%); }
-[data-layout='lintel'] .sec__copy::before { background: radial-gradient(ellipse 32% 50% at 80% 44%, rgba(10, 10, 11, .78) 34%, rgba(10, 10, 11, .4) 66%, rgba(10, 10, 11, 0)); }
+  radial-gradient(ellipse 52% 64% at 84% 16%, rgba(7, 10, 14, .9) 0%, rgba(7, 10, 14, .74) 40%, rgba(7, 10, 14, .32) 70%, rgba(7, 10, 14, 0) 100%),
+  linear-gradient(to bottom, rgba(9, 12, 17, .72), rgba(9, 12, 17, .3) 24%, rgba(9, 12, 17, 0) 40%); }
+[data-layout='lintel'] .sec__copy::before { background: radial-gradient(ellipse 32% 50% at 80% 44%, rgba(9, 12, 17, .78) 34%, rgba(9, 12, 17, .4) 66%, rgba(9, 12, 17, 0)); }
 /* the thrusters: the left third deeper, further across */
-[data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(10, 10, 11, .94), rgba(10, 10, 11, .62) 30%, rgba(10, 10, 11, 0) 64%); }   /* (three stops: blast.js reads the first three) */
+[data-layout='jet'] .sec__pic::after { background: linear-gradient(to right, rgba(9, 12, 17, .94), rgba(9, 12, 17, .62) 30%, rgba(9, 12, 17, 0) 64%); }   /* (three stops: blast.js reads the first three) */
 /* the pads: the floor's reflections under the block */
 [data-layout='floor'] .sec__pic::after { background:
-  radial-gradient(ellipse 52% 70% at 0% 100%, rgba(8, 8, 9, .82) 0%, rgba(8, 8, 9, .6) 44%, rgba(8, 8, 9, 0) 100%),
-  linear-gradient(to top, rgba(10, 10, 11, .84), rgba(10, 10, 11, .36) 36%, rgba(10, 10, 11, 0) 54%); }
+  radial-gradient(ellipse 52% 70% at 0% 100%, rgba(7, 10, 14, .82) 0%, rgba(7, 10, 14, .6) 44%, rgba(7, 10, 14, 0) 100%),
+  linear-gradient(to top, rgba(9, 12, 17, .84), rgba(9, 12, 17, .36) 36%, rgba(9, 12, 17, 0) 54%); }
+
+/* r18, the hero's conversion row under the line: Pre-order (sodium) and Watch trailer (outline), then the date and the
+   platforms in the utility face (words in hairline boxes, no marks) */
+[data-layout='poster'] .hero__call { grid-column: 1 / span 6; display: grid; gap: calc(var(--s) * 2.5); justify-items: start; }
+.hero__btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-family: var(--f-mono); font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); }
+.hero__k { color: var(--muted); margin-right: .5em; }
+.hero__plats { display: inline-flex; gap: 6px; }
+.plat { display: inline-grid; place-items: center; height: 26px; padding: 0 10px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--hair); font-family: var(--f-mono); font-weight: 500; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); }

@@ -9,13 +9,17 @@ import { arriving, box, pinBox, pinned } from './scroll.js';
 import { EDITIONS } from '../content.js';
 import { LOOK } from '../look.js';
 
-const KEY = 'nc.preorder';
+const KEY = 'nc.preorder', PLAT = 'nc.platform';
 
 export function editionsSection(ctx, el) {
   const { freeze, reduced } = ctx;
   const cols = [...el.querySelectorAll('.ed')];
   const ids = cols.map((c) => c.dataset.ed);
-  const note = el.querySelector('[data-ed-note]');
+  // (r18: the Pre-order buttons, the note and the platform picker are in the store under the line-up)
+  const store = document.getElementById('store');
+  const cards = [...(store?.querySelectorAll('.sc') ?? [])];
+  const note = store?.querySelector('[data-ed-note]');
+  const segs = [...(store?.querySelectorAll('[data-plat]') ?? [])];
   let scene = null, hover = null, focus = null, forced, noteT = null, strikeK = null;
   // (a phone: one edition at a time, by the scroll through the pin; the camera glides to it: css/phone.css)
   const phone = matchMedia('(max-width: 720px)');
@@ -35,19 +39,29 @@ export function editionsSection(ctx, el) {
   addEventListener('scroll', onScroll, { passive: true }); phone.addEventListener?.('change', stepNow); stepNow();
   let kept = null;
   try { kept = localStorage.getItem(KEY); } catch { /* private window */ }
-  const mark = () => cols.forEach((c) => { const b = c.querySelector('[data-ed-go]'), on = c.dataset.ed === kept; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? b.dataset.chosen : b.dataset.call; c.classList.toggle('chosen', on); });
+  const mark = () => cards.forEach((c) => { const b = c.querySelector('[data-ed-go]'), on = c.dataset.ed === kept; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? b.dataset.chosen : b.dataset.call; c.classList.toggle('chosen', on); });
   mark();
-  cols.forEach((c, i) => {
+  const first = note?.textContent ?? '';
+  cards.forEach((c) => {
     c.querySelector('[data-ed-go]').addEventListener('click', () => {
       kept = c.dataset.ed;
       try { localStorage.setItem(KEY, kept); } catch { /* private window: kept for this visit only */ }
       mark();
-      c.append(note);   // (r13h: the note under the button pressed)
       note.textContent = note.dataset.saved; note.classList.add('on');
-      clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 4200);
+      clearTimeout(noteT); noteT = setTimeout(() => { note.classList.remove('on'); note.textContent = first; }, 4200);
     });
-    c.addEventListener('focusin', () => { focus = i; }); c.addEventListener('focusout', () => { focus = null; });
   });
+  cols.forEach((c, i) => { c.addEventListener('focusin', () => { focus = i; }); c.addEventListener('focusout', () => { focus = null; }); });
+  // the platform picker: a radio group (arrows move the choice), kept on this device; every card says which it is for
+  let plat = segs[0]?.dataset.plat;
+  try { const p = localStorage.getItem(PLAT); if (segs.some((s) => s.dataset.plat === p)) plat = p; } catch { /* private window */ }
+  const showPlat = () => { segs.forEach((s) => { const on = s.dataset.plat === plat; s.setAttribute('aria-checked', String(on)); s.tabIndex = on ? 0 : -1; }); store?.querySelectorAll('[data-plat-now]').forEach((n) => { n.textContent = plat; }); };
+  const pick = (p, focusIt) => { plat = p; try { localStorage.setItem(PLAT, p); } catch {} showPlat(); if (focusIt) segs.find((s) => s.dataset.plat === p)?.focus(); };
+  segs.forEach((s, i) => {
+    s.addEventListener('click', () => pick(s.dataset.plat));
+    s.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(segs[(i + d + segs.length) % segs.length].dataset.plat, true); });
+  });
+  showPlat();
   // the column under the pointer (the screen in thirds)
   addEventListener('pointermove', (e) => {
     if (freeze || phone.matches) return;
@@ -100,6 +114,6 @@ export function editionsSection(ctx, el) {
       };
     },
     set(o) { if ('ed' in o) forced = o.ed == null ? undefined : ids.indexOf(o.ed); },
-    state: () => ({ kept, ready: !!scene }),
+    state: () => ({ kept, plat, ready: !!scene }),
   };
 }

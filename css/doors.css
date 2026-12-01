@@ -1,7 +1,7 @@
 /* The modes as two doors (r13c, src/sections/doors.js): the screen split by one slanted seam, each door's word in the
    name's cut at its foot, scaled to its door as the doors open and close, one line under it. A screen and a half long,
    pinned. Without the stage: the two pictures side by side, the words over their feet. */
-.doors { position: relative; z-index: 3; height: 170vh; background: transparent; }
+.doors { position: relative; z-index: 3; height: 110vh;   /* (r18: was 170vh) */ background: transparent; }
 .doors__pin { position: sticky; top: 0; height: 100vh; min-height: 600px; overflow: hidden; }
 /* r17: without the stage the two pictures stand as the stage draws them: two panels set in from the edges, over the words */
 .door__pic { position: absolute; top: calc(var(--bar) + 40px); bottom: 28vh; margin: 0; overflow: hidden; border-radius: 20px; }
@@ -12,10 +12,10 @@
 .door__foot { position: absolute; bottom: clamp(28px, 4.4vh, 60px); opacity: calc(.5 + .5 * var(--open, 1)); }
 .door--a .door__foot { left: var(--m); }
 .door--b .door__foot { right: var(--m); text-align: right; }
-.door__word { margin: 0; font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: 7.4vw; line-height: .84; letter-spacing: -.014em; white-space: nowrap; }
+.door__word { margin: 0; font-family: var(--f-disp); font-style: normal; font-weight: 800; font-stretch: 62.5%; font-size: 10.4vw; line-height: .86; letter-spacing: 0; white-space: nowrap; }
 .door__word > span { display: inline-block; padding: .08em .03em .06em; margin: -.08em -.03em -.06em; transform-origin: 0 100%; }
 .door--b .door__word > span { transform-origin: 100% 100%; }
-.door__line { margin: calc(var(--s) * 2.5) 0 0; font-size: var(--t-m); line-height: 1.45; color: rgba(235, 230, 220, .86); max-width: min(24em, 28vw); }
+.door__line { margin: calc(var(--s) * 2.5) 0 0; font-size: var(--t-m); line-height: 1.45; color: rgba(238, 241, 244, .86); max-width: min(24em, 28vw); }
 .door--b .door__line { margin-left: auto; }
 .door__call { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 20px; margin: calc(var(--s) * 1.5) 0 0; }
-.door__note { font-size: var(--t-xs); color: rgba(235, 230, 220, .62); }
+.door__note { font-size: var(--t-xs); color: rgba(238, 241, 244, .62); }

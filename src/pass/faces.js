@@ -3,5 +3,5 @@
 export function faces() {
   const css = getComputedStyle(document.documentElement);
   const v = (k) => css.getPropertyValue(k).trim();
-  return { name: v('--f-name') || v('--f-display') || "'Arial Black', sans-serif", text: v('--f-text') || 'sans-serif', nameWeight: +v('--w-name') || 800 };
+  return { name: v('--f-name') || v('--f-display') || "'Arial Black', sans-serif", disp: v('--f-disp') || v('--f-name') || "'Arial Narrow', sans-serif", text: v('--f-text') || 'sans-serif', nameWeight: +v('--w-name') || 800 };
 }

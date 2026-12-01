@@ -21,10 +21,15 @@ import { ver } from '../media.js';
 
 const FPS = manifest.fps;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const LEN = { hero: 0.5, part: 2.25, circuit: 3.25 };         // section lengths in screens (css/journey.css)
+const LEN = { hero: 0.3, part: 0.5, circuit: 1.6 };          // section lengths in screens (css/journey.css; r18: was 0.5, 2.25, 3.25)
+// (r18: the thrusters keep a screen, half of it the landed stretch, where the spool, the dimming and the heat on the words
+// run (src/light/blast.js times them in screens, not shares of the stretch))
+const LEN_ID = { thrusters: 1.0 }, MOVE_ID = { thrusters: 0.5 };
 const MOVE = { part: 0.62, circuit: 0.74 };                   // share of the section the camera moves in
 const SEAM = 0.1;                                             // share of a clip's move given to a lens seam (into a narrower take only; r13a: 0.06, linear, before)
 const HANDK = 0.06;                                           // share of J1's move the camera holds on the hero's still while the lamp hands over (r13a)
+const HAND_SCR = 0.1;                                         // (r18) and that hold never shorter than this many screens, nor a seam
+const SEAM_SCR = 0.1;                                         //       (a fade over less scroll steps between frames)
 const HOLD = 0.08;                                            // screens at each end of a move where the camera holds (r12a1: 0.06 crossed in a few frames of a wheel)
 const SINK = 28;                                              // px the words sink by as they leave
 const MIX0 = 12, MIX1 = 24;                                    // px a frame pair may move and still be mixed whole / at all (r17 merge, Clip.mixOf)
@@ -238,9 +243,10 @@ export async function mount(ctx) {
     // the clips share the move in proportion to their frames (the same scroll for every frame)
     // (r13a: a clip that eases into its landing is given that much more scroll, so its frames start at the same rate)
     const total = own.reduce((s, c) => s + c.n * easeLen(c), 0); let at = 0;
-    const parts = own.map((c) => { const a = at; at += (c.n * easeLen(c)) / total; return { clip: c, a: a * (MOVE[kind] ?? 0), b: at * (MOVE[kind] ?? 0) }; });
+    const mv = MOVE_ID[el.id] ?? MOVE[kind] ?? 0;
+    const parts = own.map((c) => { const a = at; at += (c.n * easeLen(c)) / total; return { clip: c, a: a * mv, b: at * mv }; });
     const content = JOURNEY.find((j) => j.id === el.id);
-    return { el, id: el.id, kind, len: LEN[kind], parts, move: MOVE[kind] ?? 0, landing: own.length ? own[own.length - 1].last : ver('stills/hero.webp'), lens: own[own.length - 1]?.lens ?? (kind === 'hero' ? 28 : null), content, top: 0, h: 1 };
+    return { el, id: el.id, kind, len: LEN_ID[el.id] ?? LEN[kind], parts, move: mv, landing: own.length ? own[own.length - 1].last : ver('stills/hero.webp'), lens: own[own.length - 1]?.lens ?? (kind === 'hero' ? 28 : null), content, top: 0, h: 1 };
   });
   secs.forEach((s, i) => { s.prev = secs[i - 1] ?? null; });
   // a lens seam: where a clip's lens differs from the landing it leaves (or forced for a test)
@@ -527,7 +533,9 @@ export async function mount(ctx) {
     // (both at zero speed; r12f's went at full speed from the first step and stopped dead)
     // (r13a: with J1 at the hero's lens there is no push: the camera holds on the hero's still over HANDK while the lamp's
     // canvas hands over to it, then J1 moves from that same frame)
-    const sk = part.zoom > 1 ? SEAM : part.hand ? HANDK : 0;
+    // (r18: as shares of the take's move, with a floor in screens: the take's move is (b - a) of the section's height)
+    const movePx = Math.max(1, (part.b - part.a) * s.h);
+    const sk = part.zoom > 1 ? Math.min(0.5, Math.max(SEAM, (SEAM_SCR * vh) / movePx)) : part.hand ? Math.min(0.5, Math.max(HANDK, (HAND_SCR * vh) / movePx)) : 0;
     if (sk && k < sk) {
       const e = k / sk;
       const z = part.zoom > 1 ? Math.pow(part.zoom, e * e * (3 - 2 * e)) : 1;

@@ -2,11 +2,11 @@
 // complete before any script runs. The page is the same at every stage; a stage adds style sheets and behaviour
 // (site.config.js). Each section is one picture with one headline and one line; the picture is the part of the racer
 // the section is about (a still at stages 0 and 1; from stage 2 the camera journey lands on it).
-import { GAME, META, NAV, HERO, JOURNEY, DRIVE, PASS, LAP, MODES, FOOTER, LEGAL, PAINT, EDITIONS, NOTES } from './content.js';
+import { GAME, META, NAV, HERO, JOURNEY, DRIVE, PASS, LAP, MODES, FOOTER, LEGAL, PAINT, EDITIONS, NOTES, TRAILER } from './content.js';
 import { PARTS, LABEL, FIG } from './figures.js';
 import CLIPS from './journey/clips.json' with { type: 'json' };
 import PLAN from './data/lap.json' with { type: 'json' };
-import { paint, doors, editions, notes, floorFooter, passLive } from './sections/markup.js';   // (r13c: the sections after the lap)
+import { paint, doors, editions, notes, floorFooter, passLive, trailer } from './sections/markup.js';   // (r13c: the sections after the lap)
 
 // a section's picture at stages 0 and 1 is the frame its journey lands on (the last key still of its last clip), so
 // the words sit where they sit on the landing, and no second copy of the picture ships
@@ -18,7 +18,7 @@ const hd = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const N = GAME.name;
 
 // style sheets by the stage that switches them on
-const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [3, 'notes'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion'], [3, 'ui'], [4, 'phone']];
+const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [3, 'notes'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion'], [3, 'trailer'], [3, 'ui'], [4, 'phone']];
 
 // a figure: the value, its unit and what it measures
 const fig = (k) => `<p class="fig"><span class="fig__v">${esc(PARTS[k][0])}</span><span class="fig__u">${esc(PARTS[k][1])}</span><span class="fig__k">${esc(LABEL[k])}</span></p>`;
@@ -50,7 +50,10 @@ function hero(stage) {
     <div class="sec__copy">
       <div class="hero__behind"><div class="hero__plane"><h1 class="title" id="hero-title" data-name="${esc(HERO.headline)}">${HERO.headline.split(' ').map((w) => `<span class="title__w"><span>${esc(w)}</span></span>`).join(' ')}</h1></div></div>
       <p class="line">${esc(HERO.line)}</p>
-      <a class="go ui-btn ui-btn--primary ui-btn--lg hero__call" href="${HERO.href}">${esc(HERO.call)}</a>
+      <div class="hero__call">
+        <div class="hero__btns"><a class="ui-btn ui-btn--primary ui-btn--lg" href="${HERO.buyHref}">${esc(HERO.buy)}</a><a class="ui-btn ui-btn--lg ui-btn--play" href="${HERO.watchHref}" data-trailer-open>${esc(HERO.watch)}</a></div>
+        <p class="hero__meta"><span class="hero__date"><span class="hero__k">${esc(HERO.dateLabel)}</span> ${esc(GAME.date)}</span><span class="hero__plats"><span class="sr-only">${esc(HERO.platformsLabel)}: </span>${GAME.platforms.map((p) => `<span class="plat">${esc(p)}</span>`).join('<span class="sr-only">, </span>')}</span></p>
+      </div>
     </div>
   </div>
 </section>`;
@@ -118,7 +121,7 @@ function lap() {
     <svg class="lap__plan lap__relief" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
       <defs><filter id="lap-relief" x="-4%" y="-6%" width="108%" height="112%" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="b"/>
-        <feSpecularLighting in="b" surfaceScale="6" specularConstant=".7" specularExponent="18" lighting-color="#e9a86a" result="s"><feDistantLight azimuth="230" elevation="34"/></feSpecularLighting>
+        <feSpecularLighting in="b" surfaceScale="6" specularConstant=".7" specularExponent="18" lighting-color="#a9c4d4" result="s"><feDistantLight azimuth="230" elevation="34"/></feSpecularLighting>
         <feComposite in="s" in2="SourceAlpha" operator="in" result="sp"/>
         <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sp"/></feMerge>
       </filter></defs>
@@ -127,7 +130,7 @@ function lap() {
     <svg class="lap__plan" viewBox="0 0 ${W} ${H}" data-tight="${PLAN.tight.join(' ')}" style="--tight:${PLAN.tight[2]} / ${PLAN.tight[3]}" role="img" aria-label="${esc(LAP.alt)}" focusable="false">
       <path class="lap__map" d="${d(P)}"/>
       <g class="lap__piers">${PLAN.piers.map(([x1, y1, x2, y2, s]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-s="${s}"/>`).join('')}</g>
-      <defs><radialGradient id="lap-tip"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".95"/><stop offset=".22" stop-color="#f0a948" stop-opacity=".55"/><stop offset=".55" stop-color="#e9a23b" stop-opacity=".16"/><stop offset="1" stop-color="#e9a23b" stop-opacity="0"/></radialGradient></defs>
+      <defs><radialGradient id="lap-tip"><stop offset="0" stop-color="#e2fbfd" stop-opacity=".95"/><stop offset=".22" stop-color="#7fdde5" stop-opacity=".55"/><stop offset=".55" stop-color="#59d0da" stop-opacity=".16"/><stop offset="1" stop-color="#59d0da" stop-opacity="0"/></radialGradient></defs>
       <path class="lap__lit" d="${d(P)}"/>
       <circle class="lap__tip" r="46" cx="0" cy="0" fill="url(#lap-tip)"/>
       <path class="lap__glow" d="${d(P)}"/>
@@ -178,7 +181,7 @@ function legal(kind) {
 // the stage's style sheets and the address the server fills in (SITE_URL, see server.js)
 function head(stage, page) {
   // the stage's faces, fetched early: stage 0 its plain pair, from stage 1 the type push (css/type.css)
-  const fonts = (stage >= 1 ? ['ar-italic', 'ar-roman'] : ['display', 'text']).map((f) => `<link rel="preload" href="./fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+  const fonts = (stage >= 1 ? ['ar-italic', 'ar-roman', 'nc-display', 'nc-mono'] : ['display', 'text']).map((f) => `<link rel="preload" href="./fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
   const sheets = page === 'index' ? SHEETS.filter(([s]) => s <= stage).map(([s, f]) => `<link rel="stylesheet" href="./css/${f}.css" data-stage="${s}">`).join('\n')
     : `${stage >= 1 ? '<link rel="stylesheet" href="./css/type.css">\n' : ''}<link rel="stylesheet" href="./css/legal.css">`;
   const url = page === 'index' ? '%SITE_URL%/' : `%SITE_URL%/${page}.html`;
@@ -193,7 +196,7 @@ ${sheets}
 
 // the sections after the journey's landings, each after the one its "after" names in content.js (r13a: the lap after the
 // race start, the modes after the lap; the film's section is out of the page for now)
-const AFTER = [{ id: 'lap', after: LAP.after, html: lap }, { id: 'paint', after: PAINT.after, html: paint }, { id: 'modes', after: MODES.after, html: doors }, { id: 'editions', after: EDITIONS.after, html: editions }, { id: 'notes', after: NOTES.after, html: notes }];   // (r13c: the modes as two doors; modes() and css/modes.css unhooked)
+const AFTER = [{ id: 'lap', after: LAP.after, html: lap }, { id: 'paint', after: PAINT.after, html: paint }, { id: 'modes', after: MODES.after, html: doors }, { id: 'trailer', after: TRAILER.after, html: trailer }, { id: 'editions', after: EDITIONS.after, html: editions }, { id: 'notes', after: NOTES.after, html: notes }];   // (r13c: the modes as two doors; modes() and css/modes.css unhooked)
 const follow = (id) => AFTER.filter((x) => x.after === id).map((x) => x.html() + follow(x.id)).join('');
 
 export function render(html, page, stage) {

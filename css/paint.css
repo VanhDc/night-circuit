@@ -5,18 +5,18 @@
 /* The paint shop (r13c, src/sections/paint.js): the racer live on the turntable behind the words. Three screens long,
    pinned: the scroll takes the camera round the racer. The words at the upper left, the livery's name huge at the frame's
    foot (the floor's edge, under the racer, never on it), the six on a rail at the right */
-.paint { position: relative; z-index: 3; height: 200vh; background: transparent; }   /* (r13h audit #9: about two screens) */
+.paint { position: relative; z-index: 3; height: 110vh;   /* (r18: was 200vh) */ background: transparent; }   /* (r13h audit #9: about two screens) */
 .paint__pin { position: sticky; top: 0; height: 100vh; min-height: 600px; overflow: hidden; }
 /* the words' ground: the floor at the frame's foot and the air at its upper left held a little darker (as the journey's
    pictures are under their words) */
 .paint__pin::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to top, rgba(8, 8, 9, .62), rgba(8, 8, 9, .2) 22%, rgba(8, 8, 9, 0) 34%), radial-gradient(70% 55% at 0% 0%, rgba(8, 8, 9, .5), rgba(8, 8, 9, 0) 70%); }
+  background: linear-gradient(to top, rgba(7, 10, 14, .62), rgba(7, 10, 14, .2) 22%, rgba(7, 10, 14, 0) 34%), radial-gradient(70% 55% at 0% 0%, rgba(7, 10, 14, .5), rgba(7, 10, 14, 0) 70%); }
 .paint__copy { position: absolute; left: var(--m); top: calc(var(--nav) + 16px); width: min(36rem, 38vw); }
-.paint__copy .line { margin-top: calc(var(--s) * 2); color: rgba(235, 230, 220, .8); }
+.paint__copy .line { margin-top: calc(var(--s) * 2); color: rgba(238, 241, 244, .8); }
 
 /* the name: each letter rises out of the floor line at its foot and sinks back into it when the livery changes */
 .paint__name { position: absolute; left: calc(var(--m) - .03em); bottom: clamp(20px, 3.4vh, 48px); margin: 0; display: grid; pointer-events: none;
-  font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: 7.2vw; line-height: .84; letter-spacing: -.014em; white-space: nowrap; }
+  font-family: var(--f-disp); font-style: normal; font-weight: 800; font-stretch: 62.5%; font-size: 11vw; line-height: .86; letter-spacing: 0; white-space: nowrap; }
 .paint__word { grid-area: 1 / 1; display: block; padding: .1em .06em .02em; margin: -.1em -.06em -.02em; clip-path: inset(-.3em -.2em 0 -.2em); }
 .paint__word > span { display: inline-block; padding-inline: .12em; margin-inline: -.12em;   /* (r17 merge: the italic letters lean past their box; the clipped gradient now reaches their overhang, E was cut 5 px) */
   color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(to bottom, #f6f1e8 0%, #e2dbcf 55%, #9d9385 100%); }
@@ -36,9 +36,9 @@
   background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%), var(--c); box-shadow: 0 10px 14px -10px rgba(0, 0, 0, .9); }
 .paint__chip canvas { position: relative; width: 240px; height: 92px; }
 .paint__chip:has(canvas) .paint__swatch { display: none; }
-.paint__label { position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%; font-size: var(--t-xs); white-space: nowrap; color: rgba(235, 230, 220, .85); opacity: 0; transition: opacity .25s linear; pointer-events: none; }
+.paint__label { position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%; font-size: var(--t-xs); white-space: nowrap; color: rgba(238, 241, 244, .85); opacity: 0; transition: opacity .25s linear; pointer-events: none; }
 .paint__chip:hover .paint__label, .paint__chip:focus-visible .paint__label { opacity: 1; }
-.paint__note { position: absolute; right: var(--m); bottom: clamp(28px, 4.6vh, 60px); margin: 0; font-size: var(--t-xs); color: rgba(235, 230, 220, .8); opacity: 0; transition: opacity .4s linear; }
+.paint__note { position: absolute; right: var(--m); bottom: clamp(28px, 4.6vh, 60px); margin: 0; font-size: var(--t-xs); color: rgba(238, 241, 244, .8); opacity: 0; transition: opacity .4s linear; }
 .paint__note.on { opacity: 1; }
 
 /* r17, calmer: the far lamps and the wall recede at the top and the frame's sides, deeper behind the words at the upper
@@ -48,7 +48,7 @@
 .paint__pin { isolation: isolate; }
 .paint__pin::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%); mask: linear-gradient(to bottom, transparent 0, #000 6%, #000 92%, transparent 100%);
   background:
-  radial-gradient(40% 34% at 10% 26%, rgba(8, 8, 9, .66), rgba(8, 8, 9, .36) 52%, rgba(8, 8, 9, 0) 100%),
-  radial-gradient(22% 46% at 100% 52%, rgba(8, 8, 9, .6), rgba(8, 8, 9, 0) 100%),
-  linear-gradient(to bottom, rgba(8, 8, 9, .5), rgba(8, 8, 9, .18) 24%, rgba(8, 8, 9, 0) 36%),
-  linear-gradient(to right, rgba(8, 8, 9, .4), rgba(8, 8, 9, 0) 16%, rgba(8, 8, 9, 0) 84%, rgba(8, 8, 9, .4)); }
+  radial-gradient(40% 34% at 10% 26%, rgba(7, 10, 14, .66), rgba(7, 10, 14, .36) 52%, rgba(7, 10, 14, 0) 100%),
+  radial-gradient(22% 46% at 100% 52%, rgba(7, 10, 14, .6), rgba(7, 10, 14, 0) 100%),
+  linear-gradient(to bottom, rgba(7, 10, 14, .5), rgba(7, 10, 14, .18) 24%, rgba(7, 10, 14, 0) 36%),
+  linear-gradient(to right, rgba(7, 10, 14, .4), rgba(7, 10, 14, 0) 16%, rgba(7, 10, 14, 0) 84%, rgba(7, 10, 14, .4)); }

@@ -158,6 +158,26 @@ void lampLight(vec3 P, vec3 N, vec3 V, vec3 base, vec3 orm, float d, vec3 lp, ve
   vec3 k = NoL * rad * sh * mix(1.0, ao, 0.6);
   kd = diff * k; ks = spec * k;
 }
+// r18 "cold harbour, sodium lamps": the same grade as every other Unreal picture on the page (the GLSL twin of
+// tools/gamesite/harbour_grade.py, its defaults; change both together), after the display curve, so the hero hands over to
+// the graded journey frames with no seam. ?harbour=0 leaves it out (for comparisons).
+uniform float harbour;
+float hss(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+vec3 htn(vec3 t){ return t / dot(t, vec3(0.2126, 0.7152, 0.0722)); }
+vec3 harbourGrade(vec3 a){
+  const vec3 L = vec3(0.2126, 0.7152, 0.0722);
+  float V = max(a.r, max(a.g, a.b)), S = (V - min(a.r, min(a.g, a.b))) / max(V, 1e-6), Y = dot(a, L);
+  float y2 = 0.012 + 0.988 * pow(max(Y, 0.0), 1.22);
+  y2 = y2 > 0.62 ? 0.62 + (y2 - 0.62) * 0.80 : y2;
+  vec3 tint = mix(mix(htn(vec3(0.58, 1.0, 1.34)), htn(vec3(0.68, 1.0, 1.12)), hss(0.0, 0.16, y2)), htn(vec3(0.92, 1.0, 1.04)), hss(0.26, 0.58, y2));
+  vec3 sh = y2 * tint + 0.06 * (a - Y);
+  float sv = hss(0.70, 0.92, V) * (a.r > a.b ? 1.0 : 0.0);
+  vec3 sod = a; sod.g = a.b + (a.g - a.b) * (1.0 - 0.20 * sv);
+  vec3 chroma = (sod - dot(sod, L)) * (1.0 + 0.12 * sv);
+  float ck = (0.12 + 0.88 * hss(0.26, 0.50, S)) * (0.50 + 0.50 * hss(0.40, 0.85, V));
+  vec3 hi = y2 * htn(vec3(1.01, 1.0, 0.97)) + chroma * ck;
+  return clamp(mix(sh, hi, hss(0.30, 0.85, V)), 0.0, 1.0);
+}
 void main(){
   vec2 ti = vec2(uv.x, 1.0 - uv.y);
   // r13b: the hero's slow push through depth: near things drawn smaller by push.x (the racer and the near floor most,
@@ -363,6 +383,7 @@ void main(){
   vec3 col = dark + add;
   if (anchorK > 0.0) col = mix(col, dark + max(toLin(sharpAt(tAnchor, ti)) - dark0, 0.0) * anchorPow, anchorK);
   vec3 c = toSrgb(clamp(col * (1.0 - shade * smoothstep(0.36, 0.0, uv.y)), 0.0, 1.0));
+  if (harbour > 0.5) c = harbourGrade(c);
   // film grain, finest where the image is mid-grey
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c += (hash(gl_FragCoord.xy + seed * 113.0) - 0.5) * grain * (1.0 + 2.2 * bandG) * (0.35 + 0.65 * smoothstep(0.0, 0.4, l) * (1.0 - smoothstep(0.6, 1.0, l)));
@@ -374,6 +395,7 @@ void main(){
 //   const r = createRelight(canvas, { low, freeze, report });
 //   await r.load('landings/N/'); r.use('landings/N/'); r.draw({ u, v, power, lift }, T, dt); r.dispose()
 const LAMP_COL = [1.0, 0.8, 0.58];
+const HARBOUR = new URLSearchParams(location.search).get('harbour') === '0' ? 0 : 1;   // r18: the harbour grade (?harbour=0 off)
 export function createRelight(canvas, { low = false, freeze = false, report = () => {} } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('no WebGL2');
@@ -498,6 +520,7 @@ export function createRelight(canvas, { low = false, freeze = false, report = ()
     for (let i = 0; i < 7; i++) { gl.activeTexture(gl.TEXTURE10 + i); gl.bindTexture(gl.TEXTURE_2D, set.shareTex?.[i] ?? null); }
     gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, set.curve?.t ?? null);
     gl.uniform1f(u('curveOn'), set.curve ? 1 : 0);
+    gl.uniform1f(u('harbour'), HARBOUR);
     if (set.curve) gl.uniform2f(u('curveLog'), set.curve.lo, set.curve.hi);
     const m = set.meta;
     gl.uniform2f(u('texSize'), set.W, set.H);

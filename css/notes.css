@@ -2,7 +2,7 @@
    the two after it, the headline over those two. Each picture opens with a slanted wipe as it comes up the screen and
    settles; a light passes over it as it crosses the screen (and again under the pointer): a lit copy of the picture shows
    only inside the band of light, so its highlights bloom where the light is. Dates in the narrow figures. */
-.notes { position: relative; z-index: 3; background: transparent; height: 220vh; }   /* (r13h audit #3: about 1.5 screens) */
+.notes { position: relative; z-index: 3; background: transparent; height: 105vh; }   /* (r18: 105vh, was 220vh) */
 /* (r13c1: held on screen for half a screen, under the bar, the light passing over the pictures one after another) */
 .notes__pin { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto auto auto;
   align-content: start; column-gap: calc(var(--s) * 4); padding: calc(var(--nav) + 36px) var(--m) 48px; }
@@ -19,13 +19,13 @@
 .note--new .note__date { grid-column: 1; grid-row: 3; }
 .note--small:nth-of-type(2) .note__date { grid-column: 2; grid-row: 3; }
 .note--small:nth-of-type(3) .note__date { grid-column: 3; grid-row: 3; }
-.note__line { margin: calc(var(--s) * 1.5) 0 0; font-size: var(--t-m); line-height: 1.45; color: rgba(235, 230, 220, .86); max-width: 22em; }
+.note__line { margin: calc(var(--s) * 1.5) 0 0; font-size: var(--t-m); line-height: 1.45; color: rgba(238, 241, 244, .86); max-width: 22em; }
 .note--new .note__line { grid-column: 1; grid-row: 4; }
 .note--small:nth-of-type(2) .note__line { grid-column: 2; grid-row: 4; }
 .note--small:nth-of-type(3) .note__line { grid-column: 3; grid-row: 4; }
 .note__d { font-family: var(--f-fig); font-weight: var(--w-fig); font-stretch: var(--x-fig); font-variant-numeric: tabular-nums; letter-spacing: var(--tr-fig); font-size: var(--t-l); line-height: .82; padding-block: .06em .1em; margin-block: -.06em -.1em; }
 .note--new .note__d { font-size: calc(var(--t-l) * 1.6); }
-.note__m { font-size: var(--t-m); color: rgba(235, 230, 220, .8); }
+.note__m { font-size: var(--t-m); color: rgba(238, 241, 244, .8); }
 
 /* the light passing: a band (its soft slanted edges a fixed mask) slides across the picture and shows a lit copy of it
    held still under it (the copy moves the other way), so its highlights bloom where the light is; only transforms move
@@ -65,7 +65,7 @@ html.journey .notes__head { opacity: var(--nh, 1); translate: 0 calc((1 - var(--
 .notes__pin { isolation: isolate; }
 .notes__pin::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, #000 0, #000 92%, transparent 100%); mask: linear-gradient(to bottom, #000 0, #000 92%, transparent 100%);
   background:
-  radial-gradient(48% 40% at 100% 0%, rgba(6, 6, 7, .72), rgba(6, 6, 7, 0) 100%),
-  linear-gradient(to bottom, rgba(6, 6, 7, .8), rgba(6, 6, 7, .5) 16%, rgba(6, 6, 7, .12) 30%, rgba(6, 6, 7, 0) 38%),
-  linear-gradient(to top, rgba(6, 6, 7, .6), rgba(6, 6, 7, 0) 22%),
-  radial-gradient(ellipse 84% 80% at 50% 54%, rgba(6, 6, 7, 0) 58%, rgba(6, 6, 7, .4) 100%); }
+  radial-gradient(48% 40% at 100% 0%, rgba(5, 8, 12, .72), rgba(5, 8, 12, 0) 100%),
+  linear-gradient(to bottom, rgba(5, 8, 12, .8), rgba(5, 8, 12, .5) 16%, rgba(5, 8, 12, .12) 30%, rgba(5, 8, 12, 0) 38%),
+  linear-gradient(to top, rgba(5, 8, 12, .6), rgba(5, 8, 12, 0) 22%),
+  radial-gradient(ellipse 84% 80% at 50% 54%, rgba(5, 8, 12, 0) 58%, rgba(5, 8, 12, .4) 100%); }

@@ -1,192 +1,171 @@
-/* r17, the control set (one for the whole page). Every button, field, stepper, swatch and toggle is drawn from these
+/* r18, the control set (one for the whole page). Every button, field, stepper, swatch and toggle is drawn from these
    tokens and classes; sections never restyle a control, they only pick a variant.
 
-   The shape: a slab that leans with Archivo's italic (the name's cut, about 12 degrees), drawn by the control's ::before
-   so the label stays upright and crisp. Two materials:
-     primary  sodium enamel: a warm top light catch, a darker lower bevel, a slot of shade where the arrow sits
-     glass    smoked glass over the picture: a dense dark fill, a fine edge brighter along the top (the light comes from
-              the roof), the arrow in sodium
+   The accent is a flat signal: the primary is a solid sodium fill with dark words, square corners (2 px), upright
+   uppercase in the utility face. No gradient, no skew, no italic, no glow. The secondary is a cool white outline on a
+   thin dark fill (it reads on any picture). The fill lives on ::before, so a press can sink it while the control's own
+   translate stays free for the scroll and the reveals.
    The arrow lives in ::after as two masked arrows: on hover the one in view leaves to the right and the next comes in
-   from the left (a pass-through, nothing lights or sweeps). Press: the slab and the arrow sink 1 px and the bevel turns
-   to shade (the control itself never moves: its translate belongs to the scroll and the reveals).
-   No backdrop blur: an ancestor below full opacity (a reveal, a dimmed edition) cuts it off, so the glass would differ
-   from one button to the next; the smoked fill is dense enough to read on any picture by itself.
-   Focus: a bone ring round the leaning slab (ink gap, then bone), never the browser's box.
+   from the left (a pass-through, nothing lights or sweeps).
+   Focus: a ring outside the control (ink gap, then bone), never the browser's box.
+   Every rule here starts with `html` so it outranks the older sheets (base.css, type.css) whatever order the build
+   puts them in.
 
-   Classes (see tools/gamesite/DEV_LOG.md, r17-ui):
-     .ui-btn                    glass button with the arrow (the default). `.go` is an alias of it, so older markup
-                                gets the set too
-     .ui-btn--primary           sodium enamel (one per screen: the action the screen exists for)
-     .ui-btn--sm / --lg         40 px (the bar) / 58 px (the hero)
+   Classes (see tools/gamesite/DEV_LOG.md, r17-ui and r18):
+     .ui-btn                    outlined button with the arrow (the default). `.go` is an alias of it
+     .ui-btn--primary           sodium fill (one per screen: the action the screen exists for)
+     .ui-btn--sm / --lg         48 px / 64 px (the default is 56 px)
      .ui-btn--plain             no arrow (close, utility)
      [aria-pressed="true"], .is-done
-                                done state: glass with a check in place of the arrow (Wishlisted, Pre-ordered)
+                                done state: outline with a check in place of the arrow (Wishlisted, Pre-ordered)
      .ui-toggle                 a two-state button (Turn over): a turn glyph that flips when aria-pressed is true
-     .ui-field                  a wrapper round one <input>: a sunken leaning well; sodium edge where the typing goes
+     .ui-field                  a wrapper round one <input>: a flat dark well; a sodium edge where the typing goes
      .ui-combo                  a field and its button in one well (the footer's sign-up)
      .ui-step                   a stepper wrapper: [button][input][button] in one well, each button its own key
-     .ui-swatch                 a radio label (input + .ui-swatch__chip + name): a leaning enamel chip of the paint;
+     .ui-swatch                 a radio label (input + .ui-swatch__chip + name): a flat chip of the paint;
                                 chosen: a bone ring with an ink gap, the name in bone
      .ui-eyebrow                the small word over a section headline (what part of the game this is)
 */
 :root {
-  --ui-lean: -12deg;
-  --ui-h: 52px; --ui-pad: 26px; --ui-slot: 46px; --ui-fs: 15px;
-  --ui-r: 4px;
-  --ui-track: .085em;
+  --ui-h: 56px; --ui-pad: 24px; --ui-slot: 44px; --ui-fs: 16px;
+  --ui-r: 2px;
+  --ui-track: .08em;
   --ui-ease: cubic-bezier(.22, 1, .36, 1);
   --ui-press: cubic-bezier(.3, 0, .2, 1);
-  --ui-t: .38s;
-  --ui-ink: #150d03;
-  --ui-fill-p: #e9a23b; --ui-fill-p-hi: #f3b24f; --ui-fill-p-lo: #d38f2a;
-  --ui-fill-g: rgba(16, 16, 18, .74); --ui-fill-g-hi: rgba(44, 42, 40, .86);
-  --ui-catch-g: rgba(235, 230, 220, .36); --ui-ring-g: rgba(235, 230, 220, .14);
+  --ui-t: .28s;
+  --ui-ink: var(--on-sodium, #0a0a0b);
+  --ui-fill-p: var(--sodium); --ui-fill-p-hi: var(--sodium-hover); --ui-fill-p-lo: #cc7a00;
+  --ui-fill-g: rgba(9, 12, 17, .42); --ui-fill-g-hi: var(--bone);
+  --ui-line-g: rgba(238, 241, 244, .86);
+  --f-ui: var(--f-mono, 'NC Archivo', Arial, sans-serif);
   --ui-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 6h14.2M9 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3C/svg%3E");
   --ui-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.4l4 4L14.5 1.4' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
   --ui-turn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M2 4.2h10.5M9.6 1.2l3 3-3 3M14 7.8H3.5M6.4 4.8l-3 3 3 3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 /* ---- the button ------------------------------------------------------------------------------------------------- */
-:is(.ui-btn, .go) {
-  --ui-fill: var(--ui-fill-g); --ui-catch: var(--ui-catch-g); --ui-ring: var(--ui-ring-g); --ui-mark: var(--sodium);
-  --ui-icon: var(--ui-arrow); --ui-focus: 0 0 0 0 transparent; --ui-y: 0px; --ui-sink: inset 0 0 0 0 transparent;
-  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: flex-start;
-  min-height: var(--ui-h); padding: 1px calc(var(--ui-slot) + 2px) 0 var(--ui-pad);   /* (no margin here: the sections place their calls) */
-  border: 0; border-radius: 0; background: none; color: var(--bone); text-shadow: none;
-  font-family: var(--f-name); font-style: italic; font-weight: 650; font-stretch: 112.5%; font-size: var(--ui-fs); line-height: 1;
+html :is(.ui-btn, .go) {
+  --ui-fill: var(--ui-fill-g); --ui-line: var(--ui-line-g); --ui-mark: var(--bone); --ui-icon: var(--ui-arrow);
+  --ui-focus: 0 0 0 0 transparent; --ui-sink: 1;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: flex-start; gap: 0;
+  min-height: var(--ui-h); padding: 0 calc(var(--ui-slot) + 2px) 0 var(--ui-pad); margin: 0;   /* (the sections place their calls) */
+  border: 0; border-radius: var(--ui-r); background: none; color: var(--bone); text-shadow: none;
+  font-family: var(--f-ui); font-style: normal; font-weight: 600; font-stretch: normal; font-size: var(--ui-fs); line-height: 1;
   letter-spacing: var(--ui-track); text-transform: uppercase; white-space: nowrap; text-decoration: none;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; outline: none;
   transition: color var(--ui-t) var(--ui-ease);
 }
-/* the slab */
-:is(.ui-btn, .go)::before {
+/* the fill and its outline */
+html :is(.ui-btn, .go)::before {
   content: ''; display: block; position: absolute; inset: 0; z-index: -1; opacity: 1; pointer-events: none;
-  border-radius: var(--ui-r); transform: translateY(var(--ui-y)) skewX(var(--ui-lean));
-  background-color: var(--ui-fill);
-  background-image:
-    linear-gradient(180deg, rgba(255, 250, 238, .07), rgba(255, 250, 238, 0) 55%),
-    linear-gradient(90deg, transparent calc(100% - var(--ui-slot)), rgba(255, 250, 238, .035) calc(100% - var(--ui-slot)));
-  box-shadow: var(--ui-sink), inset 0 1px 0 var(--ui-catch), inset 0 0 0 1px var(--ui-ring), inset 0 -1px 0 rgba(0, 0, 0, .45),
-    0 14px 26px -18px rgba(0, 0, 0, .95), var(--ui-focus);
-  transition: background-color var(--ui-t) var(--ui-ease), box-shadow var(--ui-t) var(--ui-ease), transform .2s var(--ui-press);
+  border-radius: var(--ui-r); transform: scale(var(--ui-sink)); background: var(--ui-fill); background-image: none;
+  box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-focus);
+  transition: background-color var(--ui-t) var(--ui-ease), box-shadow var(--ui-t) var(--ui-ease), transform .16s var(--ui-press);
 }
 /* the arrow: two in one mask, the second waiting off to the left */
-:is(.ui-btn, .go)::after {
+html :is(.ui-btn, .go)::after {
   content: ''; display: block; position: absolute; top: 50%; right: calc(var(--ui-slot) / 2 - 8px); width: 16px; height: 12px; margin-top: -6px;
-  background: var(--ui-mark); transform: translateY(var(--ui-y));
+  background: var(--ui-mark);
   -webkit-mask: var(--ui-icon) 0 0 / 16px 12px no-repeat, var(--ui-icon) -26px 0 / 16px 12px no-repeat;
   mask: var(--ui-icon) 0 0 / 16px 12px no-repeat, var(--ui-icon) -26px 0 / 16px 12px no-repeat;
-  transition: -webkit-mask-position .6s var(--ui-ease), mask-position .6s var(--ui-ease), background-color var(--ui-t) var(--ui-ease), transform .2s var(--ui-press);
+  transition: -webkit-mask-position .5s var(--ui-ease), mask-position .5s var(--ui-ease), background-color var(--ui-t) var(--ui-ease);
 }
-:is(.ui-btn, .go):hover { --ui-fill: var(--ui-fill-g-hi); --ui-catch: rgba(235, 230, 220, .72); --ui-ring: rgba(235, 230, 220, .36); }
-:is(.ui-btn, .go):is(:hover, :focus-visible)::after { -webkit-mask-position: 26px 0, 0 0; mask-position: 26px 0, 0 0; }
-:is(.ui-btn, .go):focus-visible { --ui-focus: 0 0 0 2px var(--ink), 0 0 0 4px var(--bone); outline: none; }
-:is(.ui-btn, .go):active { --ui-y: 1px; --ui-catch: rgba(0, 0, 0, .3); --ui-fill: rgba(10, 10, 11, .82); --ui-sink: inset 0 3px 7px rgba(0, 0, 0, .55); transition-duration: .08s; }
-:is(.ui-btn, .go):active::before, :is(.ui-btn, .go):active::after { transition-duration: .08s; }
-:is(.ui-btn, .go)[disabled] { opacity: .45; cursor: progress; }
-:is(.ui-btn, .go)[hidden] { display: none; }
+/* hover: the outline fills with bone, the words turn ink */
+html :is(.ui-btn, .go):hover { --ui-fill: var(--ui-fill-g-hi); --ui-line: var(--bone); --ui-mark: var(--ui-ink); color: var(--ui-ink); }
+html :is(.ui-btn, .go):is(:hover, :focus-visible)::after { -webkit-mask-position: 26px 0, 0 0; mask-position: 26px 0, 0 0; }
+html :is(.ui-btn, .go):focus-visible { --ui-focus: 0 0 0 3px var(--ink), 0 0 0 5px var(--bone); outline: none; }
+html :is(.ui-btn, .go):active { --ui-sink: .975; transition-duration: .06s; }
+html :is(.ui-btn, .go):active::before { transition-duration: .06s; }
+html :is(.ui-btn, .go)[disabled] { opacity: .45; cursor: progress; }
+html :is(.ui-btn, .go)[hidden] { display: none; }
 
-/* primary: sodium enamel */
-.ui-btn--primary {
-  --ui-fill: var(--ui-fill-p); --ui-catch: rgba(255, 243, 216, .78); --ui-ring: rgba(122, 70, 8, .42); --ui-mark: var(--ui-ink);
-  color: var(--ui-ink);
-}
-.ui-btn--primary::before {
-  background-image:
-    linear-gradient(180deg, rgba(255, 246, 226, .3) 0%, rgba(255, 246, 226, .06) 48%, rgba(96, 52, 0, .06) 56%, rgba(96, 52, 0, .2) 100%),
-    linear-gradient(90deg, transparent calc(100% - var(--ui-slot)), rgba(96, 52, 0, .085) calc(100% - var(--ui-slot)));
-  box-shadow: var(--ui-sink), inset 0 1px 0 var(--ui-catch), inset 0 0 0 1px var(--ui-ring), inset 0 -2px 0 rgba(110, 60, 4, .3),
-    0 16px 30px -18px rgba(0, 0, 0, .95), var(--ui-focus);
-}
-.ui-btn--primary:hover { --ui-fill: var(--ui-fill-p-hi); --ui-catch: rgba(255, 248, 230, .95); --ui-ring: rgba(122, 70, 8, .5); }
-.ui-btn--primary:active { --ui-fill: var(--ui-fill-p-lo); --ui-catch: rgba(110, 60, 4, .45); --ui-ring: rgba(110, 60, 4, .55); --ui-sink: inset 0 3px 7px rgba(90, 46, 0, .5); }
+/* primary: the sodium signal */
+html .ui-btn--primary { --ui-fill: var(--ui-fill-p); --ui-line: transparent; --ui-mark: var(--ui-ink); color: var(--ui-ink); }
+html .ui-btn--primary:hover { --ui-fill: var(--ui-fill-p-hi); --ui-line: transparent; --ui-mark: var(--ui-ink); color: var(--ui-ink); }
+html .ui-btn--primary:active { --ui-fill: var(--ui-fill-p-lo); }
+
+/* the play variant (Watch trailer): a play mark where the arrow is, and no pass-through */
+:root { --ui-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M4 0.8v10.4L13 6z' fill='%23000'/%3E%3C/svg%3E"); }
+html .ui-btn--play { --ui-icon: var(--ui-play); }
+html .ui-btn--play:is(:hover, :focus-visible)::after { -webkit-mask-position: 0 0, -26px 0; mask-position: 0 0, -26px 0; }
 
 /* sizes */
-.ui-btn--sm { --ui-h: 40px; --ui-pad: 18px; --ui-slot: 36px; --ui-fs: 13px; }
-.ui-btn--lg { --ui-h: 58px; --ui-pad: 30px; --ui-slot: 52px; --ui-fs: 16px; }
-.ui-btn--plain { padding-right: var(--ui-pad); }
-.ui-btn--plain::after { display: none; }
+html .ui-btn--sm { --ui-h: 48px; --ui-pad: 18px; --ui-slot: 38px; --ui-fs: 15px; }
+html .ui-btn--lg { --ui-h: 64px; --ui-pad: 30px; --ui-slot: 52px; --ui-fs: 18px; }
+html .ui-btn--plain { padding-right: var(--ui-pad); }
+html .ui-btn--plain::after { display: none; }
 
-/* done (Wishlisted, Pre-ordered): glass, a check where the arrow was, no pass-through */
-:is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle) {
-  --ui-fill: var(--ui-fill-g); --ui-catch: rgba(235, 230, 220, .42); --ui-ring: rgba(235, 230, 220, .3); --ui-mark: var(--bone); --ui-icon: var(--ui-check);
-  color: var(--bone);
+/* done (Wishlisted, Pre-ordered): the outline, a check where the arrow was, no pass-through */
+html :is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle) {
+  --ui-fill: var(--ui-fill-g); --ui-line: var(--ui-line-g); --ui-mark: var(--sodium); --ui-icon: var(--ui-check); color: var(--bone);
 }
-:is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle)::before {
-  background-image: linear-gradient(180deg, rgba(255, 250, 238, .07), rgba(255, 250, 238, 0) 55%);
-  box-shadow: inset 0 1px 0 var(--ui-catch), inset 0 0 0 1px var(--ui-ring), inset 0 -1px 0 rgba(0, 0, 0, .45), 0 14px 26px -18px rgba(0, 0, 0, .95), var(--ui-focus);
-}
-:is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle):is(:hover, :focus-visible)::after { -webkit-mask-position: 0 0, -26px 0; mask-position: 0 0, -26px 0; }
+html :is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle):hover { --ui-fill: rgba(238, 241, 244, .12); }
+html :is(.ui-btn, .go):is([aria-pressed='true'], .is-done):not(.ui-toggle):is(:hover, :focus-visible)::after { -webkit-mask-position: 0 0, -26px 0; mask-position: 0 0, -26px 0; }
 
 /* a two-state toggle: the turn glyph flips over when pressed */
-.ui-toggle { --ui-icon: var(--ui-turn); }
-.ui-toggle::after { transition: transform .5s var(--ui-ease), -webkit-mask-position .6s var(--ui-ease), mask-position .6s var(--ui-ease); }
-.ui-toggle:active::after { transform: translateY(1px); }
-.ui-toggle:is(:hover, :focus-visible)::after { -webkit-mask-position: 0 0, -26px 0; mask-position: 0 0, -26px 0; }
-.ui-toggle[aria-pressed='true'] { --ui-ring: rgba(233, 162, 59, .55); --ui-catch: rgba(255, 220, 160, .5); }
-.ui-toggle[aria-pressed='true']::after { transform: scaleX(-1); }
-.ui-toggle[aria-pressed='true']:active::after { transform: translateY(1px) scaleX(-1); }
+html .ui-toggle { --ui-icon: var(--ui-turn); }
+html .ui-toggle::after { transition: transform .5s var(--ui-ease), -webkit-mask-position .5s var(--ui-ease), mask-position .5s var(--ui-ease), background-color var(--ui-t) var(--ui-ease); }
+html .ui-toggle:is(:hover, :focus-visible)::after { -webkit-mask-position: 0 0, -26px 0; mask-position: 0 0, -26px 0; }
+html .ui-toggle[aria-pressed='true'] { --ui-line: var(--sodium); }
+html .ui-toggle[aria-pressed='true']::after { transform: scaleX(-1); }
 
-/* ---- the field: a sunken leaning well round an input ---------------------------------------------------------------- */
+/* ---- the field: a flat dark well round an input ------------------------------------------------------------------ */
 :is(.ui-field, .ui-combo, .ui-step) {
-  --ui-well-edge: rgba(235, 230, 220, .2); --ui-well-catch: rgba(0, 0, 0, .55); --ui-focus: 0 0 0 0 transparent;
+  --ui-well-edge: var(--hair); --ui-focus: 0 0 0 0 transparent;
   position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: var(--ui-h);
 }
 :is(.ui-field, .ui-combo, .ui-step)::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: var(--ui-r); transform: skewX(var(--ui-lean));
-  background: linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, 0) 40%), rgba(8, 8, 9, .78);
-  box-shadow: inset 0 2px 6px var(--ui-well-catch), inset 0 0 0 1px var(--ui-well-edge), 0 1px 0 rgba(235, 230, 220, .1), var(--ui-focus);
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: var(--ui-r);
+  background: rgba(17, 23, 32, .88);
+  box-shadow: inset 0 0 0 1px var(--ui-well-edge), var(--ui-focus);
   transition: box-shadow var(--ui-t) var(--ui-ease);
 }
-:is(.ui-field, .ui-combo, .ui-step):hover { --ui-well-edge: rgba(235, 230, 220, .3); }
-:is(.ui-field, .ui-combo, .ui-step):focus-within { --ui-well-edge: rgba(233, 162, 59, .85); --ui-focus: 0 0 0 3px rgba(233, 162, 59, .16); }
+:is(.ui-field, .ui-combo, .ui-step):hover { --ui-well-edge: #56657a; }
+:is(.ui-field, .ui-combo, .ui-step):focus-within { --ui-well-edge: var(--sodium); --ui-focus: 0 0 0 3px rgba(255, 165, 31, .18); }
 :is(.ui-field, .ui-combo, .ui-step) input {
-  flex: 1 1 auto; min-width: 0; height: var(--ui-h); margin: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; outline: none; box-shadow: none;
+  flex: 1 1 auto; min-width: 0; height: var(--ui-h); margin: 0; padding: 0 20px; border: 0; border-radius: 0; background: none; outline: none; box-shadow: none;
   color: var(--bone); caret-color: var(--sodium);
 }
-/* the face only at zero specificity: a section's own input class (the pass's callsign in the name's cut) keeps its type */
+/* the face only at zero specificity: a section's own input class keeps its type */
 :where(.ui-field, .ui-combo, .ui-step) input { font-family: var(--f-text); font-size: 17px; font-weight: 500; letter-spacing: .01em; }
-:is(.ui-field, .ui-combo, .ui-step) input::placeholder { color: rgba(235, 230, 220, .42); }
+:is(.ui-field, .ui-combo, .ui-step) input::placeholder { color: rgba(238, 241, 244, .42); }
 :is(.ui-field, .ui-combo, .ui-step) input:focus-visible { outline: none; background: none; }
-/* the combo: the button sits inside the well's right end, a little lower so the well rims it */
-.ui-combo { padding-right: 9px; }
-.ui-combo > :is(.ui-btn, .go) { --ui-h: calc(var(--ui-h-in, 42px)); flex: none; }
+/* the combo: the button sits inside the well's right end */
+.ui-combo { padding-right: 4px; }
+html .ui-combo > :is(.ui-btn, .go) { --ui-h: calc(var(--ui-h-in, 48px)); flex: none; }
 
-/* the stepper: one well, each button a key; the value in the narrow figures */
+/* the stepper: one well, each button a key; the value in the figures */
 .ui-step { padding: 0 4px; }
 .ui-step > button {
   position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: calc(var(--ui-h) - 10px); margin: 0; padding: 0; border: 0;
-  background: none; color: var(--bone); font: 400 22px/1 var(--f-text); cursor: pointer; outline: none; transition: transform .15s var(--ui-press);
+  background: none; color: var(--bone); font: 400 22px/1 var(--f-ui); cursor: pointer; outline: none;
 }
-.ui-step > button::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 3px; transform: skewX(var(--ui-lean)); pointer-events: none;
-  background: transparent; transition: background-color .25s var(--ui-ease), box-shadow .25s var(--ui-ease); }
-.ui-step > button:hover::before { background: rgba(235, 230, 220, .08); box-shadow: inset 0 1px 0 rgba(235, 230, 220, .2); }
-.ui-step > button:active { transform: translateY(1px); }
-.ui-step > button:active::before { background: rgba(0, 0, 0, .35); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6); }
+.ui-step > button::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--ui-r); pointer-events: none;
+  background: transparent; transition: background-color .2s var(--ui-ease), transform .12s var(--ui-press); }
+.ui-step > button:hover::before { background: rgba(238, 241, 244, .1); }
+.ui-step > button:active::before { background: rgba(238, 241, 244, .18); transform: scale(.94); }
 .ui-step > button:focus-visible::before { box-shadow: 0 0 0 2px var(--bone); }
 
-/* ---- the swatch: a leaning enamel chip of the paint ----------------------------------------------------------------- */
-.ui-swatch { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 6px 2px; cursor: pointer; color: rgba(235, 230, 220, .7); font-size: var(--t-xs); transition: color .25s var(--ui-ease); }
+/* ---- the swatch: a flat chip of the paint ---------------------------------------------------------------------- */
+.ui-swatch { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 6px 2px; cursor: pointer; color: rgba(238, 241, 244, .7); font-size: var(--t-xs); transition: color .25s var(--ui-ease); }
 .ui-swatch > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.ui-swatch__chip { position: relative; flex: none; width: 34px; height: 22px; border-radius: 3px; transform: skewX(var(--ui-lean));
-  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .06) 46%, rgba(0, 0, 0, .1) 56%, rgba(0, 0, 0, .32)), var(--c, #888);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 6px 10px -6px rgba(0, 0, 0, .9);
-  transition: box-shadow .3s var(--ui-ease), transform .2s var(--ui-press); }
+.ui-swatch__chip { position: relative; flex: none; width: 30px; height: 20px; border-radius: var(--ui-r); background: var(--c, #888);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); transition: box-shadow .25s var(--ui-ease), transform .12s var(--ui-press); }
 .ui-swatch:hover { color: var(--bone); }
-.ui-swatch:hover .ui-swatch__chip { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 6px 10px -6px rgba(0, 0, 0, .9), 0 0 0 2px var(--ink), 0 0 0 3px rgba(235, 230, 220, .35); }
-.ui-swatch:active .ui-swatch__chip { transform: translateY(1px) skewX(var(--ui-lean)); }
+.ui-swatch:hover .ui-swatch__chip { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), 0 0 0 2px var(--ink), 0 0 0 3px rgba(238, 241, 244, .4); }
+.ui-swatch:active .ui-swatch__chip { transform: scale(.94); }
 .ui-swatch:has(input:checked) { color: var(--bone); }
-.ui-swatch:has(input:checked) .ui-swatch__chip { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 6px 10px -6px rgba(0, 0, 0, .9), 0 0 0 2px var(--ink), 0 0 0 3.5px var(--bone); }
+.ui-swatch:has(input:checked) .ui-swatch__chip { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), 0 0 0 2px var(--ink), 0 0 0 3.5px var(--bone); }
 .ui-swatch:has(input:focus-visible) .ui-swatch__chip { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--sodium); }
 
-/* ---- type: the eyebrow over a headline ------------------------------------------------------------------------------ */
-.ui-eyebrow { display: block; margin: 0 0 calc(var(--s) * 2.5); font-family: var(--f-text); font-weight: 600; font-size: 14px; line-height: 1; letter-spacing: .2em; text-transform: uppercase; color: rgba(235, 230, 220, .66); }
+/* ---- type: the eyebrow over a headline (the utility face, small caps tracked) --------------------------------------- */
+.ui-eyebrow { display: block; margin: 0 0 calc(var(--s) * 2.5); font-family: var(--f-ui); font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 
-/* narrow screens: a long call wraps inside its slab instead of running off the screen */
+/* narrow screens: a long call wraps inside its fill instead of running off the screen */
 @media (max-width: 720px) {
-  :is(.ui-btn, .go) { white-space: normal; text-align: left; line-height: 1.3; padding-top: 12px; padding-bottom: 11px; max-width: 100%; }
-  .ui-btn--lg { --ui-h: 52px; --ui-pad: 24px; --ui-slot: 46px; --ui-fs: 15px; }
+  html :is(.ui-btn, .go) { white-space: normal; text-align: left; line-height: 1.3; padding-top: 12px; padding-bottom: 11px; max-width: 100%; }
+  html .ui-btn--lg { --ui-h: 56px; --ui-pad: 24px; --ui-slot: 46px; --ui-fs: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.ui-btn, .go)::after { transition: none; }
+  html :is(.ui-btn, .go)::after { transition: none; }
 }

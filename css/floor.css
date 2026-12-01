@@ -7,9 +7,9 @@
 .floor.live .foot__lit { visibility: hidden; }
 .foot__sign { display: flex; align-items: baseline; gap: 4px 20px; flex-wrap: wrap; justify-content: center; margin: 0; }
 .foot__sign input { width: 17em; min-width: 0; padding: 6px 0; border: 0; background: none; outline: none; font-size: var(--t-m); color: var(--bone); caret-color: var(--sodium); }
-.foot__sign input::placeholder { color: rgba(235, 230, 220, .45); }
+.foot__sign input::placeholder { color: rgba(238, 241, 244, .45); }
 .foot__sign input:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
-.foot__signnote { flex-basis: 100%; margin: 0; text-align: center; font-size: var(--t-xs); color: rgba(235, 230, 220, .62); }
+.foot__signnote { flex-basis: 100%; margin: 0; text-align: center; font-size: var(--t-xs); color: rgba(238, 241, 244, .62); }
 /* r17: the field and Sign up in one well (css/ui.css .ui-combo) */
 .foot__combo { width: 100%; }
 /* (r17 merge: the sign-up takes up to 30rem and gives way when the row is short of room: at 768 the 30rem well, the kind
@@ -23,14 +23,41 @@
 .foot.floor { isolation: isolate; }
 .foot.floor::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%); mask: linear-gradient(to bottom, transparent 0, #000 6%);
   background:
-  linear-gradient(to bottom, rgba(6, 6, 7, .84) 0%, rgba(6, 6, 7, .68) 24%, rgba(6, 6, 7, .34) 46%, rgba(6, 6, 7, 0) 60%),
-  linear-gradient(to top, rgba(6, 6, 7, .8), rgba(6, 6, 7, .4) 9%, rgba(6, 6, 7, 0) 18%),
-  radial-gradient(ellipse 80% 90% at 50% 62%, rgba(6, 6, 7, 0) 56%, rgba(6, 6, 7, .5) 100%); }
+  linear-gradient(to bottom, rgba(5, 8, 12, .84) 0%, rgba(5, 8, 12, .68) 24%, rgba(5, 8, 12, .34) 46%, rgba(5, 8, 12, 0) 60%),
+  linear-gradient(to top, rgba(5, 8, 12, .8), rgba(5, 8, 12, .4) 9%, rgba(5, 8, 12, 0) 18%),
+  radial-gradient(ellipse 80% 90% at 50% 62%, rgba(5, 8, 12, 0) 56%, rgba(5, 8, 12, .5) 100%); }
 /* r17 (less empty space above the footer title): on a landscape screen the closing frame tilts further
    down (src/sections/pass-scene.js CAM.pitch1) and the name stands mid-screen: the dark above it is a shorter band */
 @media (min-aspect-ratio: 4 / 5) {
   .foot.floor::before { background:
-    linear-gradient(to bottom, rgba(6, 6, 7, .84) 0%, rgba(6, 6, 7, .6) 16%, rgba(6, 6, 7, .2) 30%, rgba(6, 6, 7, 0) 40%),
-    linear-gradient(to top, rgba(6, 6, 7, .8), rgba(6, 6, 7, .4) 9%, rgba(6, 6, 7, 0) 18%),
-    radial-gradient(ellipse 80% 90% at 50% 62%, rgba(6, 6, 7, 0) 56%, rgba(6, 6, 7, .5) 100%); }
+    linear-gradient(to bottom, rgba(5, 8, 12, .84) 0%, rgba(5, 8, 12, .6) 16%, rgba(5, 8, 12, .2) 30%, rgba(5, 8, 12, 0) 40%),
+    linear-gradient(to top, rgba(5, 8, 12, .8), rgba(5, 8, 12, .4) 9%, rgba(5, 8, 12, 0) 18%),
+    radial-gradient(ellipse 80% 90% at 50% 62%, rgba(5, 8, 12, 0) 56%, rgba(5, 8, 12, .5) 100%); }
 }
+
+/* r18, the utility band under the row: the rating box, the platforms, what this is, the language and the copyright, in the
+   utility face on a hairline, the foot of the page */
+.foot__band { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin-top: calc(var(--s) * 3); padding-top: calc(var(--s) * 2.5); border-top: 1px solid var(--hair);
+  font-family: var(--f-mono); font-weight: 500; font-size: 12px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.foot__band p { margin: 0; display: inline-flex; align-items: center; gap: 10px; }
+.fb__rp { display: inline-grid; place-items: center; width: 34px; height: 40px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--bone); color: var(--bone);
+  font-family: var(--f-disp); font-weight: 800; font-stretch: 62.5%; font-size: 20px; letter-spacing: 0; }
+.fb__k { color: #5d6877; margin-right: 2px; }
+.fb__copy { margin-left: auto !important; }
+.floor .foot__row { margin-top: 24vh; }
+@media (max-width: 720px) { .foot__band { justify-content: center; gap: 14px 22px; } .fb__copy { margin-left: 0 !important; } }
+/* (the sign-up's note in the reading face, clear of the band) */
+.foot .foot__signnote { font-family: var(--f-text); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.foot__band { margin-top: calc(var(--s) * 5); }
+/* (a phone: the footer's frame is the screen at its end, the name standing on the floor at its middle, so the row and the
+   band share the floor under it: the band in two short lines, the platforms' and the language's labels left out) */
+@media (max-width: 720px) {
+  .foot__band { gap: 8px 16px; margin-top: calc(var(--s) * 1.5); padding-top: calc(var(--s) * 1.5); font-size: 10.5px; letter-spacing: .1em; }
+  .foot__band .fb__k { display: none; }
+  .fb__rp { width: 24px; height: 28px; font-size: 15px; }
+  .foot__band .plat { height: 22px; padding: 0 7px; font-size: 10.5px; }
+  .floor .foot__row { row-gap: 4px; }
+  .foot__sign { margin-bottom: 4px !important; }
+  .foot__links a { padding-block: 8px; }
+}
+@media (max-width: 720px) { .foot .foot__signnote { margin-bottom: 6px; } }

@@ -62,7 +62,7 @@ export async function mount(ctx) {
   // without WebGL2 (or with gl=0) the stills stay and there is no lamp
   const GLOK = Q.get('gl') !== '0' && (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })();
   html.classList.toggle('nogl', !GLOK);
-  if (GLOK && VARIANT.enter === 'wave') ctx.setLanding?.('hero', 'landings/W/dark.webp');   // the hero opens black
+  if (GLOK && VARIANT.enter === 'wave') ctx.setLanding?.('hero', 'stills/hero-dark.webp');   // the hero opens black (r18: the dark plate with the harbour grade, as the relight draws it)
   const stack = ctx.stack;
   if (!stack) throw new Error('light: the journey (stage 2) is needed');
 
@@ -96,9 +96,11 @@ export async function mount(ctx) {
   document.body.prepend(groundEl);
   let ground = null, groundOn = false;
   const GROUND = {
-    base: { ink: [0.035, 0.035, 0.04], warm: [0.16, 0.085, 0.03], cold: [0.03, 0.05, 0.08], haze: 0.9, pools: 0.55, streak: 0.3, shaft: 0.1, grain: 0.045, route: 0, cast: 0 },
-    // the harbour lap: the harbour's cold light, the drawn ribbon's sodium in the haze and on the wet ground
-    lap: { ink: [0.025, 0.03, 0.04], warm: [0.1, 0.055, 0.022], cold: [0.035, 0.075, 0.12], haze: 1, pools: 0.5, streak: 0.3, shaft: 0.09, grain: 0.045, route: 0.5, cast: 0.25 },
+    // (r18, cold harbour: a blue-black ink, the cold field up and the sodium haze down to a low glow near the floor;
+    // was ink 0.035 0.035 0.04, warm 0.16 0.085 0.03, cold 0.03 0.05 0.08)
+    base: { ink: [0.03, 0.04, 0.058], warm: [0.07, 0.04, 0.016], cold: [0.04, 0.07, 0.11], routeCol: [0.35, 0.82, 0.86], haze: 0.9, pools: 0.55, streak: 0.3, shaft: 0.1, grain: 0.045, route: 0, cast: 0 },
+    // the harbour lap: the harbour's cold light; the drawn line in the harbour signal in the haze and on the wet ground
+    lap: { ink: [0.026, 0.036, 0.052], warm: [0.05, 0.03, 0.012], cold: [0.04, 0.085, 0.14], routeCol: [0.35, 0.82, 0.86], haze: 1, pools: 0.5, streak: 0.3, shaft: 0.09, grain: 0.045, route: 0.5, cast: 0.25 },
   };
   const mixP = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, Array.isArray(a[n]) ? a[n].map((x, i) => x + (b[n][i] - x) * k) : a[n] + (b[n] - a[n]) * k]));
   const lapEl = document.getElementById('lap');

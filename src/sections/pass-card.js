@@ -104,7 +104,7 @@ export function typeKit(g) {
   const sp = (em, px) => { if ('letterSpacing' in g) g.letterSpacing = `${(em * px).toFixed(2)}px`; };
   // text whose capitals are capMm tall at (x, base) mm, optionally fitted into maxMm; align 'left' | 'right' | 'center'
   return (str, { x, base, capMm, k, style = 'normal', weight = 500, stretch = 'normal', fam = 'text', track = 0, align = 'left', maxMm = 0 }) => {
-    const family = fam === 'name' ? F.name : F.text;
+    const family = fam === 'name' ? F.name : fam === 'disp' ? F.disp : F.text;
     let px = (capMm * k) / cap(style, weight, stretch, family);
     set(style, weight, stretch, px, family); sp(track, px);
     if (maxMm) { const w = g.measureText(str).width; if (w > maxMm * k) { px *= (maxMm * k) / w; set(style, weight, stretch, px, family); sp(track, px); } }

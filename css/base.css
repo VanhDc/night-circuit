@@ -2,7 +2,7 @@
    headline and one line. No motion, no light. Plain, but finished: two typefaces, ink and bone, the words on the dark
    side of each picture. */
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ink); color: var(--bone); overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-color: #2a2a2d var(--ink); }
+html { background: var(--ink); color: var(--bone); overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-color: #2b3542 var(--ink); }
 body { margin: 0; font-family: var(--f-text); font-size: 18px; line-height: 1.5; background: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img, canvas, video { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -20,14 +20,14 @@ button, input { font: inherit; color: inherit; }
 /* r12d: the sections in the middle (the one in view in bone), Wishlist at the right (sodium; bone once on the list) and
    its note under the bar for a few seconds */
 .nav__links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; }
-.nav__links a { font-size: 16px; color: rgba(235, 230, 220, .62); padding: 8px 0; transition: color .3s linear; }
+.nav__links a { font-size: 16px; color: rgba(238, 241, 244, .62); padding: 8px 0; transition: color .3s linear; }
 .nav__links a:hover, .nav__links a[aria-current='true'] { color: var(--bone); }
 .nav__wish { font: inherit; font-size: 16px; color: var(--sodium); background: none; border: 0; padding: 8px 0; cursor: pointer; white-space: nowrap; }
 .nav__wish[aria-pressed='true'] { color: var(--bone); }
 .nav__wish[hidden] { display: none; }
 .nav__end { display: flex; align-items: center; gap: 24px; }
 /* (the note in the bar beside the button where there is room; under the bar on narrower screens) */
-.nav__note { margin: 0; font-size: 16px; color: rgba(235, 230, 220, .8); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s linear; }
+.nav__note { margin: 0; font-size: 16px; color: rgba(238, 241, 244, .8); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s linear; }
 .nav__note.on { opacity: 1; }
 @media (max-width: 1100px) { .nav__note { position: absolute; top: 100%; right: var(--m); margin-top: 8px; padding: 8px 14px; color: var(--bone); background: var(--ink); border-radius: 6px; } }
 @media (max-width: 900px) { .nav__links { display: none; } }
@@ -39,7 +39,7 @@ button, input { font: inherit; color: inherit; }
 .sec__pic { position: absolute; inset: 0; margin: 0; }
 .sec__still { width: 100%; height: 100%; object-fit: cover; }
 /* the words' ground: the lower part of the picture held darker */
-.sec__pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 11, .78), rgba(10, 10, 11, .35) 34%, rgba(10, 10, 11, 0) 60%); }
+.sec__pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(9, 12, 17, .78), rgba(9, 12, 17, .35) 34%, rgba(9, 12, 17, 0) 60%); }
 .sec__copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--nav) var(--m) 64px; }
 .sec__copy > * { max-width: 40rem; }
 
@@ -64,9 +64,9 @@ button, input { font: inherit; color: inherit; }
 .pass__view { position: relative; order: 2; container-type: inline-size; background: var(--ink); }   /* the ground the card's screen blend lands on (the container is its own stacking context) */
 .pass__card { width: 100%; height: auto; mix-blend-mode: screen; }   /* the card's black ground is the page's ink */
 /* the card's lines are page text (the name comes from content.js), set where the card is engraved; the picture is blank */
-.pass__name, .pass__kind, .pass__call { position: absolute; line-height: 1; white-space: nowrap; color: rgba(222, 216, 204, .9); mix-blend-mode: screen; }
+.pass__name, .pass__kind, .pass__call { position: absolute; line-height: 1; white-space: nowrap; color: rgba(226, 231, 236, .9); mix-blend-mode: screen; }
 .pass__name { left: 12.8%; top: 17.2%; font-family: var(--f-display); font-weight: 800; font-stretch: 150%; font-size: 3.2cqw; letter-spacing: .02em; }
-.pass__kind { right: 12.8%; top: 18.2%; font-family: var(--f-text); font-weight: 500; font-size: 2.1cqw; color: rgba(222, 216, 204, .7); }
+.pass__kind { right: 12.8%; top: 18.2%; font-family: var(--f-text); font-weight: 500; font-size: 2.1cqw; color: rgba(226, 231, 236, .7); }
 .pass__call { left: 12.6%; top: 63.5%; font-family: var(--f-display); font-weight: 820; font-stretch: 150%; font-size: 7.4cqw; letter-spacing: .01em; }
 
 /* ---- footer: the name across the page, a short row ---------------------------------------------------------------- */

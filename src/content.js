@@ -3,7 +3,10 @@
 
 // Headlines: the one word a headline leans on is marked *so* (set in the name's cut, src/markup.js).
 // ---- the name ----------------------------------------------------------------------------------------------------------
-export const GAME = { name: 'Night Circuit', kind: 'A game concept', called: 'a racing game' };
+export const GAME = { name: 'Night Circuit', kind: 'A game concept', called: 'a racing game',
+  // r18: the date and the platforms the page states (the hero's row, the trailer's end card, the editions, the footer).
+  // Platforms are words only, as the game's own builds run today: Windows PCs and Macs.
+  date: '12 March 2027', platforms: ['PC', 'Mac'] };
 
 // ---- sign-up: switched off. Nothing on the site collects anything. ----------------------------------------------------
 export const SIGNUP = { enabled: false };
@@ -20,6 +23,7 @@ export const NAV = {
   links: [
     { id: 'racer', label: 'Racer', href: '#nose' },
     { id: 'circuit', label: 'Circuit', href: '#circuit' },
+    { id: 'trailer', label: 'Trailer', href: '#trailer' },
     { id: 'editions', label: 'Editions', href: '#editions' },
     { id: 'pass', label: 'Pass', href: '#pass' },
   ],
@@ -69,7 +73,10 @@ export const MODES = {
 export const HERO = {
   headline: GAME.name,
   line: 'A racing game on a wet harbour circuit, after dark.',
-  call: 'Drive the circuit', href: '#circuit',   // (r13a: to the race start, where the drive opens; the film is out of the page)
+  // r18, the conversion row: Pre-order (to the editions) and Watch trailer (to the trailer, which then plays), the date
+  // and the platforms under them. (r13a to r17: one call, Drive the circuit; the drive keeps its call at the race start.)
+  buy: 'Pre-order', buyHref: '#editions', watch: 'Watch trailer', watchHref: '#trailer',
+  dateLabel: 'Out', platformsLabel: 'Platforms',
   alt: 'The racer on the turntable of its hangar at night, the floor wet, one work lamp on it.',
 };
 
@@ -150,6 +157,9 @@ export const FOOTER = {
   links: [{ label: 'Privacy', href: 'privacy.html' }, { label: 'Terms', href: 'terms.html' }, { label: 'Top', href: '#hero' }],
   // r13c: the sign-up at the floor's edge keeps the address on this device only (src/sections/floor.js); nothing is sent.
   // Wiring a real list is a change to that file and this block.
+  // r18, the utility band under the footer's row: the rating box (words only: the game has no rating yet), the
+  // platforms as words, what this is where a studio's mark would stand, the copyright and the language. No social links.
+  band: { rating: 'RP', ratingLine: 'Rating pending', platforms: 'Platforms', copyright: (n) => `© 2026 ${n}`, language: 'Language', languageNow: 'English' },
   sign: { field: 'Email', placeholder: 'Your email', call: 'Sign up', note: 'Kept on this device. Nothing is sent.', saved: 'Saved on this device. Nothing is sent.', bad: 'That address looks incomplete.' },
 };
 
@@ -206,7 +216,7 @@ export const PAINT = {
 // but are placeholders until the game has them. Pre-ordering here only keeps the choice on this device: nothing is sent,
 // there is no payment. livery: the racer on the plinth (a livery id of drive/game/looks.js).
 export const EDITIONS = {
-  after: 'modes',
+  after: 'trailer',   // (r18: after the trailer; before, after the modes)
   kicker: 'Editions and pre-order',
   headline: 'Coming *12 March* 2027',
   currency: '$',
@@ -219,6 +229,24 @@ export const EDITIONS = {
     { id: 'hangar', name: 'Hangar', price: '44.99', livery: 'graphite', lines: ['Everything in Night Owl', 'The hangar as your garage', 'The art book, digital'] },
   ],
   alt: 'Three racers on three plinths in the dark hangar, each under its own light from the roof: bone, black and graphite.',
+  // r18, the store under the line-up: a cover per edition (public/editions/<id>.webp, tools/gamesite/edition-covers.mjs),
+  // a platform picker (GAME.platforms; kept on this device), each edition's price and Pre-order, and what each includes
+  store: {
+    kicker: 'Pre-order', headline: 'Choose your *edition*', platform: 'Platform', for: 'For', included: 'What is included',
+    yes: 'Included', no: 'Not included',
+    note: 'Pre-ordering here keeps your choice on this device. Nothing is sent and nothing is charged.',
+    cover: (name) => `The ${name} edition's cover: a close-up of the racer in the hangar under the edition's name.`,
+  },
+  compare: [
+    { line: 'The game', in: ['standard', 'owl', 'hangar'] },
+    { line: 'The harbour circuit', in: ['standard', 'owl', 'hangar'] },
+    { line: 'Six liveries', in: ['standard', 'owl', 'hangar'] },
+    { line: 'The soundtrack', in: ['owl', 'hangar'] },
+    { line: 'The Night Owl pass, engraved', in: ['owl', 'hangar'] },
+    { line: 'Two night liveries', in: ['owl', 'hangar'] },
+    { line: 'The hangar as your garage', in: ['hangar'] },
+    { line: 'The art book, digital', in: ['hangar'] },
+  ],
 };
 
 // ---- garage notes (r13c, src/sections/notes.js): three dated entries, the newest first and twice as wide. SAMPLE CONTENT,
@@ -232,5 +260,31 @@ export const NOTES = {
     { id: 'intake', date: ['28', 'Nov 2026'], src: 'notes/intake-fan.webp', line: 'Deep in each intake: the fan and its spinner.', alt: 'Close up, the fan and its spinner deep inside an intake, the duct lit amber.' },
     { id: 'vent', date: ['14', 'Nov 2026'], src: 'notes/vent-louvres.webp', line: 'The cooling vent’s louvres, over the pod’s shoulder.', alt: 'Close up, the louvred cooling vent over a pod’s shoulder under raking light.' },
     { id: 'lines', date: ['30', 'Oct 2026'], src: 'notes/thruster-lines.webp', line: 'Braided lines and clamps run into the thruster’s mount.', alt: 'Close up, braided lines held by clamps running into a thruster’s mount ring.' },
+  ],
+};
+
+// ---- the trailer (r18, src/sections/trailer.js): a cut of the game's own footage, full width, behind a play control.
+// Today the cut is an edit list over the journey's takes the page already ships (no new bytes): each shot is a take
+// (public/clips/<clip>.<codec>.mp4) from `in` to `out` seconds at `rate`, or a title card held `dur` seconds; cuts are
+// hard, cards dip to black. To swap in an encoded trailer (for example a cut of the game's own capture), put the file
+// under public/trailer/ and set `src` (and `poster`, a still under public/trailer/); the edit list is then ignored.
+// The takes carry no sound, so neither does this cut.
+export const TRAILER = {
+  after: 'modes',
+  kicker: 'Trailer',
+  headline: 'After dark on the *harbour*',
+  play: 'Play the trailer', pause: 'Pause the trailer', again: 'Watch again', buy: 'Pre-order',
+  src: null, poster: null,
+  posterShot: { clip: 'J5b', at: 13.6 },
+  cut: [
+    { clip: 'J1', in: 0, out: 3.9, rate: 0.8 },
+    { card: ['One seat', 'Two pods, no wheels'], dur: 1.8 },
+    { clip: 'J2', in: 0.6, out: 3.9, rate: 1 },
+    { clip: 'J3', in: 0.4, out: 4.9, rate: 1 },
+    { clip: 'J4', in: 0.8, out: 4.9, rate: 1.25 },
+    { card: ['The harbour circuit', 'circuitLength'], dur: 1.8 },
+    { clip: 'J5a', in: 0, out: 5.9, rate: 1.5 },
+    { clip: 'J5b', in: 0, out: 13.9, rate: 2 },   // (r18 grade: J5b holds 420 frames on the 30 fps timebase, 14 s for the 7 s move)
+    { end: true, dur: 3.6 },
   ],
 };

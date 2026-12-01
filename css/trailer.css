@@ -1,0 +1,60 @@
+/* The trailer (r18, src/sections/trailer.js): one full-width frame, a screen tall. At rest the poster frame with the
+   eyebrow, the headline and the cut's length at the lower left on a soft dark pool, the play control in the middle;
+   playing, the words and the pool leave and the control steps back until the pointer comes. Title cards and the end
+   card are on black; the progress is a hairline along the frame's foot. */
+.tr { position: relative; z-index: 3; height: 100vh; min-height: 600px; background: var(--ink); }
+.tr__frame { position: absolute; inset: 0; overflow: hidden; background: #05070a; cursor: pointer; isolation: isolate; }
+.tr__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.tr__v.on { opacity: 1; }
+.tr__frame::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .6s var(--e-out);
+  background: radial-gradient(ellipse 60% 70% at 0% 100%, rgba(9, 12, 17, .9) 0%, rgba(9, 12, 17, .66) 40%, rgba(9, 12, 17, 0) 100%),
+    linear-gradient(to bottom, rgba(9, 12, 17, .7), rgba(9, 12, 17, 0) 22%); }
+.tr__frame.started::after { opacity: 0; }
+.tr__over { position: absolute; left: var(--m); bottom: calc(var(--s) * 9); z-index: 4; pointer-events: none; max-width: min(46rem, 60vw); transition: opacity .5s var(--e-out); }
+.tr__frame.started + .tr__over { opacity: 0; pointer-events: none; }
+.tr__title { font-size: clamp(56px, 7.2vw, 148px); }
+.tr__len { margin: calc(var(--s) * 2.5) 0 0; font-family: var(--f-mono); font-weight: 500; font-size: 13px; letter-spacing: .14em; color: var(--muted); }
+
+/* the play control: a flat sodium square; playing, it steps back and comes again under the pointer */
+.tr__play { position: absolute; left: 50%; top: 50%; z-index: 3; width: 96px; height: 96px; margin: -48px 0 0 -48px; padding: 0; border: 0; border-radius: 2px;
+  background: var(--sodium); color: var(--on-sodium); cursor: pointer; transition: opacity .4s var(--e-out), background-color .25s var(--e-out), transform .14s var(--e-out); }
+.tr__play:hover { background: var(--sodium-hover); }
+.tr__play:active { transform: scale(.97); }
+.tr__play:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--bone); }
+.tr__icon { display: block; width: 28px; height: 28px; margin: auto; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8 4v20l16-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8 4v20l16-10z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.tr__play[data-state='pause'] .tr__icon { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 4h5v20H7zM16 4h5v20h-5z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 4h5v20H7zM16 4h5v20h-5z'/%3E%3C/svg%3E"); }
+.tr__play[data-state='again'] .tr__icon { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 5a9 9 0 1 1-8.5 6h3.2A6 6 0 1 0 14 8v4L8 6.5 14 1z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 5a9 9 0 1 1-8.5 6h3.2A6 6 0 1 0 14 8v4L8 6.5 14 1z'/%3E%3C/svg%3E"); }
+.tr__frame.started .tr__play { left: var(--m); top: auto; bottom: calc(var(--s) * 4); width: 56px; height: 56px; margin: 0; }
+.tr__frame.started .tr__icon { width: 20px; height: 20px; }
+.tr__frame.playing .tr__play { opacity: 0; }
+.tr__frame.playing:hover .tr__play, .tr__frame.playing .tr__play:focus-visible { opacity: 1; }
+
+/* title cards and the end card, on black */
+.tr__card, .tr__end { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: calc(var(--s) * 2.5); text-align: center;
+  background: #05070a; opacity: 0; pointer-events: none; transition: opacity .35s linear; }
+.tr__card.on, .tr__end.on { opacity: 1; }
+.tr__end.on { pointer-events: auto; }
+.tr__buy { margin-top: calc(var(--s) * 2); }
+.tr__card p, .tr__end p { margin: 0; }
+.tr__card-a { font-family: var(--f-mono); font-weight: 500; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.tr__card-b { font-family: var(--f-disp); font-weight: 800; font-stretch: 62.5%; font-size: clamp(64px, 8.4vw, 168px); line-height: .9; text-transform: uppercase; color: var(--bone); padding-block: .1em .05em; }
+.tr__mark { font-family: var(--f-name); font-style: italic; font-weight: var(--w-name); font-stretch: var(--x-name); font-size: clamp(48px, 7vw, 140px); line-height: .9; letter-spacing: -.014em; text-transform: uppercase; color: var(--bone); padding: .1em .1em; white-space: nowrap; }
+.tr__when { font-family: var(--f-disp); font-weight: 800; font-stretch: 62.5%; font-size: clamp(28px, 2.6vw, 52px); line-height: 1; text-transform: uppercase; color: var(--bone); }
+.tr__on { display: flex; gap: 6px; }
+
+/* the progress, a hairline along the foot */
+.tr__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; background: rgba(238, 241, 244, .16); opacity: 0; transition: opacity .4s; }
+.tr__frame.started .tr__bar { opacity: 1; }
+.tr__fill { position: absolute; inset: 0; background: var(--bone); transform: scaleX(0); transform-origin: 0 50%; }
+
+@media (max-width: 720px) {
+  .tr { height: auto; min-height: 0; }
+  .tr__frame { position: relative; aspect-ratio: 16 / 9; }
+  .tr { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: var(--nav) 0 calc(var(--s) * 4); }
+  .tr__over { position: static; padding: 0 var(--m) calc(var(--s) * 3); max-width: none; }
+  .tr__frame.started + .tr__over { opacity: 1; }
+  .tr__frame::after { display: none; }
+  .tr__play { width: 72px; height: 72px; margin: -36px 0 0 -36px; }
+}

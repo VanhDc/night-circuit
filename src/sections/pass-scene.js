@@ -357,7 +357,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
       t('NIGHT CIRCUIT', { x: L, base: 9.2, capMm: 2.3, k, fam: 'name', style: 'italic', weight: 800, stretch: 'expanded', track: 0.06 });
       t('PIT PASS', { x: R, base: 9.2, capMm: 1.6, k, weight: 700, track: 0.12, align: 'right' });
       t(liveryOf(livery).label.toUpperCase(), { x: L, base: 39.4, capMm: 1.7, k, weight: 600, track: 0.14 });
-      t(callsign || ' ', { x: L, base: CARD.h - 6.2, capMm: 5.6, k, fam: 'name', style: 'italic', weight: 800, stretch: 'expanded', track: 0.01, maxMm: R - L });
+      t(callsign || ' ', { x: L, base: CARD.h - 6.2, capMm: 7.4, k, fam: 'disp', weight: 800, stretch: 'extra-condensed', track: 0.01, maxMm: R - L });   // (r18: the display face, upright)
     }));
     // (r17) the number: hot-stamped holographic foil, its own height field (raised)
     keep(() => engN.engrave((g, k) => { kit(g)(number, { x: R + 0.6, base: 39.4, capMm: 25, k, weight: 700, stretch: 'extra-condensed', track: -0.01, align: 'right' }); }));

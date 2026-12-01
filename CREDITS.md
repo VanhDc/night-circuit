@@ -11,12 +11,15 @@ plain painted and bare steel, plastics and cable). The garage close-ups (not on 
 their authors: Barrel_01 (Jorge Camacho), barrel_03 (Serhii Khromov), cleaner_tin_01 (Tom Phillips), combination_wrench (BKS), lubricant_spray (James Ray Cock), measuring_tape_01 (Kuutti Siitonen), metal_jerrycan (Sean Buckley), metal_tool_chest (John Hutcheson, Yann Kervran), oil_tin (Niklas), plastic_crate_02 (Fabi_G), portable_welding_cart (Georgii Gorbunov), propane_tank (Slinc), small_lpg_tank (Ulan Cabanilla), small_oil_can_01 (Raven van de Werken).
 
 ## Type (SIL Open Font License 1.1)
-- **Archivo**, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo): the page's one
-  family: the name, headlines and their leaning word in its italic (`ar-italic.woff2`, width 100 to 125, weight 500 to
-  800), reading and the figures in its roman (`ar-roman.woff2`, width 62 to 100, weight 400 to 700); at the first stage
-  only, `text.woff2`.
-- **Anybody**, Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody): the drive's
-  interface (`b-anybody-name.woff2`, pinned at width 150 and weight 820) and, at the first stage only, `display.woff2`.
+- **Archivo**, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo): the name (the
+  wordmark) in its italic (`ar-italic.woff2`, width 100 to 125, weight 500 to 800), reading in its roman (`ar-roman.woff2`,
+  width 62 to 100, weight 400 to 700); until r18 also the headlines and figures; at the first stage only, `text.woff2`.
+- **Anybody**, Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody): the page's
+  display face from r18, headlines and figures in its extra-condensed upright caps (`nc-display.woff2`, width 50 to 100,
+  weight 600 to 900); the drive's interface (`b-anybody-name.woff2`, pinned at width 150 and weight 820) and, at the first
+  stage only, `display.woff2`.
+- **Martian Mono**, Copyright 2021 The Martian Mono Project Authors (https://github.com/evilmartians/mono): the page's
+  utility face from r18, the bar, labels, units and every control (`nc-mono.woff2`, weight 400 to 700).
 - **Epilogue**, Copyright 2020 The Epilogue Project Authors (https://github.com/Etcetera-Type-Co/Epilogue): the drive's
   interface (`b-epilogue.woff2`, weight 350 to 500).
 
@@ -25,7 +28,9 @@ Self-hosted as WOFF2 in `public/fonts/`, all Modified Versions under the OFL. `b
 plus the arrows U+2190 to U+2193, Anybody instanced at width 150 and weight 820, Epilogue limited to weight 350 to 500,
 hinting removed. `ar-italic.woff2` and `ar-roman.woff2` were made the same way from `ofl/archivo` (Archivo-Italic[wdth,wght]
 and Archivo[wdth,wght]), their axes limited as above (tools/gamesite/build-fonts.py in the source repository). `display.woff2` (Anybody 1.113) and `text.woff2` (Archivo 2.001) are variable Latin subsets of the
-families' releases. None of the three declares a Reserved Font Name, so the names stay. The full licence texts are
+families' releases. `nc-display.woff2` is `display.woff2` with its axes limited (width 50 to 100, weight 600 to 900);
+`nc-mono.woff2` is a Latin subset of Martian Mono with its weight limited to 400 to 700 (both with fontTools'
+instancer). None of the four declares a Reserved Font Name, so the names stay. The full licence texts are
 beside them (`public/fonts/OFL-*.txt`).
 
 ## Code

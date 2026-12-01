@@ -29,7 +29,7 @@ html.light .hero .sec__copy > * { transition: none !important; }
 html.enter-banks .stack__bank { background-image: url('../landings/W/lit.webp'); }
 /* the footer's name: dimmer until its light comes up where it is as it comes into view (r13f: no strip crossing it),
    then lit whole; the light is a masked copy of the name, never a box that cuts letters */
-html.foot-lamp .foot__name { position: relative; color: rgba(235, 230, 220, .5); }
+html.foot-lamp .foot__name { position: relative; color: rgba(238, 241, 244, .5); }
 .foot__lit { position: absolute; inset: 0; padding: inherit; color: #fff4e2; pointer-events: none; white-space: nowrap;
   text-shadow: 0 0 24px rgba(255, 196, 120, .35);
   -webkit-mask-image: linear-gradient(rgba(0, 0, 0, var(--fa, 0)), rgba(0, 0, 0, var(--fa, 0)));

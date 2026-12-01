@@ -32,6 +32,10 @@ function gotoAt(at) {
   const [id, k] = at.split(':');
   const el = document.getElementById(id); if (!el) return;
   const m = ctx.mods.find((x) => x.yAt);
+  // (r18: a section taller than the screen may name the part its landing shows, data-land: that part's top a margin
+  // under the bar, whatever the progress asked; the store lands on its covers)
+  const land = el.dataset.land && el.querySelector(el.dataset.land);
+  if (land) { const bar = document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 0; scrollTo(0, Math.max(0, Math.round(land.getBoundingClientRect().top + scrollY - bar - 32))); return; }
   const y = m?.yAt(id, +(k ?? 0)) ?? el.getBoundingClientRect().top + scrollY + (+(k ?? 0)) * Math.max(0, el.offsetHeight - innerHeight);
   scrollTo(0, Math.max(0, y));
 }
@@ -56,6 +60,7 @@ async function boot() {
   if (STAGE >= 3) ctx.mods.push(await import('./light/blast.js').then((m) => m.mount(ctx)));   // the thrusters' blast (r09t)
   if (STAGE >= 2) ctx.mods.push(await import('./lap.js').then((m) => m.mount(ctx)));           // the harbour circuit's lap (r12e)
   if (STAGE >= 3) ctx.mods.push(await import('./sections/index.js').then((m) => m.mount(ctx)));   // the sections after the lap on one stage (r13c)
+  if (STAGE >= 3) ctx.mods.push(await import('./sections/trailer.js').then((m) => m.trailerSection(ctx)));   // the trailer (r18)
   // (r13h: the pass is made on the sections' stage, src/sections/pass.js; src/pass/ is no longer mounted)
   if (STAGE >= 6) ctx.mods.push(await import('./drive.js').then((m) => m.mount(ctx)));
   for (const m of ctx.mods) if (m.backend) tpl.backend = m.backend;

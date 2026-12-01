@@ -34,21 +34,24 @@ export async function mount(ctx) {
   // circuit's lap after it), the pass
   const racer = new Set(['hero', 'nose', 'cockpit', 'thrusters', 'pads']);
   const lap = document.getElementById('lap'), modes = document.getElementById('modes'), pass = document.getElementById('pass');
-  const paint = document.getElementById('paint'), eds = document.getElementById('editions'), notes = document.getElementById('notes'), foot = document.getElementById('footer');
-  let cur = '', inkOn = false;
+  const store = document.getElementById('store'), trailer = document.getElementById('trailer'), paint = document.getElementById('paint'), eds = document.getElementById('editions'), notes = document.getElementById('notes'), foot = document.getElementById('footer');
+  let cur = '', inkOn = false, paperOn = false;
   // (r13c: the sections' places read on resize only: reading them every frame forced a layout a frame, 4 ms)
   const boxes = new Map();
-  const place = () => { for (const el of [lap, modes, pass, paint, eds, notes, foot]) if (el) { const r = el.getBoundingClientRect(); boxes.set(el, [r.top + scrollY, r.bottom + scrollY]); } };
+  const place = () => { for (const el of [lap, modes, pass, paint, eds, notes, foot, trailer, store]) if (el) { const r = el.getBoundingClientRect(); boxes.set(el, [r.top + scrollY, r.bottom + scrollY]); } };
   new ResizeObserver(place).observe(document.body);
   function frame() {
     const v = ctx.view, mid = (ctx.scroll?.y ?? scrollY) + innerHeight * 0.5;   // (the journey's smoothed position: reading scrollY here forced a layout)
     if (!boxes.size) place();
     const inside = (el) => { const b = el && boxes.get(el); return !!b && b[0] <= mid && b[1] > mid; };
     // (r13h: the paint shop and the garage notes are the racer's; the two modes and the lap the circuit's; the editions their own)
-    const id = inside(foot) ? '' : inside(pass) ? 'pass' : inside(eds) ? 'editions' : inside(notes) || inside(paint) ? 'racer' : inside(modes) || inside(lap) ? 'circuit' : v?.section === 'circuit' ? 'circuit' : v && racer.has(v.section) && v.section !== 'hero' ? 'racer' : '';
+    const id = inside(foot) ? '' : inside(pass) ? 'pass' : inside(eds) || inside(store) ? 'editions' : inside(trailer) ? 'trailer' : inside(notes) || inside(paint) ? 'racer' : inside(modes) || inside(lap) ? 'circuit' : v?.section === 'circuit' ? 'circuit' : v && racer.has(v.section) && v.section !== 'hero' ? 'racer' : '';
     // from the harbour circuit on, the bar's deeper shade
     const ink = !!boxes.get(lap) && mid > boxes.get(lap)[0];
     if (ink !== inkOn) { inkOn = ink; document.documentElement.classList.toggle('nav-ink', ink); }
+    // (r18: over the store's light panel the bar keeps its own ink and drops the shade under it)
+    const sb = boxes.get(store), top = (ctx.scroll?.y ?? scrollY) + 40, paper = !!sb && sb[0] <= top && sb[1] > top;
+    if (paper !== paperOn) { paperOn = paper; document.documentElement.classList.toggle('nav-paper', paper); }
     if (id === cur) return;
     cur = id;
     for (const a of links) { if (a.dataset.nav === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }

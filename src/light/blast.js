@@ -508,6 +508,18 @@ export async function mount(ctx) {
   const wordsOf = (k) => ss(WORDS.in[0], WORDS.in[1], k) * (1 - ss(WORDS.out[0], WORDS.out[1], k));
   let dims = false;   // the dimming can run here (the landing's set has loaded once)
   const kOf = (v) => clamp((v.p - (ctx.moveOf?.('thrusters') ?? 0.62)) / (1 - (ctx.moveOf?.('thrusters') ?? 0.62)));
+  // r18: the stretch's schedule in screens (a fade over less scroll than about a tenth of a screen steps between frames),
+  // the ins from the stretch's start, the outs before its end; the full blast holds between them. Same order and the same
+  // smooth ramps as the shares below (r13h), which they replace once the stretch is measured.
+  const SCR = { lit: [0, 0.09], up: [0.05, 0.17], darkIn: [0, 0.12], wordsIn: [0.1, 0.2], wordsOut: [0.28, 0.18], darkOut: [0.17, 0.06], down: [0.2, 0.02] };
+  let stretchK = null;
+  const measureStretch = () => {
+    const mv = ctx.moveOf?.('thrusters') ?? 0.62, ls = ((1 - mv) * sec.offsetHeight) / innerHeight;   // the stretch, in screens
+    const a = ([x, y]) => [x / ls, y / ls], e = ([x, y]) => [1 - x / ls, 1 - y / ls];
+    stretchK = ls > 0.3 ? { lit: a(SCR.lit), up: a(SCR.up), darkIn: a(SCR.darkIn), wordsIn: a(SCR.wordsIn), wordsOut: e(SCR.wordsOut), darkOut: e(SCR.darkOut), down: e(SCR.down) } : null;
+    if (stretchK) { SPOOL.lit = stretchK.lit; SPOOL.up = stretchK.up; SPOOL.down = stretchK.down; DARKS.in = stretchK.darkIn; DARKS.out = stretchK.darkOut; WORDS.in = stretchK.wordsIn; WORDS.out = stretchK.wordsOut; }
+  };
+  addEventListener('resize', () => { stretchK = null; });
   const envelope = (k) => ss(SPOOL.lit[0], SPOOL.lit[1], k) * (1 - ss(SPOOL.down[0], SPOOL.down[1], k));
   function target(v) {
     const k = kOf(v);
@@ -593,12 +605,14 @@ export async function mount(ctx) {
   words.forEach((el) => { el._dom = parseRGBA(getComputedStyle(el).color); });
 
   function frame(dt) {
+    if (!stretchK) measureStretch();
     const v = ctx.view;
     const on = !!v && v.section === 'thrusters' && v.landed && !v.past && !(ctx.drive?.alive || ctx.drive?.starting);
     // the set loads a section ahead
-    const near = !!v && !v.past && (v.section === 'thrusters' || (v.section === 'cockpit' && v.p > 0.55) || (v.section === 'pads' && v.p < 0.35));
-    // (the program starts compiling earlier, from the cockpit's first third, so it has linked by the time it is near)
-    const soon = near || (!!v && !v.past && v.section === 'cockpit' && v.p > 0.2);
+    // (r18: the landings are half a screen now, so these start a landing earlier than before: the set loads from the
+    // cockpit's start and the program compiles from the nose's landing, away from the cockpit's words arriving)
+    const near = !!v && !v.past && (v.section === 'thrusters' || v.section === 'cockpit' || (v.section === 'pads' && v.p < 0.35));
+    const soon = near || (!!v && !v.past && v.section === 'nose' && v.p > 0.62);
     if (soon && !gl && !dropped) { try { make(); } catch (e) { gl = null; report(`blast: ${e.message || e}`); } }
     if (gl && !glReady) { try { linked(); } catch (e) { report(`blast: ${e.message || e}`); release(); dropped = true; } }
     if (near && gl && glReady) load();

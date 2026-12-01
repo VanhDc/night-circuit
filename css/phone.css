@@ -90,7 +90,7 @@ html.band-low [data-layout='poster'] .sec__copy { align-content: start; padding-
    and call across the screen at its foot, over a dark of their own; the closed door's words gone */
 @media (max-width: 720px) {
   .door__foot { left: var(--m) !important; right: var(--m) !important; text-align: left !important; transition: opacity .35s linear, visibility 0s linear 0s; }
-  .door__foot::before { content: ''; position: absolute; inset: -40% -30% -20%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(8, 8, 9, .82), rgba(8, 8, 9, .5) 60%, rgba(8, 8, 9, 0)); }
+  .door__foot::before { content: ''; position: absolute; inset: -40% -30% -20%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(7, 10, 14, .82), rgba(7, 10, 14, .5) 60%, rgba(7, 10, 14, 0)); }
   .door--b .door__word > span { transform-origin: 0 100%; }
   .door__line, .door--b .door__line { max-width: 24em; margin-left: 0; }
   .door__call { justify-content: flex-start; }

@@ -1,15 +1,24 @@
-/* Tokens. Ink and bone; light is the only colour event, and sodium marks one thing per screen at most.
-   Colours have one job each: ink the ground, bone the words, steel the quiet words, sodium the one action. */
+/* Tokens. Colours have one job each: ink the ground, bone the words, steel the quiet words, sodium the one action. */
 @font-face { font-family: 'Display'; src: url('/fonts/display.woff2') format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 @font-face { font-family: 'Text'; src: url('/fonts/text.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --ink: #0a0a0b;
-  --graphite: #151517;
-  --steel: #8b8d91;
-  --bone: #ebe6dc;
-  --bone-70: rgba(235, 230, 220, .74);
-  --sodium: #e9a23b;
+  /* r18, cold harbour with sodium lamps: a blue-black ground and wet steel, cool white words; sodium only as a flat
+     signal (the one action on a screen), the harbour signal only for the lap's line and live data */
+  --ink: #090c11;
+  --graphite: #111720;
+  --steel: #8a95a3;
+  --wet: #2b3542;
+  --hair: #3a4654;
+  --bone: #eef1f4;
+  --bone-70: rgba(238, 241, 244, .74);
+  --muted: #8a95a3;
+  --sodium: #ffa51f;
+  --sodium-hover: #e58a00;
+  --on-sodium: #0a0a0b;
+  --signal: #59d0da;
+  --paper: #ece6da;
+  --paper-ink: #141414;
 
   /* two type roles: titles and reading */
   --f-display: 'Display', 'Arial Black', system-ui, sans-serif;

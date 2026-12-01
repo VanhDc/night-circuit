@@ -10,6 +10,6 @@
 html.nogl .pass__flat { display: block; }
 html.nogl .pass__card, html.nogl .pass__name, html.nogl .pass__kind, html.nogl .pass__call { visibility: hidden; }
 .pass__form { display: flex; align-items: baseline; gap: calc(var(--s, 8px) * 3); margin-top: calc(var(--s, 8px) * 5); }
-.pass__form input { width: 12ch; min-width: 0; padding: 4px 0; border: 0; border-bottom: 0; background: none; outline: none; font-family: var(--f-name, var(--f-display)); font-style: italic; font-weight: var(--w-name, 760); font-stretch: var(--x-name, 130%); font-size: 28px; letter-spacing: .02em; text-transform: uppercase; color: var(--bone); caret-color: var(--sodium); }
-.pass__form input::placeholder { color: rgba(235, 230, 220, .35); }
+.pass__form input { width: 12ch; min-width: 0; padding: 4px 0; border: 0; border-bottom: 0; background: none; outline: none; font-family: var(--f-disp, var(--f-display)); font-style: normal; font-weight: var(--w-name, 760); font-stretch: var(--x-name, 130%); font-size: 28px; letter-spacing: .02em; text-transform: uppercase; color: var(--bone); caret-color: var(--sodium); }
+.pass__form input::placeholder { color: rgba(238, 241, 244, .35); }
 .pass__form input:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
