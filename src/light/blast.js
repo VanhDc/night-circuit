@@ -392,8 +392,9 @@ export async function mount(ctx) {
   const PAD = 40;                     // css px of room round each block for the glow and the shimmer
   let atlas = null, blocks = [], typeKey = '', sizeKey = '';
   const STRETCH = { '50%': 'ultra-condensed', '62.5%': 'extra-condensed', '75%': 'condensed', '87.5%': 'semi-condensed', '100%': 'normal', '112.5%': 'semi-expanded', '125%': 'expanded', '150%': 'extra-expanded', '200%': 'ultra-expanded' };
+  let fitted = 0;   // (words the last atlas had to fit to the page's width: state().blast.fitted)
   function rasterType(dpr) {
-    const list = [];
+    const list = []; fitted = 0;
     for (const el of words) {
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
       if (!r.width || !r.height) { list.push(null); continue; }
@@ -406,7 +407,7 @@ export async function mount(ctx) {
           const rr = rg.getClientRects()[0]; if (!rr) continue;
           // (r13b: each run in its own element's font: a headline's leaning word is set in the name's cut)
           const rcs = n.parentElement && n.parentElement !== el ? getComputedStyle(n.parentElement) : cs;
-          runs.push({ text: cs.textTransform === 'uppercase' ? m[0].toUpperCase() : m[0], x: rr.left - r.left, y: rr.top - r.top, h: rr.height, cs: rcs });
+          runs.push({ text: cs.textTransform === 'uppercase' ? m[0].toUpperCase() : m[0], x: rr.left - r.left, y: rr.top - r.top, w: rr.width, h: rr.height, cs: rcs });
         }
       }
       list.push({ el, cs, r, runs, w: Math.ceil((r.width + 2 * PAD) * dpr), h: Math.ceil((r.height + 2 * PAD) * dpr) });
@@ -423,7 +424,9 @@ export async function mount(ctx) {
       const { cs } = b, size = parseFloat(cs.fontSize) * dpr;
       // the block is drawn at a whole device pixel (texel to pixel, crisp): its own fraction goes into the words' places
       const fx = b.r.left * dpr - Math.floor(b.r.left * dpr);
-      const font = (c) => { g.font = `${c.fontStyle === 'italic' ? 'italic ' : ''}${c.fontWeight} ${parseFloat(c.fontSize) * dpr}px ${c.fontFamily}`; try { g.fontStretch = STRETCH[c.fontStretch] ?? 'normal'; } catch {} };
+      // (r18-fix: the width in the shorthand too: a canvas without fontStretch drew r18's extra-condensed display face at
+      // full width into the condensed boxes, the words over each other)
+      const font = (c) => { const st = STRETCH[c.fontStretch] ?? 'normal'; g.font = `${c.fontStyle === 'italic' ? 'italic ' : ''}${st !== 'normal' ? st + ' ' : ''}${c.fontWeight} ${parseFloat(c.fontSize) * dpr}px ${c.fontFamily}`; try { g.fontStretch = st; } catch {} };
       font(cs);
       try { g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : `${parseFloat(cs.letterSpacing) * dpr}px`; } catch {}
       g.fontKerning = 'normal'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -434,7 +437,11 @@ export async function mount(ctx) {
         const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
         const top = y0 + (PAD + w.y) * dpr + (w.h * dpr - (asc + desc)) / 2;
         // (x at the page's own sub-pixel place: rounding it moved each word by up to half a pixel)
-        g.fillText(w.text, (PAD + w.x) * dpr + fx, Math.round(top + asc));
+        // (r18-fix: each word fitted to the width the page set it at, where the canvas draws it more than 1.5 % off: a
+        // browser that sets the face another way can never draw the words into each other)
+        const want = w.w * dpr, k = m.width > 0 && want > 0 ? want / m.width : 1;
+        if (Math.abs(k - 1) > 0.015) { g.save(); g.translate((PAD + w.x) * dpr + fx, 0); g.scale(k, 1); g.fillText(w.text, 0, Math.round(top + asc)); g.restore(); fitted++; }
+        else g.fillText(w.text, (PAD + w.x) * dpr + fx, Math.round(top + asc));
       }
       const blk = { el: b.el, y: y0, w: b.w, h: b.h, cw: b.r.width, ch: b.r.height };
       y0 += b.h;
@@ -665,6 +672,6 @@ export async function mount(ctx) {
       lastKey = '';
       frame(0);
     },
-    state: () => ({ blast: { ...state, level: +level.toFixed(4), dark: +darkNow.toFixed(4), shown: active ? +canvasOn.toFixed(3) : 0, on: active, gltype: sec.classList.contains('gltype') } }),
+    state: () => ({ blast: { ...state, level: +level.toFixed(4), dark: +darkNow.toFixed(4), shown: active ? +canvasOn.toFixed(3) : 0, on: active, gltype: sec.classList.contains('gltype'), fitted } }),
   };
 }

@@ -221,6 +221,9 @@ export async function mount(ctx) {
   // so up to k1 it plays at the rate of the clip before it (J5a: the join is the same speed).
   const LAND_EASE = { J5b: [0.5, 0.9] };
   const easeLen = (c) => { const e = LAND_EASE[c.id]; return e ? 1 / (e[0] + (1 - e[0]) * (1 - e[1] / 2)) : 1; };
+  // (r18-fix: a take rendered at more frames a second of camera time than the page's timebase (clips.json camFps: J5b's 420
+  // frames are its 7 s move at 60) shares the move by its camera time, not its frames: the join with J5a keeps one speed)
+  const camN = (c) => c.n * (FPS / (c.camFps || FPS));
   const easeK = (c, k) => {
     const e = LAND_EASE[c.id]; if (!e) return k;
     const [k1, r] = e, A = easeLen(c);
@@ -242,9 +245,9 @@ export async function mount(ctx) {
     const own = clips.filter((c) => c.section === el.id);
     // the clips share the move in proportion to their frames (the same scroll for every frame)
     // (r13a: a clip that eases into its landing is given that much more scroll, so its frames start at the same rate)
-    const total = own.reduce((s, c) => s + c.n * easeLen(c), 0); let at = 0;
+    const total = own.reduce((s, c) => s + camN(c) * easeLen(c), 0); let at = 0;
     const mv = MOVE_ID[el.id] ?? MOVE[kind] ?? 0;
-    const parts = own.map((c) => { const a = at; at += (c.n * easeLen(c)) / total; return { clip: c, a: a * mv, b: at * mv }; });
+    const parts = own.map((c) => { const a = at; at += (camN(c) * easeLen(c)) / total; return { clip: c, a: a * mv, b: at * mv }; });
     const content = JOURNEY.find((j) => j.id === el.id);
     return { el, id: el.id, kind, len: LEN_ID[el.id] ?? LEN[kind], parts, move: mv, landing: own.length ? own[own.length - 1].last : ver('stills/hero.webp'), lens: own[own.length - 1]?.lens ?? (kind === 'hero' ? 28 : null), content, top: 0, h: 1 };
   });

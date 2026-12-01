@@ -830,6 +830,7 @@
    "id": "J5b",
    "section": "circuit",
    "frames": 420,
+   "camFps": 60,
    "keys": [
     0,
     210,
