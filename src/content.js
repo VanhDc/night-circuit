@@ -274,7 +274,8 @@ export const TRAILER = {
   kicker: 'Trailer',
   headline: 'After dark on the *harbour*',
   play: 'Play the trailer', pause: 'Pause the trailer', again: 'Watch again', buy: 'Pre-order',
-  src: null, poster: null,
+  soundOn: 'Sound on', soundOff: 'Sound off',   // (r18-fix: the encoded trailer's sound control)
+  src: null, poster: null,   // (r18-fix: { av1, h264 } under public/trailer/, chosen as the takes are; tools/gamesite/trailer-cut.sh)
   posterShot: { clip: 'J5b', at: 13.6 },
   cut: [
     { clip: 'J1', in: 0, out: 3.9, rate: 0.8 },

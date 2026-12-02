@@ -44,6 +44,16 @@
 .tr__when { font-family: var(--f-disp); font-weight: 800; font-stretch: 62.5%; font-size: clamp(28px, 2.6vw, 52px); line-height: 1; text-transform: uppercase; color: var(--bone); }
 .tr__on { display: flex; gap: 6px; }
 
+/* (r18-fix) the encoded trailer's sound: a plain utility word at the lower right, with the play control's behaviour */
+.tr__sound { position: absolute; right: var(--m); bottom: calc(var(--s) * 4); z-index: 3; height: 56px; padding: 0 18px; border: 1px solid rgba(238, 241, 244, .5); border-radius: 2px;
+  background: rgba(9, 12, 17, .5); color: var(--bone); font-family: var(--f-mono); font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .4s var(--e-out), background-color .25s var(--e-out); }
+.tr__frame.started .tr__sound:not([hidden]) { opacity: 1; pointer-events: auto; }
+.tr__frame.playing .tr__sound { opacity: 0; }
+.tr__frame.playing:hover .tr__sound, .tr__frame.playing .tr__sound:focus-visible, .tr__frame.playing .tr__sound[data-on='0'] { opacity: 1; }
+.tr__sound:hover { background: rgba(238, 241, 244, .14); }
+.tr__sound:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--bone); }
+
 /* the progress, a hairline along the foot */
 .tr__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; background: rgba(238, 241, 244, .16); opacity: 0; transition: opacity .4s; }
 .tr__frame.started .tr__bar { opacity: 1; }

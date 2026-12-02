@@ -30,6 +30,7 @@ const SEAM = 0.1;                                             // share of a clip
 const HANDK = 0.06;                                           // share of J1's move the camera holds on the hero's still while the lamp hands over (r13a)
 const HAND_SCR = 0.1;                                         // (r18) and that hold never shorter than this many screens, nor a seam
 const SEAM_SCR = 0.1;                                         //       (a fade over less scroll steps between frames)
+const REST_LAG = 2;                                           // (r18-fix) frames a take may be short of its end and still take its landing's resting still over it
 const HOLD = 0.08;                                            // screens at each end of a move where the camera holds (r12a1: 0.06 crossed in a few frames of a wheel)
 const SINK = 28;                                              // px the words sink by as they leave
 const MIX0 = 12, MIX1 = 24;                                    // px a frame pair may move and still be mixed whole / at all (r17 merge, Clip.mixOf)
@@ -506,6 +507,17 @@ export async function mount(ctx) {
     words(wS, wWant, wOut, s === secs[secs.length - 1] ? past : 0);
     view.words = wS && wS.el.classList.contains('is-on') ? { id: wS.id, out: +wOut.toFixed(3) } : null;
     view.landing = rS ? { id: rS.id, op: +rOp.toFixed(4) } : null;   // (the landing in view and how much: its light events follow it)
+    // (r18-fix: arriving, the resting still is the take's last frame, sharper, faded in by the scroll as before. A guard:
+    // at a visitor's wheel the take can still be 5 to 20 frames short of its end as the hold begins (20 to 31 of 255 from
+    // the last frame: a dissolve); the still then waits for it (the picture it then comes up over is that frame's own). Two
+    // frames short is the decoder's usual arrival (2.4 to 3.8 of 255, compression noise) and does not hold it)
+    view.restGate = null;
+    if (rS === s && p < s.move && rOp > 0 && !freeze) {
+      const c = s.parts[s.parts.length - 1].clip;
+      const there = !c.video?.classList.contains('on') || c.shown >= c.n - 1 - REST_LAG;
+      view.restGate = there ? 1 : 0;
+      if (!there) rOp = 0;
+    }
     restAt(rS, rOp, [s, s.prev, secs[secs.indexOf(s) + 1]]);
     if (s.kind === 'hero') { showStill(s.landing); return; }
     if (p >= s.move) { showStill(s.landing); return; }

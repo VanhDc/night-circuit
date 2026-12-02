@@ -67,7 +67,7 @@ function stageFiles() {
 // page's code reads the hashes from 'virtual:media' (src/media.js ver()); the pages' own <img> sources are rewritten
 // here. On the dev server a changed file gets its new hash and the open pages reload.
 function mediaVersions() {
-  const pub = here('public'), DIRS = ['clips', 'stills', 'landings', 'notes', 'drive', 'fonts', 'lap'], ID = '\0virtual:media';   // (r17 merge: lap/ for the lap's landmarks.glb)
+  const pub = here('public'), DIRS = ['clips', 'stills', 'landings', 'notes', 'drive', 'fonts', 'lap', 'trailer'], ID = '\0virtual:media';   // (r17 merge: lap/ for the lap's landmarks.glb)
   const map = new Map();
   const key = (abs) => relative(pub, abs).split(sep).join('/');
   const put = (abs) => { try { map.set(key(abs), createHash('sha1').update(readFileSync(abs)).digest('hex').slice(0, 10)); } catch { map.delete(key(abs)); } };

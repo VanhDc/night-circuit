@@ -19,8 +19,6 @@ export async function trailerSection(ctx) {
   const card = root.querySelector('[data-tr-card]'), cardA = card.querySelector('.tr__card-a'), cardB = card.querySelector('.tr__card-b');
   const end = root.querySelector('[data-tr-end]'), btn = root.querySelector('[data-tr-play]'), fill = root.querySelector('[data-tr-fill]');
   const len = root.querySelector('[data-tr-len]');
-  const SRC = T.src ? ver(T.src) : null;
-
   // the takes: AV1 where this browser decodes it smoothly and efficiently, H.264 otherwise (and where a take has no AV1)
   const av1 = await (async () => {
     try {
@@ -28,6 +26,10 @@ export async function trailerSection(ctx) {
       return r.supported && r.smooth && r.powerEfficient;
     } catch { return false; }
   })();
+  // (r18-fix: an encoded trailer, TRAILER.src: one file, or { av1, h264 } chosen as the takes are; under public/trailer/,
+  // which the media hashes cover, so a new encode is a new address)
+  const SRC = !T.src ? null : ver(typeof T.src === 'string' ? T.src : (av1 && T.src.av1 ? T.src.av1 : T.src.h264));
+  const sound = root.querySelector('[data-tr-sound]');
   const url = (id) => { const c = manifest.clips.find((x) => x.id === id); const codec = av1 && c?.av1 && !(c.codecs && !c.codecs.includes('av1')) ? 'av1' : 'h264'; return ver(`clips/${id}.${codec}.mp4`); };
   const words = (w) => (FIG[w] ?? w);
 
@@ -94,8 +96,16 @@ export async function trailerSection(ctx) {
       prepNext(n + 1);
     }
   }
+  // the encoded trailer plays with its sound (the game's own); a browser that refuses sound outside the click (a play
+  // after the page's travel from the hero) plays it muted, and the sound control turns it on
+  const setSound = () => { if (!sound) return; sound.hidden = !SRC; sound.dataset.on = vids[0].muted ? '0' : '1'; sound.textContent = vids[0].muted ? T.soundOff : T.soundOn; sound.setAttribute('aria-pressed', vids[0].muted ? 'false' : 'true'); };
   async function play() {
-    if (SRC) { state = 'playing'; setBtn(); show('video'); try { await vids[0].play(); } catch {} return; }
+    if (SRC) {
+      if (state === 'done') vids[0].currentTime = 0;
+      state = 'playing'; setBtn(); show('video'); vids[0].muted = false;
+      try { await vids[0].play(); } catch { vids[0].muted = true; try { await vids[0].play(); } catch {} }
+      setSound(); return;
+    }
     if (state === 'done') { state = 'playing'; setBtn(); prepped = -1; await enter(0); return; }
     const was = state; state = 'playing'; setBtn();
     if (was === 'idle' || i < 0) { await enter(0); return; }
@@ -106,14 +116,16 @@ export async function trailerSection(ctx) {
   // ---- the poster: the poster still, or the take's frame at posterShot (the take is fetched only as the section nears)
   let near = false;
   const poster = async () => {
-    if (SRC) { vids[0].src = SRC; vids[0].preload = 'metadata'; if (T.poster) vids[0].poster = ver(T.poster); vids[0].addEventListener('loadedmetadata', () => { total = vids[0].duration || 0; len.textContent = mmss(total); }, { once: true }); show('video'); return; }
+    if (SRC) { vids[0].src = SRC; vids[0].preload = 'metadata'; if (T.poster) vids[0].poster = ver(T.poster); setSound(); vids[0].addEventListener('loadedmetadata', () => { total = vids[0].duration || 0; len.textContent = mmss(total); }, { once: true }); show('video'); return; }
     const p = T.posterShot; await load(vids[front], { clip: p.clip, in: p.at, out: p.at + 1, rate: 1 }); if (state === 'idle') show('video');
   };
   len.textContent = SRC ? '' : mmss(total);
   btn.hidden = false; setBtn();
   btn.addEventListener('click', () => (state === 'playing' ? pause() : play()));
   frame.addEventListener('click', (e) => { if (e.target === frame || e.target.classList.contains('tr__v')) (state === 'playing' ? pause() : play()); });
-  if (SRC) vids[0].addEventListener('ended', () => { state = 'done'; setBtn(); show('video'); });
+  // (r18-fix: at its end the page's own end card stands over the film's last frame, the same picture, with Pre-order live)
+  if (SRC) vids[0].addEventListener('ended', () => { state = 'done'; setBtn(); show('end'); });
+  sound?.addEventListener('click', (e) => { e.stopPropagation(); vids[0].muted = !vids[0].muted; setSound(); });
 
   // Watch trailer: travel here (eased by the page's smooth scroll where it runs), then play
   addEventListener('click', (e) => {

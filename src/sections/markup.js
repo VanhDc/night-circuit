@@ -170,6 +170,7 @@ export function trailer() {
     <div class="tr__card" data-tr-card aria-hidden="true"><p class="tr__card-a"></p><p class="tr__card-b"></p></div>
     <div class="tr__end" data-tr-end><p class="tr__mark" aria-hidden="true">${esc(GAME.name)}</p><p class="tr__when">${esc(GAME.date)}</p><p class="tr__on">${GAME.platforms.map((p) => `<span class="plat">${esc(p)}</span>`).join('')}</p><a class="ui-btn ui-btn--primary tr__buy" href="#editions" tabindex="-1">${esc(T.buy)}</a></div>
     <button class="tr__play" type="button" data-tr-play aria-label="${esc(T.play)}" data-play="${esc(T.play)}" data-pause="${esc(T.pause)}" data-again="${esc(T.again)}" hidden><span class="tr__icon" aria-hidden="true"></span></button>
+    <button class="tr__sound" type="button" data-tr-sound hidden></button>
     <div class="tr__bar" aria-hidden="true"><span class="tr__fill" data-tr-fill></span></div>
   </div>
   <div class="tr__over">
