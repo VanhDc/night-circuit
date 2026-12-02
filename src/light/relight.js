@@ -158,7 +158,7 @@ void lampLight(vec3 P, vec3 N, vec3 V, vec3 base, vec3 orm, float d, vec3 lp, ve
   vec3 k = NoL * rad * sh * mix(1.0, ao, 0.6);
   kd = diff * k; ks = spec * k;
 }
-// r18 "cold harbour, sodium lamps": the same grade as every other Unreal picture on the page (the GLSL twin of
+// r18 "cold harbour, sodium lamps": the same grade as every other rendered picture on the page (the GLSL twin of
 // tools/gamesite/harbour_grade.py, its defaults; change both together), after the display curve, so the hero hands over to
 // the graded journey frames with no seam. ?harbour=0 leaves it out (for comparisons).
 uniform float harbour;

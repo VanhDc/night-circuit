@@ -31,6 +31,13 @@ Everything you read on the page is in `src/content.js`:
 Figures (the racer's length, the lap length, the reference lap time) are not typed anywhere: they come from
 `src/data/figures.json`, written from the game's own data, and are formatted in `src/figures.js`.
 
+## The site's address
+
+`url` in `site.config.js` (the `SITE_URL` environment variable overrides it at build time) is written into the pages by
+the build: the canonical link, `og:url` and `og:image`, `robots.txt` and `sitemap.xml`. The build fails if any page
+still carries the placeholder. `server.js` answers an unknown address with `404.html`; a static host should be pointed
+at that page too.
+
 ## Sign-up
 
 The site collects nothing: there is no form that sends anything, no endpoint, no cookie. The footer's sign-up and the

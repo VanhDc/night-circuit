@@ -6,6 +6,8 @@
 .pz { position: relative; height: 100vh; min-height: 620px; color: var(--bone); }
 .pz__head { position: absolute; left: var(--m); top: calc(var(--nav) + 8px); z-index: 2; }
 .pz__head .line { color: var(--bone-70); }
+/* (r19) the line ends before the pass and its film begin: the page measures where the card stands (--pz-card-l) */
+.pz__head .line { max-width: max(15ch, calc(var(--pz-card-l, 100vw) - var(--m) - var(--pz-film, 0px) - 28px)); }
 .pz__card { position: absolute; left: 48.65%; top: 53.7%; width: min(47.9vw, 85.2vh); aspect-ratio: 920 / 620; translate: -50% -50%; z-index: 1; border-radius: 3%; outline: none; touch-action: pan-y; }
 .pz__still { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pz.live .pz__card { translate: none; aspect-ratio: auto; cursor: grab; }

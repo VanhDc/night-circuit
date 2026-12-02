@@ -24,10 +24,13 @@ html.journey .nav__links a:hover, html.journey .nav__links a:focus-visible, html
 html.journey .nav__links a[aria-current='true'] { font-weight: 600; }
 .nav__name { transition: color .3s var(--e-out); }
 .nav__name:hover, .nav__name:focus-visible { color: var(--sodium); }
-/* #6 from the harbour circuit on, the bar's shade is deeper and longer (no edge), so no words read under the links */
+/* #6 from the harbour circuit on, the bar's shade is deeper and longer (no edge), so no words read under the links
+   (r19: full ink over the bar's own height, where it was 90 % to 76 %: the sections after the lap scroll their words up
+   through the links, and a tenth to a quarter of a bone headline read through; from 32 px under the bar the fall is the
+   one it was) */
 html.journey .nav::before { transition: opacity .6s var(--e-out); }
 html.journey .nav::after { content: ''; position: absolute; inset: 0 0 -120px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s var(--e-out);
-  background: linear-gradient(to bottom, rgba(9, 12, 17, .9) 0%, rgba(9, 12, 17, .72) 40%, rgba(9, 12, 17, .3) 72%, rgba(9, 12, 17, 0) 100%); }
+  background: linear-gradient(to bottom, rgb(9, 12, 17) 0, rgb(9, 12, 17) var(--bar), rgba(9, 12, 17, .56) calc(var(--bar) + 32px), rgba(9, 12, 17, .3) calc(var(--bar) + 68px), rgba(9, 12, 17, 0) 100%); }
 html.journey.nav-ink .nav::after { opacity: 1; }
 /* #17 the footer row on one line: the note under the field takes no height of the row */
 .foot .foot__sign { position: relative; }

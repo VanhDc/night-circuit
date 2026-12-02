@@ -40,6 +40,7 @@ export async function mount(ctx) {
   const P = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   addEventListener('pointermove', (e) => { if (!freeze) { P.tx = e.clientX / innerWidth; P.ty = e.clientY / innerHeight; } }, { passive: true });
 
+  let droveAway = false;
   let engine = null, loading = null, failed = false, T = freeze ? +(Q.get('t') ?? 8) : 0;
   const low = Q.get('q') === 'low';
   // The stage is made ahead, in small steps, each in an idle moment while the page is not being scrolled (the context,
@@ -122,7 +123,11 @@ export async function mount(ctx) {
     name: 'sections',
     frame(dt) {
       landWatch();
-      if (ctx.drive?.starting || ctx.drive?.alive) { drop(); return; }
+      if (ctx.drive?.starting || ctx.drive?.alive) { drop(); droveAway = true; return; }
+      // (r19: once the drive has given the GPU back, the stage is made again at once, in the same quiet steps, as it was
+      // made ahead after the first load: not only when a section comes near, so a visitor who goes on from the circuit
+      // finds the lap, the paint shop and the pass live, not their stand-ins while it is made)
+      if (droveAway) { droveAway = false; if (!engine) load(); }
       T += dt;
       words.tick(T);
       const k = 1 - Math.exp(-dt / 0.35);

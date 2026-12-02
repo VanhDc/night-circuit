@@ -21,6 +21,7 @@ import { makeMirror, floorUniforms, NOISE, REFL_GLSL } from './set.js';
 import { makeRacer, liveryOf } from './racer.js';
 import { Post } from '../../drive/gfx/post.js';
 import { ver } from '../media.js';
+import { makePouch } from './pouch.js';
 
 const DISP_REF = 10;   // (disparity 1 at 10 m: nearer than the plate's foot)
 export const PIT = { url: 'landings/pit-wall.webp', depth: 'landings/pit-wall-depth.webp', h: 2.6, pitch: -0.89, hfov: 2 * Math.atan(18 / 50), vfov: 2 * Math.atan(10.125 / 50), near: 0.1, far: 1000 };
@@ -297,6 +298,10 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
   const pivot = new THREE.Group(); pivot.position.copy(CARD_AT); scene.add(pivot);
   const card = new THREE.Mesh(cardGeo, cardM); card.scale.setScalar(S); card.frustumCulled = false; pivot.add(card);
   disposables.push(brush, frost, carbon, engF, engB, engN, cardM, cardGeo);
+  // (r19) the pass arrives sealed in a sheer film (src/sections/pouch.js), a child of the card; without its data the
+  // card is simply shown
+  let pouch = null;
+  try { pouch = await makePouch({ envMap: studioRT.texture, glints: [[STUDIO.fill.dir, 1400, 0.35], [STUDIO.key.dir, 160, 2.0]] }); card.add(pouch.group); disposables.push(pouch); } catch (e) { console.warn('pass: no pouch', e); }
 
   // ---- the small racer in the livery chosen, on the ground in front of the pass
   const racer = ibl ? makeRacer(racerData, ibl.texture, { envIntensity: 1.15, look, circuit: true }) : makeRacer(racerData, envRT.texture, { envIntensity: 1.1 });   // (r13i: the traced pit lane's map)
@@ -400,11 +405,11 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
     if (nameAspect) { const w = NAME_AT.fill * fw; nameMesh.scale.set(w, w * nameAspect, 1); nameMesh.position.set(NAME_AT.x, w * nameAspect * nameFoot - (w * nameAspect) / 2, NAME_AT.z); }
     // (on a narrower window the pass sits a little left, clear of the making beside it)
     const aspect = info.cssW / info.cssH, pk = portraitK(aspect), narrow = Math.min(1, Math.max(0, (1.78 - aspect) / 0.18));
-    const sx = info.pic ? 0 : info.cssW * (SHIFT + 0.03 * narrow) * (1 - e) * (1 - pk);
+    const sx = info.pic ? 0 : info.cssW * (SHIFT + 0.004 * narrow) * (1 - e) * (1 - pk);   // (r19: 0.03 before; 0.004 leaves the film air under the headline as it rises)
     // (a portrait screen: the plate cannot widen (its frame is the view), so the pass is made smaller, at most 80 % (52 % on
     // the narrowest) of the width the camera sees where it stands, and it stands high, the making under it: css/phone.css)
     const seen = 2 * Math.tan((CAM.fov0 / 2) * DEG) * aspect * Math.hypot(CARD_AT.z, PIT.h - CARD_AT.y);
-    pivot.scale.setScalar(Math.min(1, ((0.8 - 0.28 * pk) * seen) / CARD_W) * (1 - 0.1 * narrow * (1 - pk)));   // (r17: a 16:10 window keeps the making's column clear)
+    pivot.scale.setScalar(Math.min(1, ((0.8 - 0.28 * pk) * seen) / CARD_W) * (1 - 0.13 * narrow * (1 - pk)));   // (r17: a 16:10 window keeps the making's column clear; r19: 0.1 -> 0.13, room for the film either side)
     const dy = info.pic ? 0 : -info.cssH * DROP * (1 - e) * (1 - pk);
     camera.setViewOffset(info.cssW, info.cssH, sx, -frameTop + dy + info.cssH * pk * (0.14 * (1 - e) + 0.1 * e), info.cssW, info.cssH);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -423,7 +428,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
   }
 
   return {
-    scene, camera, racer, nameReady: drawName('NIGHT CIRCUIT'),
+    scene, camera, racer, nameReady: drawName('NIGHT CIRCUIT'), pouch: !!pouch,
     engraveFront, engraveBack,
     // the pass's box on screen at rest (css px): where the page puts the area that turns it
     cardRect(info) {
@@ -438,6 +443,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
       card.rotation.copy(keepR);
       return { left: l, top: t, width: r - l, height: b - t };
     },
+    pouchHits(rects, info) { if (!pouch) return null; card.updateMatrixWorld(true); return pouch.hits(card.matrixWorld, camera, info, rects); },
     setLivery(id) { racer.setLivery(id); const L = liveryOf(id); CU.uInA.value.set(L.main[0], L.main[1], L.main[2]); CU.uInB.value.set(L.accent[0], L.accent[1], L.accent[2]); },
     // a ring in the water at a point on the screen (css px), k its strength
     drop(x, y, k, info, age = 0) {
@@ -454,6 +460,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
       // (the name turns a little toward the pointer as it stands there: a still depth, no light crosses it)
       nameMesh.rotation.y = -((s.px ?? 0.5) - 0.5) * 0.14 * (s.lit ?? 0); nameMesh.rotation.x = ((s.py ?? 0.5) - 0.5) * 0.06 * (s.lit ?? 0);
       pose(info); placeCard();
+      if (pouch && s.pouch != null) pouch.set(s.pouch);
       // (as the footer comes the racer backs away out of the frame's left: the name is the closing frame's one subject)
       const off = 10 * Math.pow(Math.min(1, Math.max(0, (st.u - 0.02) / 0.4)), 1.5), nz = rg.userData.nose;
       rg.position.set(RACER_AT[0] - nz.x * off, 0, RACER_AT[1] - nz.y * off);
@@ -486,6 +493,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
     async picture(width, height, grade = PASS_LOOK) {
       const keepS = { ...st }; let restoreZ = () => {};
       const rgOn = rg.visible; rg.visible = false;   // (r17: the picture is the pass alone; the racer would stand cut at its edge)
+      const pgOn = pouch ? pouch.group.visible : false; if (pouch) pouch.group.visible = false;   // (r19: and out of its film)
       const was = renderer.getRenderTarget();
       const post = new Post(renderer, { samples: 4, bloomLevels: 6 }); post.setSize(width, height);
       const ldr = new THREE.WebGLRenderTarget(width, height, { type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: false, colorSpace: THREE.NoColorSpace });
@@ -505,7 +513,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
         g.putImageData(im, 0, 0);
         return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('pass: the picture could not be made'))), 'image/png'));
       } finally {
-        rg.visible = rgOn; restoreZ(); Object.assign(st, keepS); post.dispose(); ldr.dispose(); renderer.setRenderTarget(was);
+        rg.visible = rgOn; if (pouch) pouch.group.visible = pgOn; restoreZ(); Object.assign(st, keepS); post.dispose(); ldr.dispose(); renderer.setRenderTarget(was);
       }
     },
     dispose() { mirror.dispose(); racer.dispose?.(); for (const d of disposables) d.dispose?.(); },

@@ -241,6 +241,10 @@ export async function mount(ctx) {
   // linked (glReady): its first link took 340 ms on the main thread in the middle of the cockpit's move (a frozen frame)
   let glReady = false, par = null, fsh = null;
   function make() {
+    // (r19: the hero's lamp gives its context up first and gets it back when this one is given up, release(): the page
+    // keeps two at most, here the sections' stage made ahead and this one. A frozen capture keeps all three, as before:
+    // its frames are asked for one by one in any order)
+    if (!freeze) ctx.lampYield?.to('blast');
     gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('no WebGL2');
     par = gl.getExtension('KHR_parallel_shader_compile'); glReady = false;
@@ -352,8 +356,8 @@ export async function mount(ctx) {
     })().catch((e) => { if (myGl === gl) report(`blast: ${e.message || e}`); }));
   }
   let fresh = false;
-  // the context lives near landing T only (the page keeps two at most: the hero's lamp and this one, then the pass's):
-  // given up further on, made again on a fresh canvas when the visitor comes back
+  // the context lives near landing T only (the page keeps two at most: r19, here this one and the sections' stage, the
+  // hero's lamp lending its own meanwhile): given up further on, made again on a fresh canvas when the visitor comes back
   function release() {
     if (!gl) return;
     cv._letGo = true;
@@ -362,6 +366,7 @@ export async function mount(ctx) {
     sec.classList.remove('gltype');
     const f = cv.cloneNode(false); f.style.display = 'none'; f.style.opacity = '0'; cv.replaceWith(f); cv = f;
     if (!video.paused) video.pause();
+    ctx.lampYield?.back('blast');   // (after this context is gone; the lamp comes back unless the drive holds it)
   }
   function upPlume() {
     if (!gl || !loaded || !plumeReady || !fresh || video.readyState < 2) return;
@@ -620,7 +625,11 @@ export async function mount(ctx) {
     // cockpit's start and the program compiles from the nose's landing, away from the cockpit's words arriving)
     const near = !!v && !v.past && (v.section === 'thrusters' || v.section === 'cockpit' || (v.section === 'pads' && v.p < 0.35));
     const soon = near || (!!v && !v.past && v.section === 'nose' && v.p > 0.62);
-    if (soon && !gl && !dropped) { try { make(); } catch (e) { gl = null; report(`blast: ${e.message || e}`); } }
+    // (r19: not while the page flies past faster than any wheel does, a jump by the bar or a fling: the blast's context
+    // would take the lamp's for a landing nobody stops at, and the lamp would reach the hero without its set. Over
+    // 4500 px/s it waits; a visitor who stops at T stops the page first)
+    const flying = !freeze && Math.abs(ctx.scroll?.v ?? 0) > 4500;
+    if (soon && !gl && !dropped && !flying) { try { make(); } catch (e) { gl = null; ctx.lampYield?.back('blast'); report(`blast: ${e.message || e}`); } }
     if (gl && !glReady) { try { linked(); } catch (e) { report(`blast: ${e.message || e}`); release(); dropped = true; } }
     if (near && gl && glReady) load();
     if (!soon && gl) release();
@@ -663,7 +672,7 @@ export async function mount(ctx) {
       if (o.t != null) T = +o.t;
       const v = ctx.view;
       if (v && (v.section === 'thrusters' || v.section === 'cockpit')) {
-        if (!gl && !dropped) { try { make(); linked(true); } catch (e) { gl = null; report(`blast: ${e.message || e}`); } }
+        if (!gl && !dropped) { try { make(); linked(true); } catch (e) { gl = null; ctx.lampYield?.back('blast'); report(`blast: ${e.message || e}`); } }
         if (gl && !glReady) linked(true);
         await load();
       }

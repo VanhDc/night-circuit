@@ -2,8 +2,8 @@
 //   npm run build && npm start
 // Settings come from the environment:
 //   PORT      the port to listen on (default 8080)
-//   SITE_URL  the site's public address, e.g. https://example.com (default http://localhost:PORT); it goes into the
-//             pages' canonical and share links
+//   SITE_URL  only for a build older than r19: the build now writes the site's address into the pages itself
+//             (site.config.js url, or SITE_URL at build time), so there is nothing left here to fill and this does nothing
 import express from 'express';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,9 +18,9 @@ if (!existsSync(join(root, 'index.html'))) {
   process.exit(1);
 }
 
-// the HTML pages with the address filled in, read once at start
+// the HTML pages, read once at start (with the address filled in, for a build that left it to the server)
 const pages = new Map();
-for (const name of ['index', 'privacy', 'terms']) {
+for (const name of ['index', 'privacy', 'terms', '404']) {
   const file = join(root, `${name}.html`);
   if (existsSync(file)) pages.set(name, readFileSync(file, 'utf8').replaceAll('%SITE_URL%', site));
 }
@@ -41,5 +41,6 @@ app.use(express.static(root, {
     else res.set('Cache-Control', 'public, max-age=86400');                                                // media, fonts, data
   },
 }));
-app.use((req, res) => res.status(404).type('text/plain').send('Not found'));
+// an unknown address: the site's own 404 page (404.html, its links from the root), or one line without it
+app.use((req, res) => (pages.has('404') ? res.status(404).set('Cache-Control', 'no-cache').type('html').send(pages.get('404')) : res.status(404).type('text/plain').send('Not found')));
 app.listen(port, () => console.log(`serving ${root} on ${site} (port ${port})`));

@@ -153,8 +153,44 @@ export async function mount(ctx) {
   make();
   const ready = new Set(), missing = new Set();
   // the drive takes the GPU: the lamp gives up its context and gets a fresh one afterwards (two contexts at most)
-  ctx.dropLight = () => { if (!gl) return; if (groundOn) { groundOn = false; banks.before(cv); } ground = null; fromAsked = false; if (t3) { t3.dispose(); t3 = null; t3Asked = null; html.classList.remove('title3d'); } gl.dispose(); gl = null; ready.clear(); };
-  ctx.restoreLight = () => { if (gl) return; const fresh = cv.cloneNode(false); cv.replaceWith(fresh); cv = fresh; make(); size(); want('W'); };
+  // (r19: and so does the thrusters' blast, src/light/blast.js, whose canvas lives near landing T only, where the lamp
+  // draws nothing: the page there kept three, the lamp's idle one, the sections' stage made ahead, the blast's. The lamp
+  // gives its context up to whoever asks and comes back once nobody holds it: away holds who asked, 'drive' or 'blast')
+  const away = new Set();
+  const letGo = () => { if (!gl) return; if (groundOn) { groundOn = false; banks.before(cv); } ground = null; fromAsked = false; if (t3) { t3.dispose(); t3 = null; t3Asked = null; html.classList.remove('title3d'); } gl.dispose(); gl = null; ready.clear(); };
+  // (coming back is deferred, frame(): the context is made again in a quiet moment, or at once where the lamp's canvas
+  // is about to be needed (the hero and the nose, back up the page; the circuit and after, for the ground); its set is
+  // loaded in a quiet moment or near the hero, and the ground's program in a quiet moment. Made at once as the blast let go, its set's
+  // uploads fell on the pads' landing as the words faded in, and stepped them: nocut, r19)
+  let backDue = false, groundDue = false, wAsked = false;
+  const comeBack = () => {
+    backDue = false;
+    if (gl) return;
+    const fresh = cv.cloneNode(false); cv.replaceWith(fresh); cv = fresh; make(); size();
+    groundDue = true; wAsked = false;
+  };
+  const yieldTo = (who) => { away.add(who); backDue = false; letGo(); };
+  const backFrom = (who) => { if (!away.delete(who) || away.size) return; backDue = true; };
+  // a quiet moment: the page has not moved for 0.6 s and no landing arrived in the last 2 s (its light event and words)
+  let lastMove = 0, lastLand = 0, wasLanded = false;
+  addEventListener('scroll', () => { lastMove = performance.now(); }, { passive: true });
+  const quietNow = (v) => {
+    const now = performance.now();
+    if (v.landed && !wasLanded) lastLand = now;
+    wasLanded = !!v.landed;
+    return now - lastMove > 600 && now - lastLand > 2000 && Math.abs(ctx.scroll?.v ?? 0) < 40;
+  };
+  function comingBack(v) {
+    const quiet = quietNow(v);
+    const nearHero = !v.past && (v.section === 'hero' || v.section === 'nose');
+    if (backDue && !gl && (quiet || nearHero || v.section === 'circuit' || v.past > 0)) comeBack();
+    // (and in a quiet moment anywhere, so a jump back to the top by the bar finds the hall lit; asked once per context)
+    if (gl && (nearHero || quiet) && !wAsked && !ready.has('W') && !missing.has('W')) { wAsked = true; want('W'); }
+    if (gl && groundDue && (quiet || v.past > 0)) { groundDue = false; makeGround(); }
+  }
+  ctx.dropLight = () => yieldTo('drive');
+  ctx.restoreLight = () => backFrom('drive');
+  ctx.lampYield = { to: yieldTo, back: backFrom };
   const FLK = GLOK ? await fetch(new URL(ver('landings/W/flicker.json'), document.baseURI)).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
   // inspection (r09b1): flick=tubes|mid holds a partial state of the lights coming on, the same states rendered for real
   // as the reference (every tube on; every tube with the ceiling panels and the floor strips)
@@ -223,7 +259,7 @@ export async function mount(ctx) {
 
   // ---- per frame ----------------------------------------------------------------------------------------------------
   let canvasOn = 0, lampK = 0, heroLitAsked = false;
-  // the name (2026-11-29): a real sign in the hall, baked into the hero's render passes (unreal/title/), so the relight
+  // the name (2026-11-29): a real sign in the hall, baked into the hero's render passes, so the relight
   // lights it like the rest of the hangar; nothing is drawn for it here. ?t3d=1: r13c's live three.js sign over the
   // plates (src/light/title3d.js, kept for comparison; the plates carry the baked sign too, so restore the plates from
   // be9f0b0f to see it alone); ?t3d=0: r13b's DOM name.
@@ -241,6 +277,7 @@ export async function mount(ctx) {
     const v = ctx.view; if (!v) return;
     // from the drive's click on, nothing of the page's lamp is drawn
     if (ctx.drive?.alive || ctx.drive?.starting) { hideCanvas(); return; }
+    comingBack(v);
     padsGlow(v, dt);
     if (groundFrame(v)) return;
     // the lamp lives in the hero: its section, and the lens seam out of it into J1 (the relit frame cropped by the lenses'

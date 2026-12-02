@@ -4,7 +4,7 @@
 // over by a click, a drag or its button; Download saves the pass as shown, front up, as a picture made on this device.
 // As the footer comes up the camera lowers and tilts down the wet ground to the game's name standing on it, the sign-up
 // at the floor's edge. Nothing on either is sent anywhere; the choices are kept on this device.
-// Capture: __tpl.set({ at: 'pass:0', callsign, number, livery, side: 0|1, tilt: [x, y], t }); rel: ['pass', 0..1] for
+// Capture: __tpl.set({ at: 'pass:0', callsign, number, livery, side: 0|1, tilt: [x, y], t, pouch: 0..1 }) (?pouch= too: the film, 0 sealed, 1 gone); rel: ['pass', 0..1] for
 // the move to the footer (at: 'footer:0' is its end).
 import { box } from './scroll.js';
 import { LOOK } from '../look.js';
@@ -138,8 +138,34 @@ export function passSection(ctx, el) {
     placed = k;
     const r = scene.cardRect(info);
     Object.assign(hit.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    el.style.setProperty('--pz-card-l', `${r.left}px`); el.style.setProperty('--pz-film', `${scene.pouch ? r.width * 0.05 : 0}px`);   // (r19: where the words must end)
   };
 
+  // (r19) the pass arrives sealed: once the section has settled on screen (or the visitor reaches for the card or its
+  // making), the film lets go and is drawn up off the card, over the bake's length. Sealed again only on a new visit.
+  // Reduced motion, a narrow screen (until the phone pass) and captures without pouch= show the card released.
+  const PQ = new URLSearchParams(location.search).get('pouch');
+  const POUCH = { q: freeze ? (PQ != null ? clamp(+PQ) : 1) : reduced || innerWidth < 721 ? 1 : 0, at: -1, dur: 2.5 };
+  const reach = () => { if (POUCH.q < 1 && POUCH.at < 0) POUCH.at = T + 0.05; };
+  // (a visitor who reaches the pass before its live card is made sees the stand-in, a bare card: the live card then
+  // comes released too, never sealed after it)
+  if (!freeze && POUCH.q < 1) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { if (!scene) POUCH.q = 1; io.disconnect(); } }).observe(el);
+  hit.addEventListener('pointerdown', reach); form.addEventListener('focusin', reach);
+  // (the words' own boxes, the text's extent, 6 px round: what the film must never pass over)
+  const measure = {};
+  const wordEls = () => [...head.children, ...form.querySelectorAll('.pz__row, .pz__acts')];
+  const wordRects = () => wordEls().map((e) => {
+    const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect();
+    // (the headline, one line of capitals: its glyphs' own extent, measured in the same face, not its taller line box)
+    let top = r.top, bottom = r.bottom;
+    if (e.tagName === 'H2') {
+      const cs = getComputedStyle(e), m = (measure.g ||= document.createElement('canvas').getContext('2d'));
+      m.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const t = m.measureText(cs.textTransform === 'uppercase' ? e.textContent.toUpperCase() : e.textContent);
+      if (t.fontBoundingBoxAscent) { const base = r.top + (r.height - (t.fontBoundingBoxAscent + t.fontBoundingBoxDescent)) / 2 + t.fontBoundingBoxAscent; top = base - t.actualBoundingBoxAscent; bottom = base + t.actualBoundingBoxDescent; }
+    }
+    return { left: r.left - 6, right: r.right + 6, top: top - 6, bottom: bottom + 6 };
+  });
   let T = 0;
   return {
     id: 'pass', el,
@@ -173,7 +199,11 @@ export function passSection(ctx, el) {
       const u = clamp(-r.top / vh), frameTop = Math.max(0, r.top); curU = u; curInfo = info;
       // the name comes up with the footer, lit from above as it settles
       const lit = reduced ? (u > 0.35 ? 1 : 0) : clamp((u - 0.28) / 0.4);
-      scene.update({ u, px: P.x, py: P.y, frameTop, yaw: R.yaw, pitch: R.pitch, lit: lit * lit * (3 - 2 * lit), T: freeze ? 0 : t, Tw: t, calm: reduced, ptrK: ptr.k, zones: [form.getBoundingClientRect(), head.getBoundingClientRect()] }, info);
+      if (!freeze && POUCH.q < 1 && scene?.pouch) {
+        if (POUCH.at < 0 && r.top <= vh * 0.1 && u < 0.3) POUCH.at = t + 0.35;   // (a beat to see it sealed)
+        if (POUCH.at >= 0 && t >= POUCH.at) POUCH.q = clamp((t - POUCH.at) / POUCH.dur);
+      }
+      scene.update({ u, px: P.x, py: P.y, frameTop, yaw: R.yaw, pitch: R.pitch, lit: lit * lit * (3 - 2 * lit), T: freeze ? 0 : t, Tw: t, calm: reduced, ptrK: ptr.k, pouch: POUCH.q, zones: [form.getBoundingClientRect(), head.getBoundingClientRect()] }, info);
       const top = r.top, bottom = Math.max(f.bottom, vh);
       return {
         kind: '3d', top, bottom, share: Math.max(0, Math.min(bottom, vh) - Math.max(top, 0)) / vh,
@@ -190,11 +220,14 @@ export function passSection(ctx, el) {
       if (o.tilt) { R.tx = R.ty = 0; R.yaw = R.yawT + REST[0] + o.tilt[0] * 16 * DEG; R.pitch = REST[1] + o.tilt[1] * 10 * DEG; R.vyaw = R.vpitch = 0; }
       if (o.yaw != null) { R.yaw = +o.yaw * DEG; R.vyaw = 0; }   // (a film's frame: the turn as given, in degrees)
       if (o.pitch != null) { R.pitch = +o.pitch * DEG; R.vpitch = 0; }
+      if (o.pouch != null) POUCH.q = clamp(+o.pouch);
       if (o.drop && scene && curInfo) scene.drop(o.drop[0], o.drop[1], 1, curInfo, o.drop[2] ?? 0.5);   // (a capture: a ring at a point, that old)
       if (o.dt) tick(+o.dt);
       if (freeze) ptr.set = o.px != null || o.py != null;   // (a capture: rings round the pointer only when it gives one)
       if (freeze) { lastEng = -1; engrave(); }
     },
-    state: () => ({ ready: !!scene, callsign: shown(), number: S.number, livery: S.livery, side: R.side }),
+    state: () => ({ ready: !!scene, callsign: shown(), number: S.number, livery: S.livery, side: R.side, pouch: scene?.pouch ? +POUCH.q.toFixed(3) : null,
+      pouchHits: freeze && scene?.pouch && curInfo && POUCH.q > 0 && POUCH.q < 1 ?   // (frozen captures only: the pouch gate)
+        Object.fromEntries(scene.pouchHits(wordRects(), curInfo).map((h, i) => [wordEls()[i].className || wordEls()[i].tagName, h]).filter(([, h]) => h)) : null }),
   };
 }

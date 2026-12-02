@@ -185,6 +185,11 @@ export const LEGAL = {
       'You may share the pass you make.',
     ],
   },
+  // the page at an address the site does not have (404.html)
+  missing: {
+    title: 'Off the circuit',
+    body: () => ['There is no page at this address. It may have moved, or the link was mistyped.'],
+  },
   back: 'Back to the site',
 };
 

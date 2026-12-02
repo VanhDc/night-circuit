@@ -1,4 +1,4 @@
-// Vite: three pages (index, privacy, terms). Their markup is rendered at build time from src/content.js, so the
+// Vite: four pages (index, privacy, terms, 404). Their markup is rendered at build time from src/content.js, so the
 // static HTML already carries every word. The stage (site.config.js) decides which style sheets and behaviour the page
 // has; SITE_STAGE=<n> overrides it for a review build of an earlier stage.
 import { defineConfig } from 'vite';
@@ -23,6 +23,14 @@ async function versionId(dev) {
   return [dev ? 'dev' : 'build', round, commit && `${commit}${wip}`].filter(Boolean).join(' ');
 }
 
+// the site's public address (site.config.js url; SITE_URL overrides it), without a trailing slash
+async function siteUrl() {
+  const { url = '' } = await fresh('site.config.js');
+  const site = (process.env.SITE_URL || url).replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/]+/.test(site)) throw new Error(`site address: "${site}" is not an http(s) address (site.config.js url or SITE_URL)`);
+  return site;
+}
+
 function pages() {
   return {
     name: 'render-pages',
@@ -36,7 +44,10 @@ function pages() {
         const { stage } = await fresh('site.config.js');
         const page = (ctx.filename || ctx.path || '').split(/[\\/]/).pop().replace('.html', '') || 'index';
         const id = await versionId(!!ctx.server);
-        return render(html, page, Number(process.env.SITE_STAGE ?? stage)).replace(/^(<!doctype html>)/i, `$1\n<!-- ${id} -->`);
+        // (r19: the address is written in here, at build time: the host serves the built pages as files, so a placeholder
+        // left for server.js to fill reached visitors and link previews as it was)
+        const site = await siteUrl();
+        return render(html, page, Number(process.env.SITE_STAGE ?? stage)).replaceAll('%SITE_URL%', site).replace(/^(<!doctype html>)/i, `$1\n<!-- ${id} -->`);
       },
     },
     handleHotUpdate({ file, server }) {
@@ -58,6 +69,30 @@ function stageFiles() {
       const { rmSync } = await import('node:fs');
       // (r13b: Archivo is the page's family from stage 1, so its licence ships)
       for (const f of ['fonts/display.woff2', 'fonts/text.woff2']) rmSync(resolve(outDir, f), { force: true });
+    },
+  };
+}
+
+// r19: what a public site has beside its pages, from the same address: robots.txt (everything may be read, and where the
+// sitemap is) and sitemap.xml (the three pages at their canonical addresses). After the build no file may still carry
+// the address's placeholder: the build fails if one does, so a page with an unfilled link can never ship.
+const SITEMAP = ['/', '/privacy.html', '/terms.html'];
+function siteFiles() {
+  let outDir = '';
+  return {
+    name: 'site-files',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir; },
+    async generateBundle() {
+      const site = await siteUrl();
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP.map((p) => `  <url><loc>${site}${p}</loc></url>`).join('\n')}\n</urlset>\n` });
+    },
+    closeBundle() {
+      const left = [];
+      const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) walk(p); else if (/\.(html|txt|xml|json|webmanifest)$/.test(e.name) && readFileSync(p, 'utf8').includes('%SITE_URL%')) left.push(relative(outDir, p)); } };
+      walk(outDir);
+      if (left.length) throw new Error(`the site address was not written into: ${left.join(', ')}`);
     },
   };
 }
@@ -103,7 +138,7 @@ export default defineConfig({
   root: import.meta.dirname,
   base: './',
   publicDir: 'public',
-  plugins: [pages(), stageFiles(), mediaVersions()],
+  plugins: [pages(), stageFiles(), mediaVersions(), siteFiles()],
   server: { host: '127.0.0.1', port: 5313, strictPort: true },
   preview: { host: '0.0.0.0', port: 5313, strictPort: true },
   build: {
@@ -112,6 +147,7 @@ export default defineConfig({
     target: 'es2022',
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 900,
-    rollupOptions: { input: { index: here('index.html'), privacy: here('privacy.html'), terms: here('terms.html') } },
+    // (r19: and 404.html, the page server.js answers an unknown address with)
+    rollupOptions: { input: { index: here('index.html'), privacy: here('privacy.html'), terms: here('terms.html'), 404: here('404.html') } },
   },
 });

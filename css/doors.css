@@ -9,6 +9,9 @@
 .door--b .door__pic { left: calc(50% + 16px); right: var(--m); }
 .door__pic img { width: 100%; height: 100%; object-fit: cover; }
 .doors.live .door__pic { visibility: hidden; }
+/* (r19: without the stage the words keep their set size, unscaled: over 28vh the time trial's foot (its word, two or three
+   lines and the call) rose 22 to 90 px over the pictures at desktop sizes; the pictures end higher, the words under them) */
+@media (min-width: 721px) { .doors:not(.live) .door__pic { bottom: 42vh; } }
 .door__foot { position: absolute; bottom: clamp(28px, 4.4vh, 60px); opacity: calc(.5 + .5 * var(--open, 1)); }
 .door--a .door__foot { left: var(--m); }
 .door--b .door__foot { right: var(--m); text-align: right; }

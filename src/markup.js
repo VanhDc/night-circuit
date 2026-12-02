@@ -178,12 +178,14 @@ function legal(kind) {
 <main class="legal"><h1 class="legal__title">${esc(L.title)}</h1>${L.body(N).map((p) => `<p>${esc(p)}</p>`).join('')}</main>`;
 }
 
-// the stage's style sheets and the address the server fills in (SITE_URL, see server.js)
+// the stage's style sheets and the page's own address (%SITE_URL% is the site's address, written in by the build:
+// vite.config.mjs, site.config.js url). The 404 page has no address of its own: no canonical or share link, not indexed.
 function head(stage, page) {
   // the stage's faces, fetched early: stage 0 its plain pair, from stage 1 the type push (css/type.css)
   const fonts = (stage >= 1 ? ['ar-italic', 'ar-roman', 'nc-display', 'nc-mono'] : ['display', 'text']).map((f) => `<link rel="preload" href="./fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
   const sheets = page === 'index' ? SHEETS.filter(([s]) => s <= stage).map(([s, f]) => `<link rel="stylesheet" href="./css/${f}.css" data-stage="${s}">`).join('\n')
     : `${stage >= 1 ? '<link rel="stylesheet" href="./css/type.css">\n' : ''}<link rel="stylesheet" href="./css/legal.css">`;
+  if (page === '404') return `${fonts}\n${sheets}\n<meta name="robots" content="noindex">`;
   const url = page === 'index' ? '%SITE_URL%/' : `%SITE_URL%/${page}.html`;
   const share = stage >= 5 && page === 'index' ? `\n<meta property="og:image" content="%SITE_URL%/share.jpg">\n<meta name="twitter:card" content="summary_large_image">` : '';
   return `${fonts}
@@ -200,10 +202,11 @@ const AFTER = [{ id: 'lap', after: LAP.after, html: lap }, { id: 'paint', after:
 const follow = (id) => AFTER.filter((x) => x.after === id).map((x) => x.html() + follow(x.id)).join('');
 
 export function render(html, page, stage) {
-  const title = page === 'index' ? META.title(N) : `${LEGAL[page].title} · ${N}`;
+  const kind = page === '404' ? 'missing' : page;   // (the 404 page is set as the legal pages are: LEGAL.missing)
+  const title = page === 'index' ? META.title(N) : `${LEGAL[kind].title} · ${N}`;
   const body = page === 'index'
     ? `${nav(stage)}<main id="page">${hero(stage)}${JOURNEY.map((s) => part(s, stage) + follow(s.id)).join('')}${stage >= 3 ? passLive() : pass(stage)}</main>${floorFooter()}`
-    : legal(page);
+    : legal(kind);
   return html
     .replace('<html lang="en"', `<html lang="en" data-stage="${stage}"`)
     .replace('<!--title-->', esc(title)).replace('<!--description-->', esc(META.description(N)))

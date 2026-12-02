@@ -9,3 +9,7 @@
 export const stage = 6;
 // the round this source is (it goes into the page's version id, vite.config.mjs)
 export const round = 'r12f';
+// the site's public address, written into the pages at build time (their canonical and share links) and into robots.txt
+// and sitemap.xml; the host serves the built files as they are. SITE_URL=<address> overrides it for a build of another
+// address (vite.config.mjs).
+export const url = 'https://nightcircuitgame.com';
