@@ -262,7 +262,7 @@ export const NOTES = {
   kicker: 'Build notes',
   headline: 'Latest from the *track*',
   items: [
-    { id: 'start', date: ['30', 'Nov 2026'], src: 'notes/build-race-start.webp', line: 'A new race start: the circuit\u2019s card, three shots over the grid, then the lights.', alt: 'In the game: the harbour circuit\u2019s card over the grid at night in the rain, seven racers lined up under the start gantry.' },
+    { id: 'start', date: ['30', 'Nov 2026'], src: 'notes/build-race-start.webp', focus: [0.3, 0.5, 1.3], line: 'A new race start: the circuit\u2019s card, three shots over the grid, then the lights.', alt: 'In the game: the grid from above at night in the rain, seven racers lined up under the start gantry and its lights.' },
     { id: 'items', date: ['26', 'Nov 2026'], src: 'notes/build-items.webp', line: 'Items on the track: pulse, overdrive, flare and shield, and a drift you can charge.', alt: 'In the game: the leading racer under the bubble of its shield on a wet bend.' },
     { id: 'rivals', date: ['26', 'Nov 2026'], src: 'notes/build-rivals.webp', line: 'Six rivals with a passing line, and nitro earned by drifting and slipstreaming.', alt: 'In the game: the pack side by side through a wet corner under the street lights.' },
   ],

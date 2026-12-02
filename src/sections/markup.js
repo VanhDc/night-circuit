@@ -73,10 +73,10 @@ export function doors() {
 </section>`;
 }
 
-// the editions: three on their plinths (the stage draws the racers and their lights), each with its name and price; the
-// date at the upper left. Under the line-up the store, on the page's one light panel: a cover per edition, the platform
-// picker, the price and Pre-order (kept on this device only), and what each edition includes. (r19: the line-up back
-// after r18b had folded it into the store)
+// the editions: three on their plinths (the stage draws the racers and their lights), each with its name, price and
+// Pre-order centred under its racer (kept on this device only); the date at the upper left. Under them, on the same dark
+// ground, what each includes: the platform picker and the note at the left, a column of ticks under each edition's name.
+// (r19: the line-up back, the store's covers gone: the racers are the editions' pictures)
 export function editions() {
   const E = EDITIONS, S = E.store;
   const tick = (on) => (on ? `<span class="cmp__y" role="img" aria-label="${esc(S.yes)}"></span>` : `<span class="cmp__n" role="img" aria-label="${esc(S.no)}"></span>`);
@@ -85,51 +85,49 @@ export function editions() {
     <p class="ui-eyebrow eds__eyebrow">${esc(E.kicker)}</p>
     <h2 class="hd eds__head" id="editions-title">${hd(E.headline)}</h2>
     <ul class="eds__list">${E.items.map((it) => `
-      <li class="ed" data-ed="${esc(it.id)}">
+      <li class="ed" data-ed="${esc(it.id)}" data-ed-card>
         <div class="ed__top"><h3 class="ed__name">${esc(it.name)}</h3><p class="ed__price"><span class="ed__cur">${esc(E.currency)}</span><span class="ed__v">${esc(it.price)}</span></p></div>
+        <button class="ui-btn${it.id === 'owl' ? ' ui-btn--primary' : ''} ed__go" type="button" data-ed-go aria-pressed="false" data-call="${esc(E.call)}" data-chosen="${esc(E.chosen)}">${esc(E.call)}</button>
+        <p class="ed__for"><span>${esc(S.for)}</span> <span data-plat-now>${esc(GAME.platforms[0])}</span></p>
       </li>`).join('')}
     </ul>
     <p class="sr-only">${esc(E.alt)}</p>
   </div>
-</section>
-<section id="store" class="store" data-section="store" data-land=".store__cards" aria-labelledby="store-title">
-  <div class="store__in">
-    <div class="store__head">
-      <p class="ui-eyebrow">${esc(S.kicker)}</p>
-      <h2 class="hd store__title" id="store-title">${hd(S.headline)}</h2>
-      <div class="store__plat"><p class="store__lab" id="store-plat">${esc(S.platform)}</p>
-        <div class="seg" role="radiogroup" aria-labelledby="store-plat">${GAME.platforms.map((p, i) => `<button class="seg__b" type="button" role="radio" aria-checked="${i === 0}" data-plat="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
-      <p class="store__note" data-ed-note data-saved="${esc(E.saved)}" role="status" aria-live="polite">${esc(S.note)}</p>
+  <div class="eds__cmp" id="store" data-section="store">
+    <div class="cmpx">
+      <div class="cmpx__bar">
+        <p class="ui-eyebrow">${esc(S.included)}</p>
+        <div class="cmpx__plat"><p class="cmpx__lab" id="store-plat">${esc(S.platform)}</p>
+          <div class="seg" role="radiogroup" aria-labelledby="store-plat">${GAME.platforms.map((p, i) => `<button class="seg__b" type="button" role="radio" aria-checked="${i === 0}" data-plat="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
+        <p class="cmpx__note" data-ed-note data-saved="${esc(E.saved)}" role="status" aria-live="polite">${esc(S.note)}</p>
+      </div>
+      <table class="cmp">
+        <caption class="sr-only">${esc(S.included)}</caption>
+        <thead><tr><td class="cmp__k"></td>${E.items.map((it) => `<th scope="col"><span class="cmp__name">${esc(it.name)}</span><span class="cmp__price">${esc(E.currency)}${esc(it.price)}</span></th>`).join('')}</tr></thead>
+        <tbody>${E.compare.map((r) => `<tr><th scope="row">${esc(r.line)}</th>${E.items.map((it) => `<td>${tick(r.in.includes(it.id))}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
     </div>
-    <ul class="store__cards">${E.items.map((it) => `
-      <li class="sc${it.id === 'owl' ? ' sc--lead' : ''}" data-ed="${esc(it.id)}">
-        <figure class="sc__cover"><img src="editions/${esc(it.id)}.webp" width="960" height="1200" alt="${esc(S.cover(it.name))}" loading="lazy" decoding="async"></figure>
-        <div class="sc__row"><h3 class="sc__name">${esc(it.name)}</h3><p class="sc__price"><span class="sc__cur">${esc(E.currency)}</span>${esc(it.price)}</p></div>
-        <p class="sc__for"><span>${esc(S.for)}</span> <span data-plat-now>${esc(GAME.platforms[0])}</span></p>
-        <button class="ui-btn${it.id === 'owl' ? ' ui-btn--primary' : ''} sc__go" type="button" data-ed-go aria-pressed="false" data-call="${esc(E.call)}" data-chosen="${esc(E.chosen)}">${esc(E.call)}</button>
-      </li>`).join('')}
-    </ul>
-    <table class="cmp">
-      <caption class="sr-only">${esc(S.included)}</caption>
-      <thead><tr><th scope="col" class="cmp__k">${esc(S.included)}</th>${E.items.map((it) => `<th scope="col">${esc(it.name)}</th>`).join('')}</tr></thead>
-      <tbody>${E.compare.map((r) => `<tr><th scope="row">${esc(r.line)}</th>${E.items.map((it) => `<td>${tick(r.in.includes(it.id))}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table>
   </div>
 </section>`;
 }
 
-// garage notes: the newest at the left, twice as wide as the two after it; the headline over the two; each date in the
-// narrow figures under its picture, one line beside it
+// build notes (r19): the three dated notes in a list at the left, the newest first (the one shown lit, its line open),
+// a slotted glass sphere before the note's frame on the stage (src/sections/notes-scene.js); without the stage the first
+// frame stands behind, dim
 export function notes() {
   return `<section id="notes" class="notes" data-section="notes" aria-labelledby="notes-title"><div class="notes__pin">
-  <p class="ui-eyebrow notes__eyebrow">${esc(NOTES.kicker)}</p>
-  <h2 class="hd notes__head" id="notes-title">${hd(NOTES.headline)}</h2>
-  ${NOTES.items.map((n, i) => `
-  <article class="note note--${i ? 'small' : 'new'}" data-note="${esc(n.id)}" data-img="${esc(n.src)}">
-    <figure class="note__pic"><div class="note__win"><img src="${esc(n.src)}" width="1920" height="1080" alt="${esc(n.alt)}" loading="lazy" decoding="async"><span class="note__band" aria-hidden="true"><span class="note__lit"></span></span></div></figure>
-    <div class="note__copy"><p class="note__date"><span class="note__d">${esc(n.date[0])}</span><span class="note__m">${esc(n.date[1])}</span></p>
-    <p class="note__line">${esc(n.line)}</p></div>
-  </article>`).join('')}
+  <figure class="notes__stand" aria-hidden="true"><img src="${esc(NOTES.items[0].src)}" width="1600" height="1000" alt="" loading="lazy" decoding="async"></figure>
+  <div class="notes__copy">
+    <p class="ui-eyebrow notes__eyebrow">${esc(NOTES.kicker)}</p>
+    <h2 class="hd notes__head" id="notes-title">${hd(NOTES.headline)}</h2>
+    <ol class="notes__list">${NOTES.items.map((n, i) => `
+      <li class="nt${i ? '' : ' on'}" data-note="${esc(n.id)}" data-img="${esc(n.src)}"${n.focus ? ` data-focus="${esc(n.focus.join(' '))}"` : ''}>
+        <button class="nt__b" type="button" aria-current="${i ? 'false' : 'true'}"><span class="nt__date"><span class="nt__d">${esc(n.date[0])}</span><span class="nt__m">${esc(n.date[1])}</span></span>
+        <span class="nt__line">${esc(n.line)}</span></button>
+        <span class="sr-only">${esc(n.alt)}</span>
+      </li>`).join('')}
+    </ol>
+  </div>
 </div></section>`;
 }
 

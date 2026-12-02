@@ -15,9 +15,8 @@ export function editionsSection(ctx, el) {
   const { freeze, reduced } = ctx;
   const cols = [...el.querySelectorAll('.ed')];
   const ids = cols.map((c) => c.dataset.ed);
-  // (r18b: the Pre-order buttons, the note and the platform picker are the store's, src/sections/store.js; the line-up
-  // only reads which edition was chosen, so it keeps the light)
-  const store = document.getElementById('store');
+  // (the Pre-order buttons, the note and the platform picker are handled by src/sections/store.js; the line-up only
+  // reads which edition was chosen, so it keeps the light)
   let scene = null, hover = null, focus = null, forced, strikeK = null;
   // (a phone: one edition at a time, by the scroll through the pin; the camera glides to it: css/phone.css)
   const phone = matchMedia('(max-width: 720px)');
@@ -38,12 +37,12 @@ export function editionsSection(ctx, el) {
   let kept = null;
   const readKept = () => { try { kept = localStorage.getItem(KEY); } catch { /* private window */ } };
   readKept();
-  store?.addEventListener('click', (e) => { if (e.target.closest?.('[data-ed-go]')) requestAnimationFrame(readKept); });
+  el.addEventListener('click', (e) => { if (e.target.closest?.('[data-ed-go]')) requestAnimationFrame(readKept); });
   cols.forEach((c, i) => { c.addEventListener('focusin', () => { focus = i; }); c.addEventListener('focusout', () => { focus = null; }); });
   // the column under the pointer (the screen in thirds)
   addEventListener('pointermove', (e) => {
     if (freeze || phone.matches) return;
-    const r = pinBox(el, el.firstElementChild);
+    const r = { ...box(el.firstElementChild), w: innerWidth };
     hover = e.clientY < r.top || e.clientY > r.bottom ? null : Math.min(2, Math.floor((e.clientX / r.w) * 3));
   }, { passive: true });
 
@@ -67,7 +66,7 @@ export function editionsSection(ctx, el) {
       const r = box(el);
       const step = Math.min(2, Math.floor(pinned(el) * 3)), one = phone.matches;
       if (!scene || r.bottom <= 0 || r.top >= innerHeight) return null;
-      const pin = pinBox(el, el.firstElementChild);
+      const pin = box(el.firstElementChild);   // (r19: the racers' screen scrolls on with the page, the table under it)
       // the lamps strike as the section comes up: each in its own stretch of the scroll
       const a = arriving(el);
       const lit = [0, 1, 2].map((i) => (reduced ? 1 : strikeK((a - (0.42 + i * 0.1)) / 0.22)));
@@ -85,7 +84,7 @@ export function editionsSection(ctx, el) {
       cols.forEach((c, i) => c.classList.toggle('dim', f != null && f !== i));
       const vh = innerHeight;
       return {
-        kind: '3d', top: r.top, bottom: r.bottom, share: Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / vh,
+        kind: '3d', top: r.top, bottom: pin.bottom, share: Math.max(0, Math.min(pin.bottom, vh) - Math.max(r.top, 0)) / vh,   // (r19: the racers' screen only; what is included runs on under it)
         feather: [r.top > 0 ? vh * 0.2 : 0, 0], line: [0, 0],
         post: { curve: 'aces', exposure: 0.754 * 1.2, bloom: 0.3, threshold: 2.6, contrast: 1.2, vignette: 0.4, near: 0.1, far: 200, look: { ...LOOK, amount: 0.2 } },   // (r13i: the plates' curve)
         render: (renderer, target) => scene.render(renderer, target),

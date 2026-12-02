@@ -30,9 +30,9 @@ export async function mount(ctx) {
   const words = kinetic(ctx, [
     { el: byId('paint'), heads: ['.paint__copy .hd'], reveals: ['.paint__copy .ui-eyebrow', '.paint__copy .line'], start: 0.68 },   // (after the lap's words and line have gone)
     { el: byId('modes'), heads: ['.door__word > span'], reveals: ['.door__line', '.door__call'] },
-    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top'] },
+    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top', '.ed__go', '.ed__for'] },
     { el: byId('trailer'), heads: ['.tr__title'], reveals: ['.tr__over .ui-eyebrow', '.tr__len'] },
-    { el: byId('store'), heads: ['.store__title'], reveals: ['.store__head .ui-eyebrow', '.store__plat', '.sc', '.cmp'] },
+    { el: byId('store'), heads: [], reveals: ['.cmpx__side', '.cmp'] },
     { el: byId('notes'), heads: ['.notes__head'] },
     { el: byId('pass'), heads: ['.pz__head .hd'], reveals: ['.pz__head .line', '.pz__row', '.pz__acts'] },
     { el: byId('footer'), reveals: ['.foot__sign', '.foot__links', '.foot__band'] },

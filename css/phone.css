@@ -27,9 +27,15 @@
   .ed__cur { font-size: 18px; }
   /* one edition at a time (src/sections/editions.js data-step): the pin a screen longer per edition, the rows in one place,
      the one in turn shown */
-  .eds { height: 300vh; }
-  .eds[data-step] .ed { grid-area: 1 / 1; transition: opacity .35s linear, visibility 0s linear 0s; }
-  .eds[data-step='0'] .ed:not(:nth-child(1)), .eds[data-step='1'] .ed:not(:nth-child(2)), .eds[data-step='2'] .ed:not(:nth-child(3)) { opacity: 0; visibility: hidden; transition: opacity .25s linear, visibility 0s linear .25s; }
+  .eds { height: auto; }
+  /* (r19, until the phone pass: the racers' screen no longer pins, so the three are listed one under another, all
+     reachable; the camera still glides to the one in turn) */
+  .eds__pin { height: auto; min-height: 100svh; }
+  .eds__list { position: relative; bottom: auto; margin-top: 58svh; padding-bottom: calc(var(--s) * 4); }
+  .ed { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .ed__go { align-self: center; justify-self: center; }
+  .cmp__name { font-size: 16px; }
+  .cmpx__note { margin-left: 0; text-align: left; }
   .eds[data-step] .ed__name { font-size: 28px; }
   .eds[data-step] .ed__v { font-size: 56px; }
 }
@@ -103,3 +109,5 @@ html.band-low [data-layout='poster'] .sec__copy { align-content: start; padding-
 @media (max-width: 1279px), (max-height: 719px) { html.journey .lap { min-height: 112vh; } }
 /* a finger's target: the bar's and the footer's links 44 px tall on a touch screen */
 @media (pointer: coarse) { .nav__links a, .foot__links a { padding-block: 12px; } }
+/* (r19 build notes, until the phone pass: the list across the screen) */
+@media (max-width: 720px) { .notes__copy { width: auto; right: var(--m); } }
