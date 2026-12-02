@@ -112,8 +112,7 @@ export const JOURNEY = [
   {
     id: 'circuit', layout: 'gantry', landing: 'G', kicker: 'The harbour circuit',
     headline: 'One lap of the *harbour*',
-    line: 'Over the viaduct, through the tunnel, across the bridge and back to the line.',
-    figure: 'circuitLength',
+    line: 'The grid under the gantry, lights out in the rain.',   // (r18b: the lap carries the places and the length)
     alt: 'The racer on the harbour circuit at night in the rain, the grandstand lights behind it.',
   },
 ];
@@ -275,7 +274,8 @@ export const TRAILER = {
   headline: 'After dark on the *harbour*',
   play: 'Play the trailer', pause: 'Pause the trailer', again: 'Watch again', buy: 'Pre-order',
   soundOn: 'Sound on', soundOff: 'Sound off',   // (r18-fix: the encoded trailer's sound control)
-  src: null, poster: null,   // (r18-fix: { av1, h264 } under public/trailer/, chosen as the takes are; tools/gamesite/trailer-cut.sh)
+  // (r18b: the gameplay cut, tools/gamesite/trailer-cut.sh: AV1 1080p30 and H.264 720p30, chosen as the takes are)
+  src: { av1: 'trailer/night-circuit-trailer.av1.mp4', h264: 'trailer/night-circuit-trailer.h264.mp4' }, poster: 'trailer/poster.avif',
   posterShot: { clip: 'J5b', at: 13.6 },
   cut: [
     { clip: 'J1', in: 0, out: 3.9, rate: 0.8 },
