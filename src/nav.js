@@ -44,8 +44,9 @@ export async function mount(ctx) {
     const v = ctx.view, mid = (ctx.scroll?.y ?? scrollY) + innerHeight * 0.5;   // (the journey's smoothed position: reading scrollY here forced a layout)
     if (!boxes.size) place();
     const inside = (el) => { const b = el && boxes.get(el); return !!b && b[0] <= mid && b[1] > mid; };
-    // (r13h: the paint shop and the garage notes are the racer's; the two modes and the lap the circuit's; the editions their own)
-    const id = inside(foot) ? '' : inside(pass) ? 'pass' : inside(eds) || inside(store) ? 'editions' : inside(trailer) ? 'trailer' : inside(notes) || inside(paint) ? 'racer' : inside(modes) || inside(lap) ? 'circuit' : v?.section === 'circuit' ? 'circuit' : v && racer.has(v.section) && v.section !== 'hero' ? 'racer' : '';
+    // (r13h: the paint shop is the racer's; the two modes and the lap the circuit's; the editions their own; r18b: the build
+    // notes are the game's news, no section's)
+    const id = inside(foot) ? '' : inside(pass) ? 'pass' : inside(eds) || inside(store) ? 'editions' : inside(trailer) ? 'trailer' : inside(paint) ? 'racer' : inside(modes) || inside(lap) ? 'circuit' : v?.section === 'circuit' ? 'circuit' : v && racer.has(v.section) && v.section !== 'hero' ? 'racer' : '';
     // from the harbour circuit on, the bar's deeper shade
     const ink = !!boxes.get(lap) && mid > boxes.get(lap)[0];
     if (ink !== inkOn) { inkOn = ink; document.documentElement.classList.toggle('nav-ink', ink); }

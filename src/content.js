@@ -24,7 +24,7 @@ export const NAV = {
     { id: 'racer', label: 'Racer', href: '#nose' },
     { id: 'circuit', label: 'Circuit', href: '#circuit' },
     { id: 'trailer', label: 'Trailer', href: '#trailer' },
-    { id: 'editions', label: 'Editions', href: '#editions' },
+    { id: 'editions', label: 'Editions', href: '#store' },   // (r18b: the store is the editions' one section)
     { id: 'pass', label: 'Pass', href: '#pass' },
   ],
   wish: 'Wishlist',
@@ -75,7 +75,7 @@ export const HERO = {
   line: 'A racing game on a wet harbour circuit, after dark.',
   // r18, the conversion row: Pre-order (to the editions) and Watch trailer (to the trailer, which then plays), the date
   // and the platforms under them. (r13a to r17: one call, Drive the circuit; the drive keeps its call at the race start.)
-  buy: 'Pre-order', buyHref: '#editions', watch: 'Watch trailer', watchHref: '#trailer',
+  buy: 'Pre-order', buyHref: '#store', watch: 'Watch trailer', watchHref: '#trailer',
   dateLabel: 'Out', platformsLabel: 'Platforms',
   alt: 'The racer on the turntable of its hangar at night, the floor wet, one work lamp on it.',
 };
@@ -231,7 +231,8 @@ export const EDITIONS = {
   // r18, the store under the line-up: a cover per edition (public/editions/<id>.webp, tools/gamesite/edition-covers.mjs),
   // a platform picker (GAME.platforms; kept on this device), each edition's price and Pre-order, and what each includes
   store: {
-    kicker: 'Pre-order', headline: 'Choose your *edition*', platform: 'Platform', for: 'For', included: 'What is included',
+    // (r18b: the eyebrow is the date the folded line-up carried, as the hero says it)
+    kicker: `Out ${GAME.date}`, headline: 'Choose your *edition*', platform: 'Platform', for: 'For', included: 'What is included',
     yes: 'Included', no: 'Not included',
     note: 'Pre-ordering here keeps your choice on this device. Nothing is sent and nothing is charged.',
     cover: (name) => `The ${name} edition's cover: a close-up of the racer in the hangar under the edition's name.`,
@@ -253,12 +254,14 @@ export const EDITIONS = {
 // close-up shown nowhere else on the page: public/notes/, 1600 x 1000). date: [day, 'Mon yyyy'].
 export const NOTES = {
   after: 'editions',
-  kicker: 'Garage notes',
-  headline: 'From the *garage*',
+  // (r18b: build news, from the game's own build history, newest first; each picture a frame of
+  // real gameplay shown nowhere else on the page: public/notes/build-*.webp, 1600 x 1000)
+  kicker: 'Build notes',
+  headline: 'Latest from the *track*',
   items: [
-    { id: 'intake', date: ['28', 'Nov 2026'], src: 'notes/intake-fan.webp', line: 'Deep in each intake: the fan and its spinner.', alt: 'Close up, the fan and its spinner deep inside an intake, the duct lit amber.' },
-    { id: 'vent', date: ['14', 'Nov 2026'], src: 'notes/vent-louvres.webp', line: 'The cooling vent’s louvres, over the pod’s shoulder.', alt: 'Close up, the louvred cooling vent over a pod’s shoulder under raking light.' },
-    { id: 'lines', date: ['30', 'Oct 2026'], src: 'notes/thruster-lines.webp', line: 'Braided lines and clamps run into the thruster’s mount.', alt: 'Close up, braided lines held by clamps running into a thruster’s mount ring.' },
+    { id: 'start', date: ['30', 'Nov 2026'], src: 'notes/build-race-start.webp', line: 'A new race start: the circuit\u2019s card, three shots over the grid, then the lights.', alt: 'In the game: the harbour circuit\u2019s card over the grid at night in the rain, seven racers lined up under the start gantry.' },
+    { id: 'items', date: ['26', 'Nov 2026'], src: 'notes/build-items.webp', line: 'Items on the track: pulse, overdrive, flare and shield, and a drift you can charge.', alt: 'In the game: the leading racer under the bubble of its shield on a wet bend.' },
+    { id: 'rivals', date: ['26', 'Nov 2026'], src: 'notes/build-rivals.webp', line: 'Six rivals with a passing line, and nitro earned by drifting and slipstreaming.', alt: 'In the game: the pack side by side through a wet corner under the street lights.' },
   ],
 };
 

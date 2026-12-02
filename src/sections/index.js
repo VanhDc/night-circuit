@@ -5,7 +5,7 @@
 // Capture contract: __tpl.set({ at, t, px, py, livery, wipe }) draws a frozen frame (freeze=1) once the stage is ready.
 import { paintSection } from './paint.js';
 import { doorsSection } from './doors.js';
-import { editionsSection } from './editions.js';
+import { storeSection } from './store.js';   // (r18b: the editions' line-up folded into the store; editions.js unhooked)
 import { notesSection } from './notes.js';
 import { passSection } from './pass.js';   // (r13h: the pass and the footer after it as one place; floor.js unhooked)
 import { lapSection } from './lap3d.js';   // (r17: the harbour lap in relief)
@@ -19,7 +19,7 @@ export async function mount(ctx) {
   add('lap', lapSection);   // (r17: first, so it is made first: it is the first of them to come near)
   add('paint', paintSection);
   add('modes', doorsSection);
-  add('editions', editionsSection);
+  add('store', storeSection);
   add('notes', notesSection);
   add('pass', passSection);
   if (!secs.length) return {};
@@ -28,7 +28,6 @@ export async function mount(ctx) {
   const words = kinetic(ctx, [
     { el: byId('paint'), heads: ['.paint__copy .hd'], reveals: ['.paint__copy .ui-eyebrow', '.paint__copy .line'], start: 0.68 },   // (after the lap's words and line have gone)
     { el: byId('modes'), heads: ['.door__word > span'], reveals: ['.door__line', '.door__call'] },
-    { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top'] },
     { el: byId('trailer'), heads: ['.tr__title'], reveals: ['.tr__over .ui-eyebrow', '.tr__len'] },
     { el: byId('store'), heads: ['.store__title'], reveals: ['.store__head .ui-eyebrow', '.store__plat', '.sc', '.cmp'] },
     { el: byId('notes'), heads: ['.notes__head'] },
