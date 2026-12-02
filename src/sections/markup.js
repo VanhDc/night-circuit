@@ -73,12 +73,26 @@ export function doors() {
 </section>`;
 }
 
-// the editions (r18b: the store alone, the line-up of three racers folded into it): on the page's one light panel a cover
-// per edition, the platform picker, the price and Pre-order (kept on this device only), and what each edition includes
+// the editions: three on their plinths (the stage draws the racers and their lights), each with its name and price; the
+// date at the upper left. Under the line-up the store, on the page's one light panel: a cover per edition, the platform
+// picker, the price and Pre-order (kept on this device only), and what each edition includes. (r19: the line-up back
+// after r18b had folded it into the store)
 export function editions() {
   const E = EDITIONS, S = E.store;
   const tick = (on) => (on ? `<span class="cmp__y" role="img" aria-label="${esc(S.yes)}"></span>` : `<span class="cmp__n" role="img" aria-label="${esc(S.no)}"></span>`);
-  return `<section id="store" class="store" data-section="store" data-land=".store__cards" aria-labelledby="store-title">
+  return `<section id="editions" class="eds" data-section="editions" aria-labelledby="editions-title">
+  <div class="eds__pin">
+    <p class="ui-eyebrow eds__eyebrow">${esc(E.kicker)}</p>
+    <h2 class="hd eds__head" id="editions-title">${hd(E.headline)}</h2>
+    <ul class="eds__list">${E.items.map((it) => `
+      <li class="ed" data-ed="${esc(it.id)}">
+        <div class="ed__top"><h3 class="ed__name">${esc(it.name)}</h3><p class="ed__price"><span class="ed__cur">${esc(E.currency)}</span><span class="ed__v">${esc(it.price)}</span></p></div>
+      </li>`).join('')}
+    </ul>
+    <p class="sr-only">${esc(E.alt)}</p>
+  </div>
+</section>
+<section id="store" class="store" data-section="store" data-land=".store__cards" aria-labelledby="store-title">
   <div class="store__in">
     <div class="store__head">
       <p class="ui-eyebrow">${esc(S.kicker)}</p>
@@ -155,7 +169,7 @@ export function trailer() {
     <video class="tr__v" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <video class="tr__v" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <div class="tr__card" data-tr-card aria-hidden="true"><p class="tr__card-a"></p><p class="tr__card-b"></p></div>
-    <div class="tr__end" data-tr-end><p class="tr__mark" aria-hidden="true">${esc(GAME.name)}</p><p class="tr__when">${esc(GAME.date)}</p><p class="tr__on">${GAME.platforms.map((p) => `<span class="plat">${esc(p)}</span>`).join('')}</p><a class="ui-btn ui-btn--primary tr__buy" href="#store" tabindex="-1">${esc(T.buy)}</a></div>
+    <div class="tr__end" data-tr-end><p class="tr__mark" aria-hidden="true">${esc(GAME.name)}</p><p class="tr__when">${esc(GAME.date)}</p><p class="tr__on">${GAME.platforms.map((p) => `<span class="plat">${esc(p)}</span>`).join('')}</p><a class="ui-btn ui-btn--primary tr__buy" href="#editions" tabindex="-1">${esc(T.buy)}</a></div>
     <button class="tr__play" type="button" data-tr-play aria-label="${esc(T.play)}" data-play="${esc(T.play)}" data-pause="${esc(T.pause)}" data-again="${esc(T.again)}" hidden><span class="tr__icon" aria-hidden="true"></span></button>
     <button class="tr__sound" type="button" data-tr-sound hidden></button>
     <div class="tr__bar" aria-hidden="true"><span class="tr__fill" data-tr-fill></span></div>

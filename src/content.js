@@ -24,7 +24,7 @@ export const NAV = {
     { id: 'racer', label: 'Racer', href: '#nose' },
     { id: 'circuit', label: 'Circuit', href: '#circuit' },
     { id: 'trailer', label: 'Trailer', href: '#trailer' },
-    { id: 'editions', label: 'Editions', href: '#store' },   // (r18b: the store is the editions' one section)
+    { id: 'editions', label: 'Editions', href: '#editions' },
     { id: 'pass', label: 'Pass', href: '#pass' },
   ],
   wish: 'Wishlist',
@@ -75,7 +75,7 @@ export const HERO = {
   line: 'A racing game on a wet harbour circuit, after dark.',
   // r18, the conversion row: Pre-order (to the editions) and Watch trailer (to the trailer, which then plays), the date
   // and the platforms under them. (r13a to r17: one call, Drive the circuit; the drive keeps its call at the race start.)
-  buy: 'Pre-order', buyHref: '#store', watch: 'Watch trailer', watchHref: '#trailer',
+  buy: 'Pre-order', buyHref: '#editions', watch: 'Watch trailer', watchHref: '#trailer',
   dateLabel: 'Out', platformsLabel: 'Platforms',
   alt: 'The racer on the turntable of its hangar at night, the floor wet, one work lamp on it.',
 };
@@ -235,8 +235,7 @@ export const EDITIONS = {
   // r18, the store: a cover per edition (public/editions/<id>.webp, tools/gamesite/edition-covers.mjs),
   // a platform picker (GAME.platforms; kept on this device), each edition's price and Pre-order, and what each includes
   store: {
-    // (r18b: the eyebrow is the date the folded line-up carried, as the hero says it)
-    kicker: `Out ${GAME.date}`, headline: 'Choose your *edition*', platform: 'Platform', for: 'For', included: 'What is included',
+    kicker: 'Pre-order', headline: 'Choose your *edition*', platform: 'Platform', for: 'For', included: 'What is included',
     yes: 'Included', no: 'Not included',
     note: 'Pre-ordering here keeps your choice on this device. Nothing is sent and nothing is charged.',
     cover: (name) => `The ${name} edition's cover: a close-up of the racer in the hangar under the edition's name.`,
@@ -281,7 +280,8 @@ export const TRAILER = {
   headline: 'After dark on the *harbour*',
   play: 'Play the trailer', pause: 'Pause the trailer', again: 'Watch again', buy: 'Pre-order',
   soundOn: 'Sound on', soundOff: 'Sound off',   // (r18-fix: the encoded trailer's sound control)
-  // (r18b: the gameplay cut, tools/gamesite/trailer-cut.sh: AV1 1080p30 and H.264 720p30, chosen as the takes are)
+  // (r19: a 16 s promo of the game's own captures, tools/gamesite/promo/: cut.py (quick cuts on a 140 BPM grid, slams,
+  // speed ramps, flashes), score.py (the score made for it, under the game's sound), slams.mjs; AV1 1080p30 and H.264 720p30)
   src: { av1: 'trailer/night-circuit-trailer.av1.mp4', h264: 'trailer/night-circuit-trailer.h264.mp4' }, poster: 'trailer/poster.avif',
   posterShot: { clip: 'J5b', at: 13.6 },
   cut: [
