@@ -13,7 +13,6 @@ export const HALL = {
   url: 'landings/hall-far.webp',   // (r13g: the hall's own plate, no racer in it; its floor line about 0.14 up from its foot)
   env: [0.0, 1.0, 0.12, 1.0],
   paint: { crop: [0.0, 0.62, 0.14, 1.0], rep: 3, phase: 0, lod: 3.3, gain: 0.55, lodTop: 2.3, topGain: 1.6 },
-  editions: { crop: [0.38, 1.0, 0.3, 0.96], rep: 2, phase: 0.31, lod: 4.6, gain: 0.12 },
   notes: { crop: [0.18, 0.82, 0.22, 1.0], rep: 4, phase: 0.63, lod: 4.2, gain: 0.2 },
 };
 

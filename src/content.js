@@ -210,8 +210,7 @@ export const PAINT = {
   alt: 'The racer on the hangar’s turntable, on the wet floor under the roof lights, in the livery chosen.',
 };
 
-// ---- editions and pre-order (r13c, src/sections/editions.js): three editions, each a racer on its own plinth under its own
-// light. SAMPLE CONTENT, editable: the editions, their contents, prices, currency and the date are written as real copy
+// ---- editions and pre-order (r13c; r18b: the store alone, src/sections/store.js): three editions. SAMPLE CONTENT, editable: the editions, their contents, prices, currency and the date are written as real copy
 // but are placeholders until the game has them. Pre-ordering here only keeps the choice on this device: nothing is sent,
 // there is no payment. livery: the racer on the plinth (a livery id of drive/game/looks.js).
 export const EDITIONS = {
@@ -228,7 +227,7 @@ export const EDITIONS = {
     { id: 'hangar', name: 'Hangar', price: '44.99', livery: 'graphite', lines: ['Everything in Night Owl', 'The hangar as your garage', 'The art book, digital'] },
   ],
   alt: 'Three racers on three plinths in the dark hangar, each under its own light from the roof: bone, black and graphite.',
-  // r18, the store under the line-up: a cover per edition (public/editions/<id>.webp, tools/gamesite/edition-covers.mjs),
+  // r18, the store: a cover per edition (public/editions/<id>.webp, tools/gamesite/edition-covers.mjs),
   // a platform picker (GAME.platforms; kept on this device), each edition's price and Pre-order, and what each includes
   store: {
     // (r18b: the eyebrow is the date the folded line-up carried, as the hero says it)

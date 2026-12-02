@@ -13,25 +13,6 @@
   .foot__sign input { width: min(17em, 100%); }
   .foot__links { justify-content: center; flex-wrap: wrap; gap: 0 calc(var(--s) * 2); }
   .foot__links a { padding-block: 10px; }   /* (44 px tall: a thumb's target) */
-  /* the editions: the date wraps; the three as rows under the line-up (name and price at the left, what is in it and
-     Pre-order at the right) */
-  .eds__head { right: var(--m); white-space: normal; }
-  .eds__list { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--s) * 2.5); }
-  .ed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'top lines' 'go go';   /* (r17 merge: the call under both columns: the ui-btn slab with its arrow slot no longer fits the narrow right column) */
-  column-gap: calc(var(--s) * 2); padding-left: 0; }
-  .ed__top { grid-area: top; }
-  .ed__lines { grid-area: lines; margin-top: 2px; font-size: var(--t-xs); line-height: 1.4; }
-  .ed__go { grid-area: go; justify-self: start; align-self: start; margin-top: var(--s); white-space: nowrap; }
-  .ed__name { font-size: 22px; white-space: normal; }
-  .ed__v { font-size: 44px; }
-  .ed__cur { font-size: 18px; }
-  /* one edition at a time (src/sections/editions.js data-step): the pin a screen longer per edition, the rows in one place,
-     the one in turn shown */
-  .eds { height: 300vh; }
-  .eds[data-step] .ed { grid-area: 1 / 1; transition: opacity .35s linear, visibility 0s linear 0s; }
-  .eds[data-step='0'] .ed:not(:nth-child(1)), .eds[data-step='1'] .ed:not(:nth-child(2)), .eds[data-step='2'] .ed:not(:nth-child(3)) { opacity: 0; visibility: hidden; transition: opacity .25s linear, visibility 0s linear .25s; }
-  .eds[data-step] .ed__name { font-size: 28px; }
-  .eds[data-step] .ed__v { font-size: 56px; }
 }
 
 /* The journey's picture on portrait screens (src/journey/framing.js): every layer of the stack sits where --fx puts the

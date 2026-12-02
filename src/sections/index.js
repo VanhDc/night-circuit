@@ -5,7 +5,7 @@
 // Capture contract: __tpl.set({ at, t, px, py, livery, wipe }) draws a frozen frame (freeze=1) once the stage is ready.
 import { paintSection } from './paint.js';
 import { doorsSection } from './doors.js';
-import { storeSection } from './store.js';   // (r18b: the editions' line-up folded into the store; editions.js unhooked)
+import { storeSection } from './store.js';   // (r18b: the editions' line-up folded into the store)
 import { notesSection } from './notes.js';
 import { passSection } from './pass.js';   // (r13h: the pass and the footer after it as one place; floor.js unhooked)
 import { lapSection } from './lap3d.js';   // (r17: the harbour lap in relief)

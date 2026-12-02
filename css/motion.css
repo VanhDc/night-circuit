@@ -32,14 +32,8 @@ html.journey.nav-ink .nav::after { opacity: 1; }
 /* #17 the footer row on one line: the note under the field takes no height of the row */
 .foot .foot__sign { position: relative; }
 .foot .foot__signnote { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; }
-/* #20 the editions' headline clear of the bar; #19 their words on the page's margin and grid */
-.eds__eyebrow { position: absolute; left: var(--m); top: calc(var(--nav) + 52px); margin: 0; }
-.eds__head { top: calc(var(--nav) + 52px + 26px); }   /* (r17: under its eyebrow) */
-.ed { padding-left: 0; }
 /* #21 the rail's racers readable at rest */
 .paint__chip { opacity: .8; }
-/* #16 the pre-order's note under the button pressed */
-.ed .eds__note { position: static; margin-top: 10px; font-size: var(--t-xs); color: var(--bone-70); }
 /* #15 the race start's Drive is reachable by Tab before its landing has come: present (transparent) while its words are
    not on, and focusing it travels there (src/nav.js); its note keeps clear of the arrow */
 html.journey .sec:not(.is-on) .sec__copy [data-drive-go] { visibility: visible; opacity: 0; pointer-events: none; }
