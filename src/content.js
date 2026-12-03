@@ -252,21 +252,7 @@ export const EDITIONS = {
   ],
 };
 
-// ---- garage notes (r13c, src/sections/notes.js): three dated entries, the newest first and twice as wide. SAMPLE CONTENT,
-// editable: the dates and lines are written as real notes but are placeholders. src: the picture (the racer only, each a
-// close-up shown nowhere else on the page: public/notes/, 1600 x 1000). date: [day, 'Mon yyyy'].
-export const NOTES = {
-  after: 'editions',
-  // (r18b: build news, from the game's own build history, newest first; each picture a frame of
-  // real gameplay shown nowhere else on the page: public/notes/build-*.webp, 1600 x 1000)
-  kicker: 'Build notes',
-  headline: 'Latest from the *track*',
-  items: [
-    { id: 'start', date: ['30', 'Nov 2026'], src: 'notes/build-race-start.webp', focus: [0.3, 0.5, 1.3], line: 'A new race start: the circuit\u2019s card, three shots over the grid, then the lights.', alt: 'In the game: the grid from above at night in the rain, seven racers lined up under the start gantry and its lights.' },
-    { id: 'items', date: ['26', 'Nov 2026'], src: 'notes/build-items.webp', line: 'Items on the track: pulse, overdrive, flare and shield, and a drift you can charge.', alt: 'In the game: the leading racer under the bubble of its shield on a wet bend.' },
-    { id: 'rivals', date: ['26', 'Nov 2026'], src: 'notes/build-rivals.webp', line: 'Six rivals with a passing line, and nitro earned by drifting and slipstreaming.', alt: 'In the game: the pack side by side through a wet corner under the street lights.' },
-  ],
-};
+// (r19: the build notes section, last a glass zoetrope, is out of this version: gamesite-r19d has it)
 
 // ---- the trailer (r18, src/sections/trailer.js): a cut of the game's own footage, full width, behind a play control.
 // Today the cut is an edit list over the journey's takes the page already ships (no new bytes): each shot is a take

@@ -470,7 +470,8 @@ export async function mount(ctx) {
     footName.style.setProperty('--fa', (ts < 0 ? 0 : reduced ? 1 : ss(0, STRIP, ts)).toFixed(3));
   }
   let state = {};
-  if (!freeze) first?.then(() => { heroT0 = T; });
+  ctx.heroFirst = first;   // (r19: the loading screen counts the hero's lit frame)
+  if (!freeze) first?.then(() => ctx.loaded).then(() => { heroT0 = T; });   // (r19: the entrance plays once the loading screen has gone)
   return {
     backend: gl ? 'webgl2' : 'none',
     frame(dt) { T += dt; frame(dt); footer(); },

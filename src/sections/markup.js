@@ -1,7 +1,7 @@
 // The markup of the sections after the journey (r13c), rendered at build time with the rest (src/markup.js, in Node: no
 // DOM, no three.js here). Every word comes from src/content.js. Each section is complete without its script: the words,
 // the controls and a still or a plain ground; src/sections/index.js brings the stage to them.
-import { PAINT, MODES, EDITIONS, NOTES, FOOTER, GAME, PASS, TRAILER } from '../content.js';
+import { PAINT, MODES, EDITIONS, FOOTER, GAME, PASS, TRAILER } from '../content.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const hd = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -111,25 +111,6 @@ export function editions() {
 </section>`;
 }
 
-// build notes (r19): the three dated notes in a list at the left, the newest first (the one shown lit, its line open),
-// a slotted glass sphere before the note's frame on the stage (src/sections/notes-scene.js); without the stage the first
-// frame stands behind, dim
-export function notes() {
-  return `<section id="notes" class="notes" data-section="notes" aria-labelledby="notes-title"><div class="notes__pin">
-  <figure class="notes__stand" aria-hidden="true"><img src="${esc(NOTES.items[0].src)}" width="1600" height="1000" alt="" loading="lazy" decoding="async"></figure>
-  <div class="notes__copy">
-    <p class="ui-eyebrow notes__eyebrow">${esc(NOTES.kicker)}</p>
-    <h2 class="hd notes__head" id="notes-title">${hd(NOTES.headline)}</h2>
-    <ol class="notes__list">${NOTES.items.map((n, i) => `
-      <li class="nt${i ? '' : ' on'}" data-note="${esc(n.id)}" data-img="${esc(n.src)}" data-reel="notes/reel-${esc(n.id)}.webp"${n.focus ? ` data-focus="${esc(n.focus.join(' '))}"` : ''}>
-        <button class="nt__b" type="button" aria-current="${i ? 'false' : 'true'}"><span class="nt__date"><span class="nt__d">${esc(n.date[0])}</span><span class="nt__m">${esc(n.date[1])}</span></span>
-        <span class="nt__line">${esc(n.line)}</span></button>
-        <span class="sr-only">${esc(n.alt)}</span>
-      </li>`).join('')}
-    </ol>
-  </div>
-</div></section>`;
-}
 
 // the footer, the name on the wet floor: the name standing on the floor line (the stage draws it, lit, with its reflection
 // rippling under the pointer; without the stage it is the page's text), the row at the floor's edge: what this is, the

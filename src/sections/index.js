@@ -7,7 +7,6 @@ import { paintSection } from './paint.js';
 import { doorsSection } from './doors.js';
 import { editionsSection } from './editions.js';   // (r19: the line-up of three racers back, the store under it)
 import { storeSection } from './store.js';
-import { notesSection } from './notes.js';
 import { passSection } from './pass.js';   // (r13h: the pass and the footer after it as one place; floor.js unhooked)
 import { lapSection } from './lap3d.js';   // (r17: the harbour lap in relief)
 import { box } from './scroll.js';
@@ -22,7 +21,6 @@ export async function mount(ctx) {
   add('modes', doorsSection);
   add('editions', editionsSection);
   add('store', storeSection);
-  add('notes', notesSection);
   add('pass', passSection);
   if (!secs.length) return {};
   // the headlines' words rising and the sections' words after them, as each section comes (src/sections/kinetic.js)
@@ -33,7 +31,6 @@ export async function mount(ctx) {
     { el: byId('editions'), heads: ['.eds__head'], reveals: ['.eds__eyebrow', '.ed__top', '.ed__go', '.ed__for'] },
     { el: byId('trailer'), heads: ['.tr__title'], reveals: ['.tr__over .ui-eyebrow', '.tr__len'] },
     { el: byId('store'), heads: [], reveals: ['.cmpx__side', '.cmp'] },
-    { el: byId('notes'), heads: ['.notes__head'] },
     { el: byId('pass'), heads: ['.pz__head .hd'], reveals: ['.pz__head .line', '.pz__row', '.pz__acts'] },
     { el: byId('footer'), reveals: ['.foot__sign', '.foot__links', '.foot__band'] },
   ].filter((x) => x.el));
@@ -70,6 +67,7 @@ export async function mount(ctx) {
   // holds a third context; it starts again, from the beginning, once the drive has closed and a section is near)
   const driving = () => !!(ctx.drive?.starting || ctx.drive?.alive);
   class Stop extends Error {}
+  let stepsDone = 0; const STEPS = 6 + secs.length * 2 + 6;   // (about how many steps a making takes, for the loading screen)
   function load(rush = freeze) {
     if (loading || failed || !GLOK || driving()) return loading;
     const step0 = rush ? hurry : quiet;
@@ -77,7 +75,7 @@ export async function mount(ctx) {
     // (?prof=1: each step's main-thread time, in window.__stageSteps)
     const PROF = Q.has('prof') ? (window.__stageSteps = []) : null;
     let t0 = 0, label = 'start';
-    const step = async (next = '') => { if (PROF && t0) PROF.push([label, Math.round(performance.now() - t0)]); await step0(); if (driving()) throw new Stop(); t0 = performance.now(); label = next; };
+    const step = async (next = '') => { stepsDone++; if (PROF && t0) PROF.push([label, Math.round(performance.now() - t0)]); await step0(); if (driving()) throw new Stop(); t0 = performance.now(); label = next; };
     loading = (async () => {
       await step('import');
       const { createEngine } = await import('./engine.js');
@@ -100,7 +98,11 @@ export async function mount(ctx) {
     });
     return loading;
   }
-  if (!freeze && GLOK) ctx.afterReady?.then(() => setTimeout(() => load(), 9000));   // (after the hero's entrance and its push)
+  // (r19: behind the loading screen the stage is made at once, at full speed, its steps counted for the screen's hairline;
+  // without the screen, as before: in quiet moments after the hero's entrance)
+  if (ctx.loaderOn && GLOK) { ctx.stageProgress = () => Math.min(1, stepsDone / STEPS); ctx.stageDone = ctx.afterReady.then(() => load(true)); }
+  else if (ctx.loaderOn) ctx.stageDone = Promise.resolve();
+  else if (!freeze && GLOK) ctx.afterReady?.then(() => setTimeout(() => load(), 9000));   // (after the hero's entrance and its push)
   // near: the lap (the section before the paint shop) coming up, or any of ours within a screen and a half
   const lapEl = document.getElementById('lap');
   const near = () => {

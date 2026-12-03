@@ -2,8 +2,9 @@
 // Today the cut is an edit list over the journey's takes (TRAILER.cut in src/content.js): two <video> elements take turns
 // so each cut is hard (the next shot is loaded and seeked on the hidden one while the current one plays), title cards
 // dip to black, the end card holds the name, the date and the platforms. With TRAILER.src set, one encoded file plays
-// instead and the edit list is ignored. Nothing plays on its own: the play control, or Watch trailer in the hero (the page
-// travels here, then it plays). It pauses when the section leaves the screen.
+// instead and the edit list is ignored. r19: the encoded trailer plays by itself, muted, while half of it is on screen
+// (as a game's site does) and loops through its end card; the play control, Sound, or Watch trailer in the hero (the page
+// travels here, then it plays with its sound) hand it to the visitor. It pauses when the section leaves the screen.
 // Capture contract: __tpl.set({ trailer: <seconds into the cut> }) shows that moment paused; state().trailer.
 import { TRAILER, GAME } from '../content.js';
 import { FIG } from '../figures.js';
@@ -15,6 +16,7 @@ const EPS = 1 / 60;
 
 export async function trailerSection(ctx) {
   const root = document.getElementById('trailer'); if (!root) return {};
+  const freeze = ctx.freeze;
   const frame = root.querySelector('[data-tr]'), vids = [...root.querySelectorAll('.tr__v')];
   const card = root.querySelector('[data-tr-card]'), cardA = card.querySelector('.tr__card-a'), cardB = card.querySelector('.tr__card-b');
   const end = root.querySelector('[data-tr-end]'), btn = root.querySelector('[data-tr-play]'), fill = root.querySelector('[data-tr-fill]');
@@ -49,6 +51,9 @@ export async function trailerSection(ctx) {
 
   // ---- what is on screen
   let state = 'idle', i = -1, front = 0, cardT = 0, wantPlay = false, prepped = -1, busy = false;
+  // (r19: the encoded trailer plays by itself, muted, while it is on screen, and loops through its end card; once the
+  // visitor takes it in hand (play, pause, sound, Watch trailer) it is theirs: no more autoplay, it stops on the end card)
+  let user = false, auto = false, onScreen = false, loopT = null;
   const show = (what) => {
     vids.forEach((v, k) => v.classList.toggle('on', what === 'video' && k === front));
     card.classList.toggle('on', what === 'card'); end.classList.toggle('on', what === 'end');
@@ -121,17 +126,28 @@ export async function trailerSection(ctx) {
   };
   len.textContent = SRC ? '' : mmss(total);
   btn.hidden = false; setBtn();
-  btn.addEventListener('click', () => (state === 'playing' ? pause() : play()));
-  frame.addEventListener('click', (e) => { if (e.target === frame || e.target.classList.contains('tr__v')) (state === 'playing' ? pause() : play()); });
+  btn.addEventListener('click', () => { user = true; auto = false; state === 'playing' ? pause() : play(); });
+  frame.addEventListener('click', (e) => { if (e.target === frame || e.target.classList.contains('tr__v')) { user = true; auto = false; state === 'playing' ? pause() : play(); } });
   // (r18-fix: at its end the page's own end card stands over the film's last frame, the same picture, with Pre-order live)
-  if (SRC) vids[0].addEventListener('ended', () => { state = 'done'; setBtn(); show('end'); });
-  sound?.addEventListener('click', (e) => { e.stopPropagation(); vids[0].muted = !vids[0].muted; setSound(); });
+  if (SRC) vids[0].addEventListener('ended', () => {
+    state = 'done'; setBtn(); show('end');
+    if (auto && !user) { clearTimeout(loopT); loopT = setTimeout(() => { if (auto && !user && onScreen) autoplay(true); }, 3000); }   // (the end card a beat, then again)
+  });
+  const autoplay = (fromStart = false) => {
+    if (!SRC || user || freeze || ctx.reduced) return;
+    if (!near) { near = true; poster(); }
+    auto = true; const v = vids[0]; v.muted = true;
+    if (fromStart || state === 'done') v.currentTime = 0;
+    state = 'playing'; setBtn(); show('video'); setSound();
+    v.play().catch(() => { state = 'paused'; setBtn(); });
+  };
+  sound?.addEventListener('click', (e) => { e.stopPropagation(); user = true; auto = false; vids[0].muted = !vids[0].muted; setSound(); });
 
   // Watch trailer: travel here (eased by the page's smooth scroll where it runs), then play
   addEventListener('click', (e) => {
     const a = e.target.closest?.('a[data-trailer-open]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); wantPlay = true;
+    e.preventDefault(); wantPlay = true; user = true; auto = false;
     const y = root.getBoundingClientRect().top + scrollY;
     if (ctx.lenis && !ctx.reduced) ctx.lenis.scrollTo(y, { duration: Math.min(3.2, 1.1 + Math.abs(y - scrollY) / 6000), force: true, lock: true, onComplete: () => { if (wantPlay) { wantPlay = false; play(); } } });
     else { scrollTo(0, y); wantPlay = false; play(); }
@@ -145,6 +161,8 @@ export async function trailerSection(ctx) {
     }
   }, { rootMargin: '60% 0px' }).observe(root);
   new IntersectionObserver((es) => { for (const e of es) if (!e.isIntersecting && state === 'playing') pause(); }, { threshold: 0.25 }).observe(root);
+  // (half of it on screen: it plays by itself, muted, unless the visitor has taken it in hand)
+  new IntersectionObserver((es) => { for (const e of es) { onScreen = e.isIntersecting; if (onScreen && !user && state !== 'playing') autoplay(); } }, { threshold: 0.5 }).observe(root);
 
   // the cut's clock: a video shot ends at its out point, a card or the end card after its time
   function frameTick(dt) {

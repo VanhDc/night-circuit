@@ -1,0 +1,14 @@
+/* The loading screen (r19, src/loader.js): the page's name, a hairline of progress and its figure, on the page's ink,
+   from the first paint until the 3D is made; then it fades and the hero's light comes up. Hidden for captures and test
+   browsers (html.noloader) and without scripts; a safety fade at 40 s whatever happens. */
+.ld { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--ink, #05070a);
+  transition: opacity .8s cubic-bezier(.22, .61, .36, 1), visibility 0s linear .8s; animation: ld-safety .6s ease 40s forwards; }
+.ld__in { display: grid; justify-items: center; gap: 22px; }
+.ld__name { margin: 0; font-family: var(--f-name); font-style: italic; font-weight: 800; font-stretch: 125%; font-size: clamp(28px, 2.6vw, 48px); line-height: 1;
+  letter-spacing: .02em; text-transform: uppercase; color: var(--bone); }
+.ld__bar { width: clamp(180px, 15vw, 280px); height: 2px; background: rgba(238, 241, 244, .14); overflow: hidden; }
+.ld__fill { display: block; width: 100%; height: 100%; background: var(--bone); transform-origin: 0 50%; transform: scaleX(0); }
+.ld__pct { margin: 0; font: 500 11px/1 var(--f-mono); letter-spacing: .2em; color: rgba(238, 241, 244, .6); font-variant-numeric: tabular-nums; }
+.ld.ld--out { opacity: 0; visibility: hidden; }
+html.noloader .ld { display: none; }
+@keyframes ld-safety { to { opacity: 0; visibility: hidden; } }

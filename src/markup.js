@@ -2,11 +2,11 @@
 // complete before any script runs. The page is the same at every stage; a stage adds style sheets and behaviour
 // (site.config.js). Each section is one picture with one headline and one line; the picture is the part of the racer
 // the section is about (a still at stages 0 and 1; from stage 2 the camera journey lands on it).
-import { GAME, META, NAV, HERO, JOURNEY, DRIVE, PASS, LAP, MODES, FOOTER, LEGAL, PAINT, EDITIONS, NOTES, TRAILER } from './content.js';
+import { GAME, META, NAV, HERO, JOURNEY, DRIVE, PASS, LAP, MODES, FOOTER, LEGAL, PAINT, EDITIONS, TRAILER } from './content.js';
 import { PARTS, LABEL, FIG } from './figures.js';
 import CLIPS from './journey/clips.json' with { type: 'json' };
 import PLAN from './data/lap.json' with { type: 'json' };
-import { paint, doors, editions, notes, floorFooter, passLive, trailer } from './sections/markup.js';   // (r13c: the sections after the lap)
+import { paint, doors, editions, floorFooter, passLive, trailer } from './sections/markup.js';   // (r13c: the sections after the lap)
 
 // a section's picture at stages 0 and 1 is the frame its journey lands on (the last key still of its last clip), so
 // the words sit where they sit on the landing, and no second copy of the picture ships
@@ -18,7 +18,7 @@ const hd = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const N = GAME.name;
 
 // style sheets by the stage that switches them on
-const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [3, 'notes'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion'], [3, 'trailer'], [3, 'ui'], [4, 'phone']];
+const SHEETS = [[0, 'base'], [0, 'lap'], [1, 'type'], [1, 'layout'], [2, 'journey'], [3, 'light'], [3, 'ground'], [5, 'pass'], [6, 'drive'], [3, 'paint'], [3, 'doors'], [3, 'editions'], [5, 'lamp'], [3, 'floor'], [3, 'pass3d'], [3, 'motion'], [3, 'trailer'], [3, 'ui'], [3, 'loader'], [4, 'phone']];
 
 // a figure: the value, its unit and what it measures
 const fig = (k) => `<p class="fig"><span class="fig__v">${esc(PARTS[k][0])}</span><span class="fig__u">${esc(PARTS[k][1])}</span><span class="fig__k">${esc(LABEL[k])}</span></p>`;
@@ -198,14 +198,18 @@ ${sheets}
 
 // the sections after the journey's landings, each after the one its "after" names in content.js (r13a: the lap after the
 // race start, the modes after the lap; the film's section is out of the page for now)
-const AFTER = [{ id: 'lap', after: LAP.after, html: lap }, { id: 'paint', after: PAINT.after, html: paint }, { id: 'modes', after: MODES.after, html: doors }, { id: 'trailer', after: TRAILER.after, html: trailer }, { id: 'editions', after: EDITIONS.after, html: editions }, { id: 'notes', after: NOTES.after, html: notes }];   // (r13c: the modes as two doors; modes() and css/modes.css unhooked)
+const AFTER = [{ id: 'lap', after: LAP.after, html: lap }, { id: 'paint', after: PAINT.after, html: paint }, { id: 'modes', after: MODES.after, html: doors }, { id: 'trailer', after: TRAILER.after, html: trailer }, { id: 'editions', after: EDITIONS.after, html: editions }];   // (r13c: the modes as two doors; modes() and css/modes.css unhooked)
 const follow = (id) => AFTER.filter((x) => x.after === id).map((x) => x.html() + follow(x.id)).join('');
+
+// (r19) the loading screen: over the page from its first paint until the 3D is made (src/loader.js); without scripts it
+// is not there at all
+const loader = () => `<div class="ld" id="loader" role="status" aria-live="polite" aria-label="Loading"><div class="ld__in"><p class="ld__name" aria-hidden="true">${esc(N)}</p><div class="ld__bar" aria-hidden="true"><span class="ld__fill"></span></div><p class="ld__pct"><span data-ld-pct>0</span>%</p></div></div><noscript><style>.ld{display:none}</style></noscript>`;
 
 export function render(html, page, stage) {
   const kind = page === '404' ? 'missing' : page;   // (the 404 page is set as the legal pages are: LEGAL.missing)
   const title = page === 'index' ? META.title(N) : `${LEGAL[kind].title} · ${N}`;
   const body = page === 'index'
-    ? `${nav(stage)}<main id="page">${hero(stage)}${JOURNEY.map((s) => part(s, stage) + follow(s.id)).join('')}${stage >= 3 ? passLive() : pass(stage)}</main>${floorFooter()}`
+    ? `${stage >= 3 ? loader() : ''}${nav(stage)}<main id="page">${hero(stage)}${JOURNEY.map((s) => part(s, stage) + follow(s.id)).join('')}${stage >= 3 ? passLive() : pass(stage)}</main>${floorFooter()}`
     : legal(kind);
   return html
     .replace('<html lang="en"', `<html lang="en" data-stage="${stage}"`)

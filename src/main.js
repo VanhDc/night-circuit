@@ -25,6 +25,11 @@ addEventListener('unhandledrejection', (e) => tpl.errors.push(String(e.reason?.m
 const report = (m) => { tpl.errors.push(String(m)); console.error(m); };
 
 const ctx = { stage: STAGE, freeze: FREEZE, reduced: REDUCED, report, html, Q, mods: [] };
+// (r19) the loading screen (src/loader.js): for a visitor, not for captures or test browsers; ctx.loaded resolves when it
+// has gone (at once without it), and the hero's entrance waits for it
+ctx.loaderOn = !FREEZE && STAGE >= 3 && Q.get('loader') !== '0' && (!navigator.webdriver || Q.get('loader') === '1');
+html.classList.toggle('noloader', !ctx.loaderOn);
+ctx.loaded = ctx.loaderOn ? new Promise((r) => { ctx.loadedNow = r; }) : Promise.resolve();
 // what can wait for the page to be up (the hero's flicker data): resolved once __tpl.ready is set
 ctx.afterReady = new Promise((r) => { ctx.readyNow = r; });
 
@@ -79,6 +84,7 @@ async function boot() {
     };
     requestAnimationFrame(loop);
   }
+  if (ctx.loaderOn) import('./loader.js').then((m) => m.run(ctx)).catch(() => { document.getElementById('loader')?.remove(); ctx.loadedNow(); });
   html.classList.add('booted');
   tpl.ready = true;
   tpl.readyAt = performance.now();   // (what the first load is: everything asked for before this moment)
