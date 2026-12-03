@@ -39,3 +39,12 @@ html:not(.stage-gl) .pz__turn { display: none; }
 
 /* the footer after it: its name is drawn standing on the pit lane's floor (the page's text stays, clear, for reading) */
 .foot.floor.live { background: none; }
+
+/* (r19) the card is the subject: the words and the making smaller and quieter round it */
+.pz__head .hd { font-size: clamp(40px, 3.4vw, 64px); }
+.pz__head .line { font-size: var(--t-s); }
+.pz__make { width: clamp(260px, 16vw, 320px); gap: 18px; }
+.pz__make::before { display: none; }
+.pz__call { font-size: 22px; }
+.pz__lab { font-size: 11px; letter-spacing: .14em; }
+.pz__sws { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: 13px; }

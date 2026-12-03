@@ -23,6 +23,8 @@ import { Post } from '../../drive/gfx/post.js';
 import { ver } from '../media.js';
 import { makePouch } from './pouch.js';
 
+// (r19) the pass in a quiet studio: no pit-lane picture, no racer beside it, no haze; the wet floor and its reflections stay
+const PLAIN = true;
 const DISP_REF = 10;   // (disparity 1 at 10 m: nearer than the plate's foot)
 export const PIT = { url: 'landings/pit-wall.webp', depth: 'landings/pit-wall-depth.webp', h: 2.6, pitch: -0.89, hfov: 2 * Math.atan(18 / 50), vfov: 2 * Math.atan(10.125 / 50), near: 0.1, far: 1000 };
 const DEG = Math.PI / 180;
@@ -157,9 +159,9 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
   const plateM = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false,
     uniforms: { tPlate: { value: plate.tex }, tDisp: { value: plate.disp }, uGain: { value: 0.8 }, uInvProj: { value: new THREE.Matrix4() }, uCamRot: { value: new THREE.Matrix3() },
       uT: { value: new THREE.Vector3() }, uTan: { value: new THREE.Vector2(Math.tan(PIT.hfov / 2), Math.tan(PIT.vfov / 2)) }, uPitch: { value: PIT.pitch * DEG },
-      uZone: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uZoneK: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uCalm: { value: new THREE.Vector4(...CALM) } },
+      uZone: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uZoneK: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uCalm: { value: new THREE.Vector4(...CALM) }, uPlain: { value: PLAIN ? 1 : 0 } },
     vertexShader: 'varying vec2 vNdc; void main(){ vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
-    fragmentShader: `uniform sampler2D tPlate, tDisp; uniform float uGain, uPitch, uDpr; uniform mat4 uInvProj; uniform mat3 uCamRot; uniform vec3 uT; uniform vec2 uTan, uZoneK; uniform vec4 uZone[2], uCalm; varying vec2 vNdc;
+    fragmentShader: `uniform sampler2D tPlate, tDisp; uniform float uGain, uPitch, uDpr; uniform mat4 uInvProj; uniform mat3 uCamRot; uniform vec3 uT; uniform vec2 uTan, uZoneK; uniform float uPlain; uniform vec4 uZone[2], uCalm; varying vec2 vNdc;
     float zone(vec4 r, float soft){ vec2 p = gl_FragCoord.xy, c = (r.xy + r.zw) * 0.5, h = (r.zw - r.xy) * 0.5; vec2 q = max(abs(p - c) - h, 0.0); return 1.0 - smoothstep(0.0, soft, length(q)); }
     void main(){
       vec4 v = uInvProj * vec4(vNdc, 1.0, 1.0);
@@ -185,7 +187,12 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
       // under the words: darker and softer, faded in from well outside their boxes (no edge)
       float z = max(uZoneK.x * zone(uZone[0], 220.0 * uDpr), uZoneK.y * zone(uZone[1], 260.0 * uDpr));
       if (z > 0.001) col = mix(col, textureLod(tPlate, uv, 4.0).rgb * 0.3, z);
-      gl_FragColor = vec4(col * uGain, 1.0);
+      // (r19: a quiet studio behind the pass instead of the pit lane: near black, a soft pool of light behind the card,
+      // a little cooler toward the edges; the wet ground under it is the floor's own)
+      vec2 sp = vNdc - vec2(-0.03, 0.12);
+      vec3 studio = vec3(0.006, 0.0068, 0.008) + vec3(0.055, 0.05, 0.046) * exp(-dot(sp * vec2(0.9, 1.6), sp * vec2(0.9, 1.6)) * 1.6);
+      col = mix(col * uGain, studio, uPlain);
+      gl_FragColor = vec4(col, 1.0);
     }` });
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const pit = new THREE.Mesh(tri, plateM); pit.renderOrder = -10; pit.frustumCulled = false; scene.add(pit); disposables.push(tri, plate.tex, plate.disp, plateM);
@@ -309,7 +316,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
   const rs = RACER_AT[3] / Math.max(0.1, rlen);
   const rg = new THREE.Group(); rg.position.set(RACER_AT[0], 0, RACER_AT[1]); rg.rotation.y = RACER_AT[2]; rg.scale.setScalar(rs); rg.add(racer.mesh);
   // (r17: the pass is the subject; the racer, in the livery chosen, stands back in the dim at its left)
-  const RACER_ON = true; if (RACER_ON) scene.add(rg);
+  const RACER_ON = !PLAIN; if (RACER_ON) scene.add(rg);   // (r19: the pass alone: the racer beside it left the frame busy)
   for (const o of racer.mesh.children) { o.castShadow = false; o.receiveShadow = false; }
   {
     const half = RACER_AT[3] * 0.38, dx = Math.cos(RACER_AT[2]) * half, dz = -Math.sin(RACER_AT[2]) * half;
@@ -345,7 +352,7 @@ export async function makePassScene(renderer, { racerData, ibl = null, look = nu
   const hazes = [[34, 30, 9, 0.5], [70, 70, 16, 0.35]].map(([z, w, h, k]) => {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uK: { value: k * 0.018 }, uC: { value: new THREE.Vector3(1.0, 0.78, 0.55) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: HAZE_F });
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(0, h * 0.4, -z); p.renderOrder = -4; scene.add(p); disposables.push(m, p.geometry);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(0, h * 0.4, -z); p.renderOrder = -4; p.visible = !PLAIN; scene.add(p); disposables.push(m, p.geometry);
     return p;
   });
 
