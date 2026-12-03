@@ -13,7 +13,7 @@ const HW = 0.14;   // (half the width of a change, in notes)
 export function notesSection(ctx, el) {
   const { reduced, freeze } = ctx;
   const items = [...el.querySelectorAll('.nt')];
-  const srcs = items.map((n) => n.dataset.img), focus = items.map((n) => (n.dataset.focus ? n.dataset.focus.split(' ').map(Number) : null));
+  const srcs = items.map((n) => n.dataset.reel), focus = items.map((n) => (n.dataset.focus ? n.dataset.focus.split(' ').map(Number) : null));
   const N = items.length;
   let scene = null, live = false, shown = -1, circle = null;
   // where the notes stand in the section's progress: note i's own stretch, the changes between
@@ -49,10 +49,10 @@ export function notesSection(ctx, el) {
   // live scene takes over on the same picture
   const stand = el.querySelector('.notes__stand img');
   const placeStand = () => {
-    const f = focus[0]; if (!stand || !f || !stand.naturalWidth) return;
-    const W = innerWidth, H = innerHeight, iw = stand.naturalWidth, ih = stand.naturalHeight;
-    const k = Math.max(W / iw, H / ih) * f[2], cx = W * 0.67, cy = H * 0.53;
-    Object.assign(stand.style, { position: 'absolute', width: `${iw * k}px`, height: `${ih * k}px`, maxWidth: 'none', left: `${cx - f[0] * iw * k}px`, top: `${cy - f[1] * ih * k}px`, objectFit: 'fill' });
+    if (!stand) return;
+    const W = innerWidth, H = innerHeight, portrait = W / H < 0.9, r = portrait ? Math.min(H * 0.2, W * 0.42) : H * 0.316;
+    const cx = portrait ? W * 0.5 : W * 0.67, cy = portrait ? H * 0.33 : H * 0.53;
+    Object.assign(stand.style, { position: 'absolute', width: `${2 * r}px`, height: `${2 * r}px`, left: `${cx - r}px`, top: `${cy - r}px`, objectFit: 'cover', borderRadius: '50%', maxWidth: 'none' });
   };
   if (stand) { stand.complete ? placeStand() : stand.addEventListener('load', placeStand, { once: true }); addEventListener('resize', placeStand); }
   function tick() { mark(at(pinned(el)).cur); }
@@ -64,15 +64,16 @@ export function notesSection(ctx, el) {
       const env = await engine.env();
       const mod = await import('./notes-scene.js');
       scene = await mod.makeNotesScene(engine.stage, env, srcs, focus);
+      if (freeze) await scene.loadRest();   // (captures: every reel there before the first frame)
       this.scene = scene;
       await engine.compile(scene.scene, scene.camera);
     },
     warm(engine) {
       const info = { ...engine.stage.size, T: 0 };
-      scene.update({ a: 0, b: 0, w: 0, yaw: 0, pitch: 0.3, px: 0.5, py: 0.5, frameTop: 0, q: 1 }, info);
+      scene.update({ a: 0, b: 0, w: 0, frame: 0, phase: 0, yaw: 0, pitch: 0.3, px: 0.5, py: 0.5, frameTop: 0, q: 1 }, info);
       engine.stage.warmScene('3d', (r, t) => scene.render(r, t), info);
     },
-    ready() { live = true; el.classList.add('live'); },
+    ready() { live = true; el.classList.add('live'); scene?.loadRest?.(); },
     dropped() { live = false; el.classList.remove('live'); },
     item(t, dt, P, info) {
       const r = box(el), vh = innerHeight;
@@ -82,11 +83,13 @@ export function notesSection(ctx, el) {
       // the turn: slow with the clock, with the scroll, a spin at each change, and the visitor's drag with its weight
       if (!D.on && dt) { D.yaw += D.v * dt; D.v *= Math.exp(-dt / 0.9); }
       const spins = [1, 2].reduce((a, k) => { const w = clamp((s.f - (k - HW)) / (2 * HW)); return a + w * w * (3 - 2 * w); }, 0);
-      const yaw = (reduced ? 0 : t * 0.22) + s.f * 1.1 + spins * Math.PI * 0.85 + D.yaw;
+      const yaw = (reduced ? 0 : t * 0.22) + s.f * Math.PI * 2.2 + spins * Math.PI * 0.85 + D.yaw;
+      // the zoetrope: each slot's turn (eleven round the middle) is the next frame; the reel also runs by itself, slowly
+      const turns = (yaw * 11) / (2 * Math.PI), frame = (((Math.floor(turns + (reduced ? 0 : t * 8)) % 24) + 24) % 24), phase = turns - Math.floor(turns);
       const pitch = 0.32 + (P.y - 0.5) * 0.25;
       // (the pin's top on screen: the section's while it comes, 0 while it holds, its bottom's less a screen as it goes)
       const frameTop = r.top > 0 ? r.top : Math.min(0, r.bottom - vh);
-      circle = scene.update({ a: s.a, b: s.b, w: s.w, yaw, pitch, px: P.x, py: P.y, frameTop, q: info.q ?? 1 }, info);
+      circle = scene.update({ a: s.a, b: s.b, w: s.w, frame, phase, yaw, pitch, px: P.x, py: P.y, frameTop, q: info.q ?? 1 }, info);
       return {
         kind: '3d', top: r.top, bottom: r.bottom, share: Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / vh,
         feather: [r.top > 0 ? vh * 0.2 : 0, r.bottom < vh ? vh * 0.2 : 0], line: [0, 0],

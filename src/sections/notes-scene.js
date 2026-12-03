@@ -1,5 +1,7 @@
-// Build notes' scene (r19; the section is src/sections/notes.js): a slotted glass sphere hanging before the note's
-// gameplay frame. The sphere is no mesh: its own shader marches a distance field (a thick shell cut with rows of rounded
+// Build notes' scene (r19; the section is src/sections/notes.js): a slotted glass sphere that is a zoetrope: the note's
+// reel of gameplay frames plays on a screen inside it, seen through its slots, each slot's turn the next frame (the
+// first moving pictures were drums with slits). Before r19's zoetrope it hung before the note's frame; the notes below
+// describe the glass, still the same. The sphere is no mesh: its own shader marches a distance field (a thick shell cut with rows of rounded
 // capsule slots, their edges filleted) and follows each ray in and out of the glass, through the near wall and the far
 // one, to the frame behind it, which it bends, splits a little by colour and brings into focus; through the slots the
 // frame is seen straight. A light in front of the sphere throws its slots onto the frame as moving capsules of light
@@ -62,7 +64,7 @@ uniform mat3 uRotInv; uniform vec3 uC; uniform float uR; uniform vec3 uL; unifor
 varying vec3 vW; varying vec4 vClip;
 void main(){
   vec3 hit = vW; vec2 uv = (hit.xy - uPR.xy) / uPR.zw;
-  vec3 c = frameAt(uv, hit, 3.0);   // (the frame out of focus behind: the sphere is where it is sharp)
+  vec3 c = vec3(0.02, 0.021, 0.024);   // (r19 zoetrope: a dark wall behind; the reel is inside the sphere)
   // the light in front of the sphere: a pool round it, the shell's shadow in it, the slots' light through it
   vec3 toL = uL - hit; vec3 d = normalize(toL);
   vec3 o = uRotInv * ((hit - uC) / uR), dd = normalize(uRotInv * d);
@@ -85,7 +87,15 @@ const GLASS_F = /* glsl */ `
 ${FIELD}
 ${BACK}
 uniform mat3 uRot, uRotInv; uniform vec3 uC; uniform float uR; uniform float uSteps;
+uniform sampler2D tRA, tRB; uniform vec2 uFrame; uniform float uMixR, uDipR, uStrobe; uniform vec3 uCamR, uCamU;
 varying vec3 vW;
+// the reel: 24 frames, 4 across and 6 down; the screen inside the sphere faces the viewer, a 16:9 frame as tall as the ball
+vec3 reel(sampler2D t, float f, vec2 uv){ uv = clamp(uv, 0.004, 0.996); float c = mod(f, 4.0), r = floor(f / 4.0);
+  return textureLod(t, vec2((c + uv.x) / 4.0, 1.0 - (r + 1.0 - uv.y) / 6.0), 0.0).rgb; }
+vec3 screenAt(vec3 pw){ vec3 d = pw - uC; vec2 s = vec2(dot(d, uCamR), dot(d, uCamU)) / uR;
+  vec2 uv = vec2(s.x * 0.3, s.y * 0.36) + vec2(0.5, 0.42);   // (the frame's lower middle, its track and cars: the night sky cropped away)
+  float edge = 1.0 - 0.45 * smoothstep(0.6, 1.0, length(s));   // (darker toward the ball's rim, where the screen curves away)
+  return mix(reel(tRA, uFrame.x, uv), reel(tRB, uFrame.y, uv), uMixR) * uDipR * uStrobe * edge; }
 vec3 nrm(vec3 p){ const vec2 e = vec2(0.0012, -0.0012); return normalize(e.xyy * field(p + e.xyy) + e.yyx * field(p + e.yyx) + e.yxy * field(p + e.yxy) + e.xxx * field(p + e.xxx)); }
 // the room the glass mirrors: the hangar's dark, a warm softbox high at the left, a cool strip at the right, a line of
 // light overhead (its highlights draw the slots' rounded edges)
@@ -102,7 +112,7 @@ void main(){
   float B = 1.0 + T, b = dot(ro, rd), q = dot(ro, ro) - B * B, h = b * b - q;
   if (h < 0.0) discard;
   h = sqrt(h); float t = max(0.0, -b - h), tEnd = -b + h;
-  vec3 col = vec3(0.0); float trans = 1.0, inGlass = 0.0; bool any = false; bool inside = false;
+  vec3 col = vec3(0.0); float trans = 1.0, inGlass = 0.0; bool any = false; bool inside = false; bool screen = false;
   for (int pass = 0; pass < 5; pass++) {
     bool hit = false;
     for (int i = 0; i < 80; i++) {
@@ -115,6 +125,8 @@ void main(){
     if (!hit) break;
     any = true;
     vec3 p = ro + rd * t, n = nrm(p); if (inside) { n = -n; inGlass += t; }
+    // (out of the hollow onto the far wall's inside: the reel, seen sharp through a slot, bent through the glass)
+    if (!inside && length(p) < 1.0) { col += trans * screenAt(uC + uRot * (p * uR)) * exp(-inGlass * vec3(0.5, 0.32, 0.26) * 0.6) * 1.9; screen = true; break; }
     float ci = clamp(-dot(rd, n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - ci, 5.0);
     vec3 rl = reflect(rd, n);
     col += trans * F * env(uRot * rl);
@@ -125,15 +137,7 @@ void main(){
     b = dot(ro, rd); q = dot(ro, ro) - B * B; h = b * b - q; tEnd = h > 0.0 ? -b + sqrt(h) : 0.0;
   }
   if (!any) discard;
-  // out of the glass, on to the frame: the bent ray and the straight one; the colours spread along their difference
-  vec3 roF = uC + uRot * (ro * uR), rdF = normalize(uRot * rd), h1, h0;
-  vec2 uv = planeUv(roF, rdF, h1), uv0 = planeUv(roW, rdW, h0), dv = uv - uv0;
-  vec3 bg;
-  bg.r = frameAt(uv0 + dv * 1.035, h1, 0.2).r;
-  bg.g = frameAt(uv, h1, 0.2).g;
-  bg.b = frameAt(uv0 + dv * 0.965, h1, 0.2).b;
-  vec3 tint = exp(-inGlass * vec3(0.5, 0.32, 0.26) * 0.6);   // (the glass's body: a little cool where it is thick)
-  col += trans * bg * tint * 1.35;   // (through the glass the frame is lit and sharp: a window into the dim world)
+  if (!screen) col += trans * vec3(0.006, 0.0065, 0.008);   // (a ray that leaves the ball: the dark room behind)
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -142,18 +146,19 @@ export async function makeNotesScene(stage, env, srcs, focus = []) {
   const camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.1, 200);
   const disposables = [];
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.decoding = 'async'; img.onload = () => res(img); img.onerror = rej; img.src = new URL(src, document.baseURI).href; });
-  const imgs = await Promise.all(srcs.map(load));
-  const tex = imgs.map((img) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; disposables.push(t); return t; });
-  // (each picture brought to one level: its mean measured on a small copy)
-  const meanOf = (img) => { const c = document.createElement('canvas'); c.width = 40; c.height = 25; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 40, 25); const d = g.getImageData(0, 0, 40, 25).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return s / (d.length / 4); };
-  const means = imgs.map(meanOf), mid = [...means].sort((a, b) => a - b)[1] ?? means[0];
-  const gains = means.map((m) => Math.min(2.2, Math.max(0.8, Math.pow(mid / Math.max(1, m), 1.6))));
+  // the reels: the first loaded with the scene, the others once the stage is up (loadRest), so the stage is made sooner
+  // (no mipmaps: a frame is drawn near its own size)
+  const mk = (img) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; disposables.push(t); return t; };
+  const tex = srcs.map(() => null); tex[0] = mk(await load(srcs[0]));
+  const reelOf = (i) => tex[i] ?? tex[0];
+  let resting = null;
+  const loadRest = () => (resting ||= Promise.all(srcs.slice(1).map((src, k) => load(src).then((img) => { tex[k + 1] = mk(img); }).catch(() => {}))));
 
   const U = {
-    tA: { value: tex[0] }, tB: { value: tex[0] }, uFitA: { value: new THREE.Vector2(1, 1) }, uOffA: { value: new THREE.Vector2() }, uFitB: { value: new THREE.Vector2(1, 1) }, uOffB: { value: new THREE.Vector2() },
+    tA: { value: null }, tB: { value: null }, uFitA: { value: new THREE.Vector2(1, 1) }, uOffA: { value: new THREE.Vector2() }, uFitB: { value: new THREE.Vector2(1, 1) }, uOffB: { value: new THREE.Vector2() },
     uPZ: { value: -30 }, uPR: { value: new THREE.Vector4() }, uWipe: { value: new THREE.Vector3(0, 0, -1) }, uDim: { value: 0.26 }, uGainA: { value: 1 }, uGainB: { value: 1 },
     uRot: { value: new THREE.Matrix3() }, uRotInv: { value: new THREE.Matrix3() }, uC: { value: new THREE.Vector3() }, uR: { value: 1 }, uL: { value: new THREE.Vector3() },
-    uLight: { value: new THREE.Vector2(1.1, 0.03) }, uLeft: { value: 0.04 }, uPortrait: { value: 0 }, uSteps: { value: 80 },
+    uLight: { value: new THREE.Vector2(0.7, 0.012) }, tRA: { value: null }, tRB: { value: null }, uFrame: { value: new THREE.Vector2() }, uMixR: { value: 0 }, uDipR: { value: 1 }, uStrobe: { value: 1 }, uCamR: { value: new THREE.Vector3(1, 0, 0) }, uCamU: { value: new THREE.Vector3(0, 1, 0) }, uLeft: { value: 0.04 }, uPortrait: { value: 0 }, uSteps: { value: 80 },
   };
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: PLANE_F, depthWrite: false }));
   plane.renderOrder = -2; plane.frustumCulled = false; scene.add(plane);
@@ -161,15 +166,6 @@ export async function makeNotesScene(stage, env, srcs, focus = []) {
   glass.frustumCulled = false; scene.add(glass);
   disposables.push(plane.geometry, plane.material, glass.geometry, glass.material);
 
-  // (cover-fitted; with a note's focus [x, y, zoom] (picture coordinates from its top left) that point stands behind the
-  // sphere, the picture that much larger: its subject is what the glass looks at)
-  const fit = (i, aspect, at) => {
-    const img = imgs[i], ia = img.width / img.height, f = focus[i];
-    let fw = ia > aspect ? aspect / ia : 1, fh = ia > aspect ? 1 : ia / aspect;
-    if (!f) return [fw, fh, (1 - fw) / 2, (1 - fh) / 2];
-    fw /= f[2]; fh /= f[2];
-    return [fw, fh, f[0] - at.x * fw, (1 - f[1]) - at.y * fh];
-  };
   const rot = new THREE.Matrix4(), _v = new THREE.Vector3(), eu = new THREE.Euler();
   const Z = -12, PZ = -30;   // (the sphere's depth; the frame's, well behind it)
   const st = { cx: 0, cy: 0, r: 0 };
@@ -196,10 +192,6 @@ export async function makeNotesScene(stage, env, srcs, focus = []) {
       const hp = Math.tan((camera.fov * Math.PI) / 360) * -PZ * 1.12, wp = hp * aspect;
       U.uPZ.value = PZ; U.uPR.value.set(-wp, -hp, 2 * wp, 2 * hp);
       plane.position.set(0, 0, PZ); plane.scale.set(2 * wp, 2 * hp, 1);
-      const at = { x: (U.uC.value.x * (PZ / Z) + wp) / (2 * wp), y: (U.uC.value.y * (PZ / Z) + hp) / (2 * hp) };   // (the sphere's place on the frame, 0..1)
-      const fa = fit(s.a, aspect, at), fb = fit(s.b, aspect, at);
-      U.tA.value = tex[s.a]; U.tB.value = tex[s.b]; U.uFitA.value.set(fa[0], fa[1]); U.uOffA.value.set(fa[2], fa[3]); U.uFitB.value.set(fb[0], fb[1]); U.uOffB.value.set(fb[2], fb[3]);
-      U.uGainA.value = gains[s.a]; U.uGainB.value = gains[s.b];
       // the opening: from the sphere's place on the frame, out past the farthest corner
       const ox = U.uC.value.x * (PZ / Z), oy = U.uC.value.y * (PZ / Z);
       const far = Math.hypot(wp + Math.abs(ox), hp + Math.abs(oy)) + 1;
@@ -208,6 +200,11 @@ export async function makeNotesScene(stage, env, srcs, focus = []) {
       // the light: in front of the sphere, high at the left
       U.uL.value.set(U.uC.value.x - R * 1.6, U.uC.value.y + R * 1.3, Z + R * 5.2);
       U.uSteps.value = s.q < 0.5 ? 48 : 80;
+      // the reel: the frame for the sphere's turn, the next note's reel loaded through a dip, the shutter's flicker
+      U.tRA.value = reelOf(s.a); U.tRB.value = reelOf(s.b); U.uFrame.value.set(s.frame, s.frame);
+      const w = s.w, k = Math.min(1, Math.max(0, (w - 0.35) / 0.3)); U.uMixR.value = k * k * (3 - 2 * k); U.uDipR.value = 1 - 0.8 * Math.sin(Math.PI * w);
+      U.uStrobe.value = 0.86 + 0.14 * Math.cos(2 * Math.PI * (s.phase ?? 0));
+      U.uCamR.value.setFromMatrixColumn(camera.matrixWorld, 0); U.uCamU.value.setFromMatrixColumn(camera.matrixWorld, 1);
       // on screen
       _v.copy(U.uC.value).project(camera);
       st.cx = (_v.x * 0.5 + 0.5) * info.cssW; st.cy = (-_v.y * 0.5 + 0.5) * info.cssH + s.frameTop;
@@ -215,6 +212,7 @@ export async function makeNotesScene(stage, env, srcs, focus = []) {
       return { ...st };
     },
     render(r, target) { r.setRenderTarget(target); r.render(scene, camera); },
+    loadRest,
     dispose() { for (const d of disposables) d.dispose?.(); },
   };
 }

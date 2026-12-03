@@ -121,7 +121,7 @@ export function notes() {
     <p class="ui-eyebrow notes__eyebrow">${esc(NOTES.kicker)}</p>
     <h2 class="hd notes__head" id="notes-title">${hd(NOTES.headline)}</h2>
     <ol class="notes__list">${NOTES.items.map((n, i) => `
-      <li class="nt${i ? '' : ' on'}" data-note="${esc(n.id)}" data-img="${esc(n.src)}"${n.focus ? ` data-focus="${esc(n.focus.join(' '))}"` : ''}>
+      <li class="nt${i ? '' : ' on'}" data-note="${esc(n.id)}" data-img="${esc(n.src)}" data-reel="notes/reel-${esc(n.id)}.webp"${n.focus ? ` data-focus="${esc(n.focus.join(' '))}"` : ''}>
         <button class="nt__b" type="button" aria-current="${i ? 'false' : 'true'}"><span class="nt__date"><span class="nt__d">${esc(n.date[0])}</span><span class="nt__m">${esc(n.date[1])}</span></span>
         <span class="nt__line">${esc(n.line)}</span></button>
         <span class="sr-only">${esc(n.alt)}</span>

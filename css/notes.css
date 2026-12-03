@@ -4,8 +4,8 @@
 .notes { position: relative; z-index: 3; height: 300vh; background: transparent; }
 .notes__pin { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; }
 .notes__stand { position: absolute; inset: 0; margin: 0; }
-.notes__stand img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.38) saturate(.9); }
-.notes__stand::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(5, 8, 12, .96), rgba(5, 8, 12, .9) 40%, rgba(5, 8, 12, .3) 68%, rgba(5, 8, 12, .1) 86%); }
+.notes__stand img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); box-shadow: inset 0 0 60px rgba(0,0,0,.8); }
+.notes__stand { background: #06070a; }
 .notes.live .notes__stand { visibility: hidden; }
 .notes.live.over, .notes.live.over * { cursor: grab; }
 .notes.held, .notes.held * { cursor: grabbing; }
@@ -26,4 +26,3 @@
 .nt.on .nt__d { font-size: clamp(72px, 6vw, 112px); }
 .nt.on .nt__line { max-height: 6em; opacity: 1; }
 .nt__b:hover .nt__date { color: rgba(238, 241, 244, .82); }
-@media (max-aspect-ratio: 9 / 10) { .notes__stand::after { background: linear-gradient(to top, rgba(5, 8, 12, .96), rgba(5, 8, 12, .9) 45%, rgba(5, 8, 12, .2) 75%); } }
