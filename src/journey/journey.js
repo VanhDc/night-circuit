@@ -33,10 +33,11 @@ const SEAM_SCR = 0.1;                                         //       (a fade o
 const REST_LAG = 2;                                           // (r18-fix) frames a take may be short of its end and still take its landing's resting still over it
 const HOLD = 0.08;                                            // screens at each end of a move where the camera holds (r12a1: 0.06 crossed in a few frames of a wheel)
 const SINK = 28;                                              // px the words sink by as they leave
-const MIX0 = 12, MIX1 = 24;                                    // px a frame pair may move and still be mixed whole / at all (r17 merge, Clip.mixOf)
+let MIX0 = 4, MIX1 = 8;   // (owner 12-05: the circuit read blurry while scrolling: pairs moving 12 to 24 px mixed into a double image; was 12, 24; ?mix0=&mix1= to compare)                                    // px a frame pair may move and still be mixed whole / at all (r17 merge, Clip.mixOf)
 
 export async function mount(ctx) {
   const { html, freeze, reduced, Q, report } = ctx;
+  if (Q.get('mix0')) MIX0 = +Q.get('mix0'); if (Q.get('mix1')) MIX1 = +Q.get('mix1');
   html.classList.add('journey');
   const DAMP = Q.has('damp') ? +Q.get('damp') : 0;   // measured: Lenis alone already hides the wheel steps (scrub gate)
   const HAND = Q.get('hand') === 'cover' ? 'cover' : 'camera', COVER = 0.2;   // cover: share of the section the slide takes

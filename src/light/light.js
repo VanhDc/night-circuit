@@ -10,7 +10,7 @@
 import { createRelight } from './relight.js';
 import { picBox } from '../journey/framing.js';
 import { createGround } from './ground.js';
-import { strike, entrance, wave as waveAt, WAVE } from './entrance.js';
+import { strike, entrance, wave as waveAt, WAVE, ignition } from './entrance.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
@@ -57,7 +57,9 @@ const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 export async function mount(ctx) {
   const { html, freeze, reduced, Q, report } = ctx;
   html.classList.add('light');
+  const IGN0 = Q.get('ign') === '0';   // (current hero + ignition: ?ign=0 plays the entrance without the ignition)
   const VARIANT = { enter: Q.get('enter') === 'banks' ? 'banks' : 'wave', lamp: Q.get('lamp') ?? 'follow' };
+  const LAMPX = clamp(Number(Q.get('lampx') ?? 6), 0.2, 10);   // the work lamp brighter, so it shows more of the set (owner, 12-05; ?lampx=1: as before)
   html.classList.add(`enter-${VARIANT.enter}`);
   // without WebGL2 (or with gl=0) the stills stay and there is no lamp
   const GLOK = Q.get('gl') !== '0' && (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })();
@@ -307,13 +309,14 @@ export async function mount(ctx) {
     let power = 1, lift = mix(rest.lift ?? 60, job.lift ?? 60, k), backW = 1 - leave;
 
     // the hero's entrance
-    let wave = null;
+    let wave = null, ign = null;
     if (inHero && !gl) {
       heroWords(99, 1);   // no lamp: the hero still and its words, as at stage 2
     } else if (inHero && VARIANT.enter === 'wave') {
       // the sweeps: the lamp waits in the dark until the last front has landed, then strikes at its rest and is handed on
       const t = heroT0 == null ? 0 : T - heroT0;
       wave = reduced ? null : waveAt(t);
+      ign = reduced || IGN0 ? null : ignition(t);   // the ignition: the entrance's last beat (?ign=0: without it)
       power = reduced ? 1 : ss(WAVE.lamp[0], WAVE.lamp[1], t);
       const back = reduced ? 1 : ss(WAVE.lamp[1], WAVE.lamp[1] + 0.8, t);
       u = mix(rest.u, u, back); vv = mix(rest.v, vv, back); lift = mix(rest.lift ?? 60, lift, back);
@@ -363,7 +366,7 @@ export async function mount(ctx) {
       const panel = rest.dir ? { dir: rest.dir, cone: rest.cone, spot: 1 - wHand, col: rest.col } : {};
       // (the hero's anchor feeds the transfer only, so the sweeps stay)
       // the plates' sharpen eases out with the hand-off, so the seam's last frame is J1's first exactly
-      const lamp = { push: inHero ? pushNow : 0, pushAt: PUSH.at, power: LAMP0 ? 0 : power, practical: 0, anchor: 0, radius, gain, gamma: mix(rest.gamma ?? 1, HAND.gamma, wHand), ...panel, sharp: SHARP * (1 - leave), flick,
+      const lamp = { exp: mix(1, LAMPX, wHand), ign: inHero ? ign : null, push: inHero ? pushNow : 0, pushAt: PUSH.at, power: LAMP0 ? 0 : power, practical: 0, anchor: 0, radius, gain, gamma: mix(rest.gamma ?? 1, HAND.gamma, wHand), ...panel, sharp: SHARP * (1 - leave), flick,
         rest: !LAMP0 && LANDINGS.W?.source === 'final' && LANDINGS.W.anchor ? rest : null };   // the render's own lamp, for the transfer
       // in the set's own frame: the render's lamp at rest (rest.P, cm) and its slow drift about it, the pointer's lamp
       // placed off the surface under the pointer; at rest the frame is the render's exactly (the hero's anchor)
@@ -416,7 +419,7 @@ export async function mount(ctx) {
         }
       }
     }
-    state = { set: hasSet ? 'W' : null, relit: !!hasSet, here, lights: flick ? +(flick.w.reduce((a, b) => a + b, 0) / flick.w.length).toFixed(3) : 0, open: flick ? +flick.rest.toFixed(3) : 0, power: +power.toFixed(3), u: +u.toFixed(3), v: +vv.toFixed(3), hold: +hold.toFixed(2), wave: wave ? +wave.R.toFixed(0) : null, fronts: wave ? wave.fronts.length : 0, variant: VARIANT };
+    state = { set: hasSet ? 'W' : null, relit: !!hasSet, here, lights: flick ? +(flick.w.reduce((a, b) => a + b, 0) / flick.w.length).toFixed(3) : 0, open: flick ? +flick.rest.toFixed(3) : 0, power: +power.toFixed(3), u: +u.toFixed(3), v: +vv.toFixed(3), hold: +hold.toFixed(2), ign: ign ? +ign.k.toFixed(3) : 0, wave: wave ? +wave.R.toFixed(0) : null, fronts: wave ? wave.fronts.length : 0, variant: VARIANT };
   }
   function hideCanvas() {
     if (cv.style.opacity !== '0') cv.style.opacity = '0';

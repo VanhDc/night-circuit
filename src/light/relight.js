@@ -40,7 +40,7 @@ uniform vec3 camPos, camF, camR, camU;
 uniform vec2 tanHalf, texSize;
 uniform float near, far;
 uniform vec3 lampPos, lampCol;
-uniform float lampPow, lampRad, bulbRad, haze, glare, grain, seed, shadowOn, shade;
+uniform float lampPow, lampRad, bulbRad, haze, glare, grain, seed, shadowOn, shade, lampExp;   // lampExp: the lamp's light on the surfaces, after its tone curve (owner 12-05: brighter, more of the set shows)
 // the work lamp is a panel with barn doors (the render's rect light): it throws light along lampDir, cos-weighted and cut
 // between the cone's inner and outer angle (cosines); lampSpot 0 is a bare bulb, 1 the panel
 uniform vec3 lampDir;
@@ -178,6 +178,189 @@ vec3 harbourGrade(vec3 a){
   vec3 hi = y2 * htn(vec3(1.01, 1.0, 0.97)) + chroma * ck;
   return clamp(mix(sh, hi, hss(0.30, 0.85, V)), 0.0, 1.0);
 }
+
+// ---- the ignition (current hero + ignition): the entrance's last beat. The racer's rear thrusters spool, burn and wind
+// down; the burn lights the name warm, the hover pads glow teal under the hull and the wet floor carries the fire.
+// Added light in linear (before the grade), from the render's passes; zero while igOn is 0.
+uniform float igOn, igK, igBurst, igPilot, igFlen, igPad, igTime, igK2, igBurst2, igFlen2;   // ..2: the right (far) thruster, a beat behind
+uniform vec3 igNoz[2], igDir, igUp, igKey;
+uniform vec2 igNozS[2], igTipS[2];
+uniform vec3 igPuck[6];
+float igH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float igN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(igH(i), igH(i + vec2(1.0, 0.0)), f.x), mix(igH(i + vec2(0.0, 1.0)), igH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float igF(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a * igN(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+float igBx(vec2 p, vec4 b){ vec2 a = smoothstep(b.xy - 6.0, b.xy, p) * smoothstep(b.zw + 6.0, b.zw, p); return a.x * a.y; }
+void igClosest(vec3 rd, vec3 A, vec3 D, float L, out float t, out float s, out float h){
+  vec3 w = camPos - A; float b = dot(rd, D), d = dot(rd, w), e = dot(D, w), den = max(1.0 - b * b, 1e-4);
+  s = clamp((e - b * d) / den, 0.0, L); t = max(dot(A + D * s - camPos, rd), 0.0);
+  h = length(camPos + rd * t - (A + D * s));
+}
+// diffuse + GGX of a sphere light at lp (intensity I, colour lcol)
+vec3 igShade(vec3 P, vec3 N, vec3 V, vec3 base, vec3 orm, vec3 lp, vec3 lcol, float I, float lrad){
+  vec3 Lv = lp - P; float r2 = dot(Lv, Lv), r = sqrt(r2); vec3 L = Lv / r;
+  float NoL = dot(N, L); if (NoL <= 0.0) return vec3(0.0);
+  float ao = orm.r, rough = max(orm.g, 0.2), metal = orm.b;
+  vec3 H = normalize(L + V);
+  float NoV = max(dot(N, V), 1e-3), NoH = max(dot(N, H), 0.0), VoH = max(dot(V, H), 0.0);
+  float a = rough * rough, as = clamp(a + lrad / (2.0 * r), 0.0, 1.0), nrm = (a / as) * (a / as);
+  float as2 = as * as, dd = NoH * NoH * (as2 - 1.0) + 1.0, D = as2 / (PI * dd * dd), a2 = a * a;
+  float Vis = 0.5 / max(NoL * sqrt(NoV * NoV * (1.0 - a2) + a2) + NoV * sqrt(NoL * NoL * (1.0 - a2) + a2), 1e-5);
+  vec3 F0 = mix(vec3(0.04), base, metal), F = F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
+  vec3 b = mix(base, vec3(dot(base, vec3(0.2126, 0.7152, 0.0722))), 0.5);
+  vec3 f = (1.0 - metal) * b / PI * (1.0 - F) + D * Vis * F * nrm;
+  return f * NoL * lcol * I * 1e4 / (r2 + lrad * lrad) * mix(1.0, ao, 0.6);
+}
+float igShadow(vec3 P, vec3 N, float d, vec3 lp, float lrad){
+  vec3 Lv = lp - P; float r = length(Lv); vec3 L = Lv / r;
+  float span = min(r - lrad * 1.5, 600.0), sh = 1.0, j = ign(gl_FragCoord.xy + igTime * 60.0);
+  vec3 S0 = P + N * (1.5 + 0.004 * d);
+  for (int i = 0; i < 14; i++){
+    float k = (float(i) + j) / 14.0, t = span * k * k;
+    vec3 sp = project(S0 + L * t);
+    if (sp.x < 0.0 || sp.x > 1.0 || sp.y < 0.0 || sp.y > 1.0) break;
+    float ds = depthAt(vec2(sp.x, 1.0 - sp.y)), dz = sp.z - ds, thick = 6.0 + 0.012 * sp.z;
+    if (dz > thick && dz < 160.0) { sh -= 0.2 * smoothstep(thick, thick * 2.5, dz); if (sh <= 0.0) break; }
+  }
+  return clamp(sh, 0.0, 1.0);
+}
+float igScatter(vec3 ro, vec3 rd, float tmax, vec3 lp, float fall){
+  vec3 q = lp - ro; float s0 = dot(q, rd); float h = max(length(q - rd * s0), 1.0);
+  return (atan((tmax - s0) / h) - atan(-s0 / h)) / h * exp(-h / fall);
+}
+// the jet: a white-hot core, a ragged orange body licked thin at its edge, a wisp of a tail
+vec3 igFlame(vec3 rd, float sceneT, vec3 A, float i, float bw){
+  float k = i < 0.5 ? igK : igK2, flen = i < 0.5 ? igFlen : igFlen2, time = igTime, bst = i < 0.5 ? igBurst : igBurst2;
+  float t, s, h; igClosest(rd, A - vec3(0.0, 0.0, 1.0), igDir, flen * 1.3, t, s, h);
+  float sn = clamp(s / max(flen, 1.0), 0.0, 1.3);
+  float tc, sc, hc; igClosest(rd, A - vec3(0.0, 0.0, 9.0), igDir, flen * 1.15, tc, sc, hc);
+  float snc = clamp(sc / max(flen, 1.0), 0.0, 1.15);
+  float r = 23.0 * bw * (1.0 + 0.35 * sn) * (1.0 - 0.72 * smoothstep(0.35, 1.0, sn)) * (0.75 + 0.25 * k);
+  float occ = smoothstep(-25.0, 5.0, sceneT - t);
+  float n = igF(vec2(s * 0.03 - time * 6.0 + i * 13.0, h / r * 1.6 + time * 1.7));
+  float n2 = igF(vec2(s * 0.08 - time * 11.0 + i * 7.0, h / r * 3.0 - time * 2.3));
+  float n3 = igF(vec2(s * 0.16 - time * 15.0 + i * 3.0, h / r * 4.5 - time * 3.0));
+  float body = exp(-pow(h / (r * (0.85 + 0.35 * n)), 2.6)) * smoothstep(0.0, 0.06, sn) * (1.0 - smoothstep(0.80, 1.08, sn));
+  body *= smoothstep(0.0, 0.35, body - 0.3 * (n3 - 0.45) * smoothstep(0.35, 0.9, h / r));
+  float wisp = exp(-pow((h - 1.0) / (3.2 + 2.0 * n2), 2.0)) * smoothstep(0.62, 0.9, sn) * (1.0 - smoothstep(1.02, 1.26, sn + 0.12 * (n - 0.5)));
+  float core = exp(-pow(hc / (r * (0.34 + 0.12 * n2)), 2.0)) * exp(-snc * 1.4) * smoothstep(0.85, 0.42, snc + 0.3 * (n - 0.5));
+  float tongues = smoothstep(0.45, 0.75, n2) * exp(-pow(h / (r * 1.25), 4.0)) * smoothstep(0.25, 0.7, sn);
+  float tip = 1.0 - smoothstep(0.78, 1.18, sn + 0.3 * (n - 0.5));
+  float hot = pow(max(1.0 - sn, 0.0), 1.2);
+  float hr = clamp(h / r, 0.0, 1.0);
+  vec3 c = core * vec3(1.0, 0.9, 0.58) * 2.4 + wisp * vec3(1.0, 0.56, 0.28) * 0.42
+         + body * mix(mix(vec3(1.0, 0.62, 0.16), vec3(1.0, 0.26, 0.04), smoothstep(0.35, 0.9, hr)), vec3(1.0, 0.7, 0.3), hot * 0.5) * (1.1 + 1.4 * n) * tip * 1.3
+         + tongues * vec3(1.0, 0.36, 0.06) * 2.2 * tip * (1.0 - smoothstep(0.7, 1.0, sn))
+         + exp(-pow(h / (r * 0.4), 2.0)) * exp(-sn * 14.0) * vec3(0.35, 0.55, 1.0) * 1.5 * (1.0 - k);
+  return c * occ * (k * 1.3 + bst * 0.35 + igPilot * 0.05 * step(0.001, k + bst));
+}
+vec3 ignition(vec2 ti, vec2 uv, vec3 rd, float d, float tHit){
+  float k = igK, burst = igBurst, pilot = igPilot, time = igTime, fk = k + 0.5 * burst;
+  vec2 pp = ti * vec2(1920.0, 1080.0);
+  vec3 warm = vec3(1.0, 0.40, 0.12), o = vec3(0.0), fo = vec3(0.0);   // fo: the light on the floor (held under the copy); fire is deep orange
+  float flick = 1.0 + 0.1 * (2.0 * igF(vec2(time * 6.0, 3.1)) - 1.0);   // a flicker of 10 %
+  if (d < far) {
+    vec3 P = worldAt(uv, d), V = -rd;
+    vec3 N = normalize(texture(tNormal, ti).rgb * 2.0 - 1.0); if (any(isnan(N))) N = vec3(0.0, 0.0, 1.0);
+    vec3 orm = texture(tOrm, ti).rgb, base = toLin(texture(tBase, ti).rgb);
+    float isFloor = smoothstep(0.90, 0.97, N.z) * (1.0 - smoothstep(4.0, 14.0, P.z));
+    if (isFloor > 0.0) { vec3 nb = textureLod(tNormal, ti, 3.0).rgb * 2.0 - 1.0; if (length(nb) > 0.2) N = normalize(mix(N, normalize(nb), isFloor)); orm.g = mix(orm.g, max(textureLod(tOrm, ti, 4.0).g, 0.34), isFloor); }
+    float letters = smoothstep(880.0, 940.0, d) * smoothstep(1450.0, 1380.0, d) * smoothstep(70.0, 110.0, P.z) * (1.0 - smoothstep(230.0, 250.0, P.z));
+    float I = (k * 33.0 + burst * 24.0 + pilot * 1.2) * flick;
+    // the fire's own light, two points along each jet, with a short shadow march; it dies fast with distance (the far
+    // walls stay night); on the wet floor it is a rippled orange column under the jet
+    float rip = 0.15 + 1.5 * smoothstep(0.4, 0.62, igF(pp / vec2(mix(60.0, 22.0, smoothstep(820.0, 980.0, pp.y)), 3.0) + vec2(time * 0.15, 0.0)));
+    vec3 fl = 0.15 * (1.0 - 0.25 * smoothstep(740.0, 800.0, pp.y) - 0.2 * smoothstep(850.0, 950.0, pp.y)) * mix(vec3(0.9, 0.70, 0.52), vec3(1.0, 0.38, 0.14), smoothstep(780.0, 930.0, pp.y)) * rip
+            * (1.0 + 1.5 * exp(-pow((pp.x - 470.0) / 50.0, 2.0)) * smoothstep(700.0, 780.0, pp.y));
+    for (int i = 0; i < 2; i++){
+      float ki = i == 0 ? k : igK2, bi = i == 0 ? burst : igBurst2, fli = i == 0 ? igFlen : igFlen2;
+      float fki = 1.0 + 0.1 * (2.0 * igF(vec2(time * 6.0 + float(i) * 3.7, 3.1 + float(i) * 5.3)) - 1.0), Ii = (ki * 33.0 + bi * 24.0 + pilot * 1.2 * step(0.001, ki + bi)) * fki;
+      vec3 l1 = igNoz[i] + igDir * (24.0 + fli * 0.15), l2 = igNoz[i] + igDir * (40.0 + fli * 0.45);
+      float sh = igShadow(P, N, d, l1, 20.0);
+      vec3 c = (igShade(P, N, V, base, orm, l1, warm, Ii * 0.6, 18.0) + igShade(P, N, V, base, orm, l2, warm * vec3(1.0, 0.8, 0.7), Ii * 0.8, 60.0)) * (0.2 + 0.8 * sh) * (i == 0 ? 1.0 : 0.95);
+      float ff = mix(exp(-max(length(P - l2) - 500.0, 0.0) / 260.0), 1.0, isFloor);
+      o += c * (1.0 - isFloor) * ff; fo += c * fl * isFloor;
+    }
+    // the name keyed by the burn: a broad peach light low in front of the letters, strongest by the jet
+    vec3 kp = camPos + camF * igKey.x + camR * igKey.y + camU * igKey.z;
+    float nearK = (1.0 - isFloor) * (1.0 - smoothstep(1350.0, 1500.0, d));
+    vec2 hq = (pp - vec2(560.0, 470.0)) / 420.0;   // the hot spot at the foot of the G and H, reaching on to the T; CIRCUIT fades out
+    vec2 tq = (pp - vec2(797.0, 381.0)) / 16.0; float smudge = 1.0 - exp(-dot(tq, tq));
+    o += igShade(P, N, V, base, orm, kp, vec3(1.0, 0.46, 0.2), 80.0 * (k + 0.4 * burst) * flick, 160.0) * max(letters, 0.3 * nearK) * mix(0.8, 1.0, smoothstep(330.0, 420.0, pp.x)) * (1.0 + 0.5 * exp(-dot(hq, hq))) * (1.0 - smoothstep(760.0, 1500.0, pp.x)) * smudge;
+    o += base * vec3(0.9, 0.34, 0.09) * 0.32 * fk * flick * letters * (1.0 + 0.6 * exp(-dot(hq, hq))) * (1.0 - smoothstep(820.0, 1300.0, pp.x)) * smudge;   // the letter faces   // the fire is far left: the name's right half stays silver
+    // the exhaust's light reaching the foot of the name and the floor round the racer
+    vec3 up = igShade(P, N, V, base, orm, igUp, vec3(1.0, 0.32, 0.09), (k * 60.0 + burst * 40.0) * flick, 120.0) * mix(exp(-max(length(P - igUp) - 450.0, 0.0) / 220.0), 1.0, isFloor);
+    o += up * (1.0 - isFloor); fo += up * 0.4 * vec3(0.9, 0.55, 0.32) * isFloor;
+    // near the viewer the column breaks into thin ripple glints; its core under the flame
+    float gl = smoothstep(0.5, 0.78, igF(pp / vec2(26.0, 2.2))) * exp(-pow((pp.x - 470.0) / 80.0, 2.0)) * smoothstep(890.0, 1040.0, pp.y);
+    float rc = 0.2 + 1.4 * smoothstep(0.4, 0.62, igF(pp / vec2(60.0, 3.0) + vec2(time * 0.15, 0.0)));
+    fo += (vec3(1.0, 0.38, 0.14) * 0.22 * gl + vec3(1.0, 0.55, 0.28) * 0.06 * rc * exp(-pow((pp.x - 470.0) / 48.0, 2.0)) * smoothstep(700.0, 750.0, pp.y) * (1.0 - smoothstep(880.0, 980.0, pp.y))) * isFloor * fk;
+    // the fin over the nozzle and the platform under the flame take the fire; the reflection runs up to the platform's lip
+    { vec2 fq = (pp - vec2(755.0, 490.0)) / vec2(45.0, 28.0); o += vec3(0.020, 0.011, 0.007) * fk * exp(-dot(fq, fq)) * (1.0 - isFloor); }
+    { vec2 pq = (pp - vec2(450.0, 660.0)) / vec2(260.0, 34.0); o += vec3(0.2, 0.085, 0.035) * exp(-pow(dot(pq, pq), 1.5)) * (1.0 - 0.75 * smoothstep(0.6, 0.64, igF(pp / vec2(60.0, 9.0) + 2.0))) * fk; }
+    { vec2 lq = (pp - vec2(500.0, 682.0)) / vec2(95.0, 9.0); o += vec3(0.47, 0.22, 0.10) * exp(-dot(lq, lq)) * (0.6 + 0.8 * smoothstep(0.3, 0.7, igF(pp / vec2(60.0, 3.0)))) * fk; }
+    // the flame's reflection on the wet floor past the lip: stretched down, broken by the puddles (held a little under the copy)
+    { float sx = exp(-pow((pp.x - 545.0) / 95.0, 2.0)) * (0.45 + 0.85 * smoothstep(0.35, 0.7, igF(pp / vec2(40.0, 6.0) + vec2(0.0, time * 0.4))));
+      float sy = smoothstep(684.0, 702.0, pp.y) * (1.0 - smoothstep(850.0, 920.0, pp.y));
+      float left = mix(1.0, smoothstep(430.0, 470.0, pp.x), smoothstep(810.0, 840.0, pp.y));   // clear of the copy and its buttons below 830
+      o += vec3(0.30, 0.095, 0.022) * sx * sy * fk * flick * left; }
+    // the rear of the hull warmed by its own fire
+    { vec2 nq = (pp - vec2(645.0, 555.0)) / vec2(115.0, 40.0); o += vec3(0.16, 0.04, 0.008) * fk * flick * exp(-dot(nq, nq)) * (1.0 - isFloor); }
+  }
+  // the copy keeps 4.5 to 1: the fire's light on the floor under the tagline held down, softly
+  float tm = smoothstep(0.0, 70.0, pp.x) * smoothstep(620.0, 540.0, pp.x) * smoothstep(700.0, 760.0, pp.y) * smoothstep(890.0, 835.0, pp.y);
+  o += fo * (1.0 - 0.6 * tm);
+  // the flames themselves, the glow round them in the air, the licks over and under the nozzle
+  for (int i = 0; i < 2; i++){
+    vec2 fa = igNozS[i] * vec2(1920.0, 1080.0), fab = igTipS[i] * vec2(1920.0, 1080.0) - fa;
+    float fu = dot(pp - fa, fab) / max(dot(fab, fab), 1.0), fw = dot(pp - fa, normalize(vec2(-fab.y, fab.x) + 1e-5));
+    float bw = 0.72 + 0.62 * igF(vec2(fu * 3.5 - time * 4.5 + float(i) * 5.0, fw * 0.05 + time * 0.8));
+    o += igFlame(rd, tHit, igNoz[i], float(i), bw) * (i == 0 ? 1.0 : 0.95);
+    float ki = i == 0 ? k : igK2, bi = i == 0 ? burst : igBurst2, fli = i == 0 ? igFlen : igFlen2, lit = step(0.001, ki + bi);
+    float fki = 1.0 + 0.1 * (2.0 * igF(vec2(time * 6.0 + float(i) * 3.7, 3.1 + float(i) * 5.3)) - 1.0);   // each engine flickers on its own
+    o += warm * igScatter(camPos, rd, tHit, igNoz[i] + igDir * 30.0, 55.0) * (ki * 2.0 + bi * 3.5 + pilot * 0.3 * lit) * 0.15;
+    // the far thruster sits behind the near pod from this camera: its fire shows as the haze it lights round and above the racer
+    if (i == 1) o += warm * igScatter(camPos, rd, tHit, igNoz[i] + igDir * 45.0 + vec3(0.0, 0.0, 25.0), 150.0) * (ki * 2.0 + bi * 3.5 + pilot * 0.3 * lit) * 2.4 * fki;
+    // one plume: a near-white core for the first stretch from the nozzle, licks rising off it toward the G, the nozzle's hot rim
+    float fk3 = ki + 0.6 * bi, sideW = 1.0;
+    if (i == 1) { float jt, js, jh; igClosest(rd, igNoz[i], igDir, fli, jt, js, jh); sideW = smoothstep(-20.0, 4.0, tHit - jt); }   // the far nozzle: the same burn, hidden by depth where the near pod or the hull is in front
+    float cw = 8.0 * max(1.0 - fu / 0.85, 0.0) + 0.5;
+    o += vec3(1.0, 0.9, 0.62) * 1.2 * fk3 * exp(-fw * fw / (2.0 * cw * cw)) * smoothstep(-0.02, 0.04, fu) * (1.0 - smoothstep(0.6, 0.85, fu)) * sideW;
+    float lk = smoothstep(0.52, 0.85, igF(vec2(pp.x * 0.045 + float(i) * 3.0, pp.y * 0.03 + time * 3.2)));
+    o += vec3(1.0, 0.32, 0.06) * 1.3 * fk3 * lk * smoothstep(-0.05, 0.12, fu) * (1.0 - smoothstep(0.6, 0.95, fu)) * smoothstep(10.0, 22.0, fw) * exp(-max(fw - 20.0, 0.0) / 55.0) * sideW;
+    o += vec3(0.05, 0.028, 0.016) * fk3 * smoothstep(0.45, 0.8, igF(vec2(pp.x * 0.012, pp.y * 0.02 + time * 0.9))) * smoothstep(40.0, 90.0, fw) * exp(-max(fw - 90.0, 0.0) / 90.0) * (1.0 - smoothstep(0.5, 1.1, fu)) * sideW;
+    { float rr = length(pp - fa); o += vec3(1.0, 0.35, 0.08) * 0.6 * exp(-pow((rr - 11.0) / 3.5, 2.0)) * (fk3 + 0.4 * smoothstep(0.75, 0.95, igPad) * (1.0 - ki)) * sideW; }
+  }
+  { float fk2 = k + 0.6 * burst;
+    float na = igF(vec2(pp.x * 0.06, pp.y * 0.035) + vec2(time * 2.0, time * 6.0));
+    vec2 a = (pp - vec2(590.0, 514.0) + vec2(0.0, 8.0 * (na - 0.5))) / vec2(36.0, 19.0), b = (pp - vec2(600.0, 605.0)) / vec2(28.0, 13.0);
+    float puff = exp(-dot(a, a) * 1.6) * (0.65 + 0.35 * smoothstep(0.30, 0.62, na + 0.25 * smoothstep(525.0, 490.0, pp.y)));
+    float tng = exp(-dot(b, b) * (1.6 - 1.2 * igF(pp * 0.09 + vec2(-time * 5.0, time * 3.0))));
+    float fl2 = 0.8 + 0.4 * igF(vec2(time * 7.0, 1.7));
+    float py = clamp((550.0 - pp.y) / 120.0, 0.0, 1.0);   // the plume: up from the nozzle behind the H, narrowing, its edges licking
+    float pw = mix(30.0, 16.0, py) * (0.8 + 0.5 * igF(vec2(pp.y * 0.05 - time * 4.0, 2.0)));
+    float plume = exp(-pow((pp.x - 580.0 - 14.0 * sin(pp.y * 0.05 - time * 5.0) * py) / pw, 2.0)) * smoothstep(430.0, 480.0, pp.y) * smoothstep(565.0, 545.0, pp.y)
+                * smoothstep(0.3, 0.7, igF(vec2(pp.x * 0.04, pp.y * 0.03 + time * 3.5)) + 0.35 * (1.0 - py));
+    float dw = exp(-pow((pp.x - 585.0 + 10.0 * sin(pp.y * 0.08 - time * 6.0)) / mix(18.0, 30.0, clamp((pp.y - 560.0) / 80.0, 0.0, 1.0)), 2.0)) * smoothstep(555.0, 575.0, pp.y) * smoothstep(645.0, 620.0, pp.y)
+             * (0.5 + 0.7 * smoothstep(0.35, 0.75, igF(vec2(pp.x * 0.05 + time * 2.0, pp.y * 0.06 - time * 4.0))));
+    o += (plume * mix(vec3(1.0, 0.62, 0.18), vec3(1.0, 0.3, 0.06), py) * 1.6 + dw * vec3(1.0, 0.45, 0.12) * 1.2) * fk2 * fl2 * 0.9; }
+  // the hover pads: compact pads on the legs, a side light on the hull, a flat teal pool on the floor under each
+  for (int i = 0; i < 6; i++) {
+    vec2 dp = pp - igPuck[i].xy;
+    o += vec3(0.08, 0.90, 0.86) * (exp(-dot(dp * vec2(0.085, 0.17), dp * vec2(0.085, 0.17))) * 1.8 + exp(-dot(dp * vec2(0.05, 0.08), dp * vec2(0.05, 0.08))) * 0.03) * igPad * igPuck[i].z;
+  }
+  for (int i = 0; i < 4; i++) {
+    vec4 pb = i == 0 ? vec4(711.0, 641.0, 48.0, 6.0) : i == 1 ? vec4(858.0, 652.0, 52.0, 7.0) : i == 2 ? vec4(986.0, 631.0, 42.0, 5.0) : vec4(1168.0, 640.0, 46.0, 6.0);
+    float ik = i == 0 ? 0.45 : i == 2 ? 0.9 : i == 3 ? 0.42 : 0.66;
+    vec2 dq = (pp - pb.xy) / (pb.zw * 1.6);
+    float nf = 0.7 + 0.6 * igF(pp / vec2(12.0, 5.0) + float(i) * 5.0);
+    float ell = exp(-pow(dot(dq, dq), 1.6));
+    float vy = dq.y / 2.6, vw = 1.0 - 0.85 * clamp(vy, 0.0, 1.0);
+    float fan = ell * 1.4 + 0.3 * smoothstep(1.0, 0.35, abs(dq.x) / vw) * smoothstep(-0.1, 0.3, vy) * smoothstep(1.0, 0.45, vy);
+    o += vec3(0.006, 0.55, 0.53) * igPad * 1.15 * fan * 1.35 * nf * ik;
+  }
+  return o * igOn;
+}
 void main(){
   vec2 ti = vec2(uv.x, 1.0 - uv.y);
   // r13b: the hero's slow push through depth: near things drawn smaller by push.x (the racer and the near floor most,
@@ -274,7 +457,10 @@ void main(){
     add = add / (1.0 + 0.55 * add);
     // the render's tone curve: its dim light sits lower and its bright light higher than a straight add (lamp-match fits it)
     add = pow(add, vec3(lampGamma));
-    add += surf;
+    { // the lamp brighter (owner 12-05, 'raise way more'): the full factor where its light is faint (it reaches further and
+      // shows the darker parts of the set), rolling off where it is already bright so the letters and the paint keep detail
+      float Ls = dot(surf, vec3(0.2126, 0.7152, 0.0722));
+      add += surf * lampExp / (1.0 + (lampExp - 1.0) * Ls / 0.45); }
   }
   // the entrance: ahead of the fronts the hall is black; at a front the lit room and a travelling light show through a
   // soft, grainy band; specks (the room's own lamps, rivets and puddles) ignite just ahead of it; the lamps it passes glow
@@ -382,6 +568,7 @@ void main(){
   // the title's ground: the lowest third of the frame is held a little darker, lamp and all
   vec3 col = dark + add;
   if (anchorK > 0.0) col = mix(col, dark + max(toLin(sharpAt(tAnchor, ti)) - dark0, 0.0) * anchorPow, anchorK);
+  if (igOn > 0.0) col = col * (1.0 + 0.15 * igBurst * igOn + 0.1 * igBurst2 * igOn) * (1.0 - 0.1 * (igK + 0.3 * igBurst) * igOn * smoothstep(1000.0, 1200.0, ti.x * 1920.0)) + ignition(ti, uv, rd, d, tHit);   // the ignition, the entrance's last beat
   vec3 c = toSrgb(clamp(col * (1.0 - shade * smoothstep(0.36, 0.0, uv.y)), 0.0, 1.0));
   if (harbour > 0.5) c = harbourGrade(c);
   // film grain, finest where the image is mid-grey
@@ -395,6 +582,15 @@ void main(){
 //   const r = createRelight(canvas, { low, freeze, report });
 //   await r.load('landings/N/'); r.use('landings/N/'); r.draw({ u, v, power, lift }, T, dt); r.dispose()
 const LAMP_COL = [1.0, 0.8, 0.58];
+// the ignition's geometry in the hero set's frame (cm): the racer's two thrusters (its model's units x 100, offset 0, 2, 13,
+// 8 cm aft), the jet's direction (aft, a little outward and down), the exhaust's light at the foot of the name, the key
+// light on the name (camera-relative: forward, right, up), the pads' lights in frame px (x, y, strength)
+const IGN = (() => {
+  const R2W = (p) => [p[0] * 100 + 8, p[1] * 100 + 2, p[2] * 100 + 13];
+  const d = [-1, 0.5, -0.12], l = Math.hypot(...d);
+  return { noz: [R2W([-3.105, 1, 0.53]), R2W([-3.105, -1, 0.53])], dir: d.map((v) => v / l), up: [-880, -83, 200], key: [700, -300, -60],
+    pucks: [[718, 600, 1.0], [858, 604, 0.9], [990, 600, 0.8], [992, 575, 0.7], [1104, 604, 0.6], [1172, 601, 0.9]] };
+})();
 const HARBOUR = new URLSearchParams(location.search).get('harbour') === '0' ? 0 : 1;   // r18: the harbour grade (?harbour=0 off)
 export function createRelight(canvas, { low = false, freeze = false, report = () => {} } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -590,15 +786,16 @@ export function createRelight(canvas, { low = false, freeze = false, report = ()
       const rad = light.radius ?? 15;
       const gain = light.gain ?? 1, spot = light.dir ? light.spot ?? 1 : 0, anchorK = cur.anchor ? light.anchor ?? 0 : 0;
       const tr = cur.anchor && light.rest?.P ? light.rest : null;   // the render's lamp at rest: carry the render's response
-      const key = `${cur.dir},${lamp.P.map((v) => v.toFixed(2)).join()},${light.power.toFixed(3)},${rad.toFixed(2)},${gain.toFixed(3)},${spot.toFixed(3)},${(light.gamma ?? 1).toFixed(3)},${anchorK.toFixed(3)},${tr ? 1 : 0},${seed},${canvas.width},${wave ? `${wave.fronts.map((f) => (f.beam ? f.dir.map((v) => v.toFixed(4)).join(':') + 'b' + f.pow.toFixed(0) : `${f.R.toFixed(1)}k${(f.keep ?? 0).toFixed(3)}`)).join('/')},${(wave.breath ?? 0).toFixed(3)}` : '-'},${(light.practical ?? 0).toFixed(3)},${light.flick && cur.shareTex ? light.flick.w.map((v) => v.toFixed(3)).join('') + light.flick.rest.toFixed(3) : '-'}`;
-      const pushK = `,${(light.push ?? 0).toFixed(5)}`;
+      const key = `${(light.exp ?? 1).toFixed(3)},${cur.dir},${lamp.P.map((v) => v.toFixed(2)).join()},${light.power.toFixed(3)},${rad.toFixed(2)},${gain.toFixed(3)},${spot.toFixed(3)},${(light.gamma ?? 1).toFixed(3)},${anchorK.toFixed(3)},${tr ? 1 : 0},${seed},${canvas.width},${wave ? `${wave.fronts.map((f) => (f.beam ? f.dir.map((v) => v.toFixed(4)).join(':') + 'b' + f.pow.toFixed(0) : `${f.R.toFixed(1)}k${(f.keep ?? 0).toFixed(3)}`)).join('/')},${(wave.breath ?? 0).toFixed(3)}` : '-'},${(light.practical ?? 0).toFixed(3)},${light.flick && cur.shareTex ? light.flick.w.map((v) => v.toFixed(3)).join('') + light.flick.rest.toFixed(3) : '-'}`;
+      const ig = light.ign ?? null;
+      const pushK = `,${(light.push ?? 0).toFixed(5)}` + (ig ? `,ig${ig.k.toFixed(4)},${(ig.k2 ?? 0).toFixed(4)},${(ig.burst2 ?? 0).toFixed(4)},${ig.burst.toFixed(4)},${ig.pad.toFixed(4)},${ig.time.toFixed(3)}` : '');
       if (key + pushK === lastKey) return false; lastKey = key + pushK;
       gl.useProgram(prog);   // (r13b: the ground draws its own program in this context, src/light/ground.js)
       gl.uniform3f(u('push'), light.push ?? 0, ...(light.pushAt ?? [0.48, 0.48]));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3fv(u('lampPos'), lamp.P);
       gl.uniform1f(u('lampPow'), 1.15e5 * light.power * gain);
-      gl.uniform1f(u('lampRad'), rad);
+      gl.uniform1f(u('lampRad'), rad); gl.uniform1f(u('lampExp'), light.exp ?? 1);
       const dir = light.dir ?? [0, 0, -1], dl = Math.hypot(...dir) || 1, cone = light.cone ?? [40, 72];
       gl.uniform3fv(u('lampDir'), dir.map((v) => v / dl)); gl.uniform1f(u('lampSpot'), spot);
       gl.uniform2f(u('lampCone'), Math.cos((cone[0] * Math.PI) / 180), Math.cos((cone[1] * Math.PI) / 180));
@@ -644,6 +841,17 @@ export function createRelight(canvas, { low = false, freeze = false, report = ()
         gl.uniform3fv(u('wDir'), new Float32Array([0, 1, 2].flatMap((i) => F[i]?.dir ?? [0, 0, -1])));
         gl.uniform2fv(u('wCone'), new Float32Array([0, 1, 2].flatMap((i) => F[i]?.cone ?? [1, 0.99])));
         gl.uniform1f(u('waveDecay'), wave.decay); gl.uniform1f(u('waveBreath'), wave.breath ?? 0);
+      }
+      // the ignition (current hero + ignition): the racer's thrusters as the entrance's last beat
+      gl.uniform1f(u('igOn'), ig ? 1 : 0);
+      if (ig) {
+        gl.uniform1f(u('igK'), ig.k); gl.uniform1f(u('igBurst'), ig.burst); gl.uniform1f(u('igPilot'), ig.pilot); gl.uniform1f(u('igFlen'), ig.flen);
+        gl.uniform1f(u('igK2'), ig.k2 ?? ig.k); gl.uniform1f(u('igBurst2'), ig.burst2 ?? ig.burst); gl.uniform1f(u('igFlen2'), ig.flen2 ?? ig.flen);
+        gl.uniform1f(u('igPad'), ig.pad); gl.uniform1f(u('igTime'), ig.time);
+        gl.uniform3fv(u('igNoz'), new Float32Array(IGN.noz.flat())); gl.uniform3fv(u('igDir'), IGN.dir); gl.uniform3fv(u('igUp'), IGN.up); gl.uniform3fv(u('igKey'), IGN.key);
+        gl.uniform3fv(u('igPuck'), new Float32Array(IGN.pucks.flat()));
+        const ns = IGN.noz.map((n) => project(cur, n)), ts = IGN.noz.map((n, j) => project(cur, n.map((v, i) => v + IGN.dir[i] * (j ? (ig.flen2 ?? ig.flen) : ig.flen))));
+        gl.uniform2fv(u('igNozS'), new Float32Array(ns.flatMap((p) => [p.x, p.y]))); gl.uniform2fv(u('igTipS'), new Float32Array(ts.flatMap((p) => [p.x, p.y])));
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return true;

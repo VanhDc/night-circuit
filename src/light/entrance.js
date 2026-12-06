@@ -85,3 +85,28 @@ export function wave(t) {
   const last = fronts.find((f) => f.keep) ?? { R: -1, F0: LAST.F0 };
   return { fronts, decay: WAVE.decay, breath, R: last.R, F0: last.F0, done: t > LAST.start + LAST.dur + 1.6 };
 }
+
+// The ignition (current hero + ignition, 2026-12-05): the entrance's last beat. Once the last front has landed, the lamp
+// is up and the name has risen, the racer's rear thrusters light: the pads spool (0.6 s), the burn climbs to full (about
+// 2.2 s, faster as it goes), a burst as it reaches full, the full burn held, then it winds down (0.9 s) and the pads fade
+// (2.5 s). Pure function of the time since the passes are ready, like the sweeps (a frozen page gives the same frame).
+export const IGNITE = { start: WAVE.words[0] + 1.0, hold: 3.4, down: 0.9, padsOut: 2.5 };
+export function ignition(t) {
+  const x = t - IGNITE.start;
+  if (x < 0 || x > IGNITE.hold + IGNITE.padsOut + 0.1) return null;
+  const up = Math.min(1, 0.35 * (Math.exp(Math.min(x, IGNITE.hold) / 1.63) - 1));   // dk/dt = (0.35 + k) / 1.63
+  const tFull = 1.63 * Math.log(1 + 1 / 0.35);
+  const k = x < IGNITE.hold ? up : Math.max(0, up - (x - IGNITE.hold) / IGNITE.down);
+  const burst = x >= tFull ? Math.max(0, 1 - (x - tFull) / 0.55) : 0;
+  const pad = x < IGNITE.hold ? Math.min(1, x / 0.6) : Math.max(0, 1 - (x - IGNITE.hold) / IGNITE.padsOut);
+  const kk = k * k * (3 - 2 * k);
+  // the right (far) thruster: its own track, as two engines never light together: it catches 0.32 s after the left,
+  // spools 8 % slower, bursts at 80 %, and shuts down 0.15 s after it (owner, 12-05: not identical, more realistic)
+  const R = { lag: 0.32, tau: 1.63 * 1.08, amp: 0.8, late: 0.15 }, x2 = x - R.lag, hold2 = IGNITE.hold + R.late - R.lag;
+  let k2 = 0, burst2 = 0;
+  if (x2 > 0) { const up2 = Math.min(1, 0.35 * (Math.exp(Math.min(x2, hold2) / R.tau) - 1)), tFull2 = R.tau * Math.log(1 + 1 / 0.35);
+    const kr = x2 < hold2 ? up2 : Math.max(0, up2 - (x2 - hold2) / IGNITE.down); k2 = kr * kr * (3 - 2 * kr);
+    burst2 = x2 >= tFull2 ? R.amp * Math.max(0, 1 - (x2 - tFull2) / 0.55) : 0; }
+  return { k: kk, burst, pad: pad * (0.9 + 0.1 * Math.sin(x * 40)), pilot: 0.5 + 0.5 * Math.sin(x * 23) * Math.sin(x * 7.1), flen: 34 + 80 * kk + 40 * burst, time: x,
+    k2, burst2, flen2: 34 + 80 * k2 + 40 * burst2 };
+}
